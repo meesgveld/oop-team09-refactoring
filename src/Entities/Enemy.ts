@@ -49,10 +49,8 @@ export default class Enemy extends LivingEntity {
     return this.currentEquation !== null;
   }
 
-  /**
-   * Renders the enemy to the canvas
-   */
-  public render(): void {
+
+  public override render(): void {
     // TODO: Implementation of rendering
     console.log(`Rendering enemy at position: ${this.position.x}, ${this.position.y}`);
   }
