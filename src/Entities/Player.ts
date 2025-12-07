@@ -14,6 +14,9 @@ export default class Player extends LivingEntity {
 
   private keyListener: KeyListener;
 
+  /** Current input string for math answer */
+  private currentInput: string;
+
   public constructor(
     position: Vector2,
     velocity: Vector2,
@@ -28,6 +31,7 @@ export default class Player extends LivingEntity {
     this.collectedRewards = [];
     this.move = new Vector2(0, 0);
     this.keyListener = keyListener;
+    this.currentInput = '';
   }
 
   /**
@@ -63,8 +67,55 @@ export default class Player extends LivingEntity {
       this.velocity = new Vector2(0, 0);
     }
 
+    // Handle number input for math answers
+    this.handleNumberInput();
+
     // update to apply velocity to position
     super.update(deltaTime);
+  }
+
+  /**
+   * Handles digit input, decimal points, backspace, and enter for math answers
+   */
+  private handleNumberInput(): void {
+    // Handle digit keys 0-9
+    const digitKeys: string[] = [
+      KeyListener.KEY_0, KeyListener.KEY_1, KeyListener.KEY_2,
+      KeyListener.KEY_3, KeyListener.KEY_4, KeyListener.KEY_5,
+      KeyListener.KEY_6, KeyListener.KEY_7, KeyListener.KEY_8,
+      KeyListener.KEY_9
+    ];
+
+    digitKeys.forEach((key: string, index: number): void => {
+      if (this.keyListener.keyPressed(key)) {
+        this.currentInput += index.toString();
+      }
+    });
+
+    // Handle decimal point (period or comma key)
+    // Check if decimal doesn't already exist
+    if (this.keyListener.keyPressed('Period') && !this.currentInput.includes('.')) {
+      this.currentInput += '.';
+    }
+    if (this.keyListener.keyPressed('Comma') && !this.currentInput.includes('.')) {
+      this.currentInput += '.';
+    }
+
+    // Handle backspace
+    if (this.keyListener.keyPressed('Backspace')) {
+      this.currentInput = this.currentInput.slice(0, -1);
+    }
+
+    // Handle enter - submit the answer
+    if (this.keyListener.keyPressed(KeyListener.KEY_ENTER)) {
+      if (this.currentInput.length > 0) {
+        const value: number = parseFloat(this.currentInput);
+        if (!isNaN(value)) {
+          this.castMathSolution(value);
+          this.currentInput = ''; // Clear input after submission
+        }
+      }
+    }
   }
 
   /**
@@ -72,8 +123,8 @@ export default class Player extends LivingEntity {
    * @param solutionValue - The solution value for the equation
    */
   public castMathSolution(solutionValue: number): void {
-    // TODO: Implementation of casting a math solution
-    console.log(`Casting solution: ${solutionValue}`);
+    void this;
+    void solutionValue;
   }
   
   /**
@@ -88,5 +139,17 @@ export default class Player extends LivingEntity {
       this.width,
       this.height
     );
+
+    // Render current input above the player
+    if (this.currentInput.length > 0) {
+      ctx.fillStyle = 'black';
+      ctx.font = '24px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        this.currentInput,
+        this.position.x,
+        this.position.y - this.height / 2 - 10
+      );
+    }
   }
 }
