@@ -51,7 +51,7 @@ export default class Enemy extends LivingEntity {
    * Called when the equation is solved
    */
   public onEquationSolved(): void {
-    this.die();
+    this.kill();
   }
 
   /**
