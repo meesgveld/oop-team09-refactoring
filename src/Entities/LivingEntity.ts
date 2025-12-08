@@ -30,10 +30,14 @@ export default abstract class LivingEntity extends Entity {
   }
 
   /**
-   * Checks if the entity is dead
+   * Checks if the entity is dead and sets the isDead flag
    * @returns true if health is 0 or less
    */
   public die(): boolean {
-    return this.currentHealth <= 0;
+    if (this.currentHealth <= 0) {
+      this.isDead = true;
+      return true;
+    }
+    return false;
   }
 }

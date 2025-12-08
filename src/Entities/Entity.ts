@@ -39,16 +39,8 @@ export default abstract class Entity {
   }
 
   /**
-   * Renders the entity as a rectangle
+   * Renders the entity
    * @param ctx - The canvas rendering context
    */
-  public render(ctx: CanvasRenderingContext2D): void {
-    ctx.fillStyle = 'white';
-    ctx.fillRect(
-      this.position.x - this.width / 2,
-      this.position.y - this.height / 2,
-      this.width,
-      this.height
-    );
-  }
+  public abstract render(ctx: CanvasRenderingContext2D): void;
 }

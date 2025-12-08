@@ -3,18 +3,20 @@ import Vector2 from '../Vector2.js';
 import KeyListener from '../KeyListener.js';
 
 
+// TODO: Import Reward type when created
+type Reward = unknown;
+
 export default class Player extends LivingEntity {
   private moveSpeed: number;
 
   private dashCooldown: number;
 
-  private collectedRewards: unknown[];
+  private collectedRewards: Reward[];
 
   private move: Vector2;
 
   private keyListener: KeyListener;
 
-  /** Current input string for math answer */
   private currentInput: string;
 
   public constructor(
@@ -75,7 +77,7 @@ export default class Player extends LivingEntity {
   }
 
   /**
-   * Handles digit input, decimal points, backspace, and enter for math answers
+   * Digit input, decimal points, backspace, and enter for math answers
    */
   private handleNumberInput(): void {
     // Handle digit keys 0-9
@@ -92,7 +94,7 @@ export default class Player extends LivingEntity {
       }
     });
 
-    // Handle decimal point (period or comma key)
+    // Dcimal point (period or comma key)
     // Check if decimal doesn't already exist
     if (this.keyListener.keyPressed('Period') && !this.currentInput.includes('.')) {
       this.currentInput += '.';
@@ -106,13 +108,13 @@ export default class Player extends LivingEntity {
       this.currentInput = this.currentInput.slice(0, -1);
     }
 
-    // Handle enter - submit the answer
+    // Enter - submit the answer
     if (this.keyListener.keyPressed(KeyListener.KEY_ENTER)) {
       if (this.currentInput.length > 0) {
         const value: number = parseFloat(this.currentInput);
         if (!isNaN(value)) {
           this.castMathSolution(value);
-          this.currentInput = ''; // Clear input after submission
+          this.currentInput = ''; // Clear input after entering
         }
       }
     }
@@ -125,6 +127,13 @@ export default class Player extends LivingEntity {
   public castMathSolution(solutionValue: number): void {
     void this;
     void solutionValue;
+  }
+
+  /**
+   * Performs a dash move
+   */
+  public dash(): void {
+    void this.dashCooldown;
   }
   
   /**

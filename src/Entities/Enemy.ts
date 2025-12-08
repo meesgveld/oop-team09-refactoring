@@ -1,12 +1,17 @@
 import LivingEntity from './LivingEntity.js';
 import Vector2 from '../Vector2.js';
 
-export default class Enemy extends LivingEntity {
-  private attackCharge: number;
+// TODO: Import Equation type when created
+type Equation = unknown;
 
-  private currentEquation: unknown;
+export default class Enemy extends LivingEntity {
+  private attackRange: number;
+
+  private activeEquation: Equation | null;
 
   private speed: number;
+
+  private damage: number;
 
   public constructor(
     position: Vector2,
@@ -15,43 +20,51 @@ export default class Enemy extends LivingEntity {
     width: number,
     height: number,
     maxHealth: number,
-    attackCharge: number,
-    speed: number
+    attackRange: number,
+    speed: number,
+    damage: number
   ) {
     super(position, velocity, quaternion, width, height, maxHealth);
-    this.attackCharge = attackCharge;
+    this.attackRange = attackRange;
     this.speed = speed;
-    this.currentEquation = null;
+    this.damage = damage;
+    this.activeEquation = null;
   }
 
   /**
-   * attacks the player
+   * Performs an attack on the player
    */
-  public attack(): void {
-    // TODO: Implementation of attack
-    console.log(`Enemy attacks with charge: ${this.attackCharge}`);
+  public performAttack(): void {
+    void this.attackRange;
+    void this.damage;
   }
 
   /**
-   * Gets the equation
-   * @returns The equation
+   * Assigns an equation to the enemy
+   * @param eq - The equation to assign
    */
-  public getEquation(): unknown {
-    return this.currentEquation;
+  public assignEquation(eq: Equation): void {
+    this.activeEquation = eq;
   }
 
   /**
-   * Checks if the equation has been solved
-   * @returns True if equation is solved
+   * Called when the equation is solved
    */
-  public isEquationSolved(): boolean {
-    // TODO: Implementation of equation solving check
-    return this.currentEquation !== null;
+  public onEquationSolved(): void {
+    this.die();
   }
 
-
-  public override render(): void {
-    // TODO: Implementation of rendering
-    console.log(`Rendering enemy at position: ${this.position.x}, ${this.position.y}`);
+  /**
+   * Renders the enemy to the canvas
+   * @param ctx - The canvas rendering context
+   */
+  public override render(ctx: CanvasRenderingContext2D): void {
+    ctx.fillStyle = 'red';
+    ctx.fillRect(
+      this.position.x - this.width / 2,
+      this.position.y - this.height / 2,
+      this.width,
+      this.height
+    );
   }
 }
