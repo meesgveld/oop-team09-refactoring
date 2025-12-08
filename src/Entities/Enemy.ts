@@ -33,10 +33,14 @@ export default class Enemy extends LivingEntity {
 
   /**
    * Performs an attack on the player
+   * @param target - The target entity to attack
    */
-  public performAttack(): void {
+  public performAttack(target: LivingEntity): void {
+    // TODO: Implement attack logic
+    // Should deal damage to target if in range
     void this.attackRange;
     void this.damage;
+    void target;
   }
 
   /**

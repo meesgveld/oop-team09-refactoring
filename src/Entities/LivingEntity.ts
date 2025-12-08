@@ -21,6 +21,7 @@ export default abstract class LivingEntity extends Entity {
 
   /**
    * Takes damage and reduces health
+   * @param amount - Amount of damage to take
    */
   public takeDamage(amount: number): void {
     this.currentHealth -= amount;
@@ -39,5 +40,29 @@ export default abstract class LivingEntity extends Entity {
       return true;
     }
     return false;
+  }
+
+  /**
+   * Gets the current health of the entity
+   * @returns current health value
+   */
+  public getCurrentHealth(): number {
+    return this.currentHealth;
+  }
+
+  /**
+   * Gets the maximum health of the entity
+   * @returns maximum health value
+   */
+  public getMaxHealth(): number {
+    return this.maxHealth;
+  }
+
+  /**
+   * Gets the health as a percentage (0-100)
+   * @returns health percentage
+   */
+  public getHealthPercentage(): number {
+    return (this.currentHealth / this.maxHealth) * 100;
   }
 }

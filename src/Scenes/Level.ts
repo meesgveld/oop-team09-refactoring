@@ -5,6 +5,7 @@ import Scene from './Scene.js';
 import SceneLose from './SceneLose.js';
 import SceneWin from './SceneWin.js';
 import Player from '../Entities/Player.js';
+import Enemy from '../Entities/Enemy.js';
 
 export default class Level extends Scene {
   private timer: number;
@@ -14,6 +15,8 @@ export default class Level extends Scene {
   private player: Player;
 
   private keyListener: KeyListener;
+
+  private enemies: Enemy[];
 
   public constructor(boardSize: Vector2) {
     super(boardSize);
@@ -30,6 +33,32 @@ export default class Level extends Scene {
       200,
       this.keyListener
     );
+
+    // Create some enemies for testing collision
+    this.enemies = [
+      new Enemy(
+        new Vector2(200, 200),
+        new Vector2(0, 0),
+        0,
+        48,
+        48,
+        50,
+        100,
+        50,
+        10
+      ),
+      new Enemy(
+        new Vector2(600, 400),
+        new Vector2(0, 0),
+        0,
+        48,
+        48,
+        50,
+        100,
+        50,
+        10
+      )
+    ];
   }
 
   /**
@@ -49,6 +78,21 @@ export default class Level extends Scene {
   public update(delta: number): void {
     this.timer -= delta;
     this.player.update(delta / 1000);
+
+    // Update enemies
+    this.enemies.forEach((enemy: Enemy) => {
+      enemy.update(delta / 1000);
+    });
+
+    // Check collisions between player and enemies
+    this.enemies.forEach((enemy: Enemy) => {
+      if (this.player.checkCollision(enemy)) {
+        // Handle collision - player takes damage
+        this.player.takeDamage(10);
+        console.log('Player hit enemy! Health:', this.player.getCurrentHealth());
+      }
+    });
+
     return;
   }
 
@@ -68,8 +112,18 @@ export default class Level extends Scene {
    */
   public render(canvas: HTMLCanvasElement): void {
     const ctx: CanvasRenderingContext2D = canvas.getContext('2d') as CanvasRenderingContext2D;
+    
+    // Render enemies
+    this.enemies.forEach((enemy: Enemy) => {
+      enemy.render(ctx);
+    });
+
+    // Render player
     this.player.render(ctx);
-    CanvasRenderer.writeText(canvas, 'Press X to win', this.boardSize.x / 2, this.boardSize.y / 2 - 50);
-    CanvasRenderer.writeText(canvas, 'Time left: ' + Math.ceil(this.timer / 1000), this.boardSize.x / 2, this.boardSize.y / 2);
+
+    // Render UI
+    CanvasRenderer.writeText(canvas, 'Press X to win', this.boardSize.x / 2, this.boardSize.y / 2 - 80);
+    CanvasRenderer.writeText(canvas, 'Time left: ' + Math.ceil(this.timer / 1000), this.boardSize.x / 2, this.boardSize.y / 2 - 50);
+    CanvasRenderer.writeText(canvas, 'Health: ' + this.player.getCurrentHealth(), this.boardSize.x / 2, this.boardSize.y / 2 - 20);
   }
 }
