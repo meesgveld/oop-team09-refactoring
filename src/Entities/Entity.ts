@@ -13,8 +13,6 @@ export default abstract class Entity {
 
   protected height: number;
 
-  protected isDead: boolean;
-
   public constructor(
     position: Vector2,
     velocity: Vector2,
@@ -27,7 +25,6 @@ export default abstract class Entity {
     this.quaternion = quaternion;
     this.width = width;
     this.height = height;
-    this.isDead = false;
   }
 
   /**
