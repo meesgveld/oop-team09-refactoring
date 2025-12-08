@@ -6,6 +6,8 @@ export default abstract class LivingEntity extends Entity {
 
   protected currentHealth: number;
 
+  protected isDead: boolean;
+
   public constructor(
     position: Vector2,
     velocity: Vector2,
@@ -17,6 +19,7 @@ export default abstract class LivingEntity extends Entity {
     super(position, velocity, quaternion, width, height);
     this.maxHealth = maxHealth;
     this.currentHealth = maxHealth;
+    this.isDead = false;
   }
 
   /**
@@ -30,14 +33,10 @@ export default abstract class LivingEntity extends Entity {
   }
 
   /**
-   * Checks if the entity is dead and sets the isDead flag
-   * @returns true if health is 0 or less
+   * Kills the entity by setting health to 0 and isDead to false
    */
-  public die(): boolean {
-    if (this.currentHealth <= 0) {
-      this.isDead = true;
-      return true;
-    }
-    return false;
+  public kill(): void {
+    this.currentHealth = 0;
+    this.isDead = true;
   }
 }
