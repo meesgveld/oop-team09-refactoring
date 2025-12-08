@@ -7,6 +7,14 @@ import KeyListener from '../KeyListener.js';
 type Reward = unknown;
 
 export default class Player extends LivingEntity {
+  private static readonly DIRECTION_UP = new Vector2(0, -1);
+
+  private static readonly DIRECTION_DOWN = new Vector2(0, 1);
+
+  private static readonly DIRECTION_LEFT = new Vector2(-1, 0);
+
+  private static readonly DIRECTION_RIGHT = new Vector2(1, 0);
+
   private moveSpeed: number;
 
   private dashCooldown: number;
@@ -46,16 +54,16 @@ export default class Player extends LivingEntity {
 
     // WASD input handling
     if (this.keyListener.isKeyDown(KeyListener.KEY_W)) {
-      this.move = this.move.add(new Vector2(0, -1));
+      this.move = this.move.add(Player.DIRECTION_UP);
     }
     if (this.keyListener.isKeyDown(KeyListener.KEY_S)) {
-      this.move = this.move.add(new Vector2(0, 1));
+      this.move = this.move.add(Player.DIRECTION_DOWN);
     }
     if (this.keyListener.isKeyDown(KeyListener.KEY_A)) {
-      this.move = this.move.add(new Vector2(-1, 0));
+      this.move = this.move.add(Player.DIRECTION_LEFT);
     }
     if (this.keyListener.isKeyDown(KeyListener.KEY_D)) {
-      this.move = this.move.add(new Vector2(1, 0));
+      this.move = this.move.add(Player.DIRECTION_RIGHT);
     }
 
     // diagonal movement and apply speed
@@ -94,17 +102,17 @@ export default class Player extends LivingEntity {
       }
     });
 
-    // Dcimal point (period or comma key)
+    // Decimal point (period or comma key)
     // Check if decimal doesn't already exist
-    if (this.keyListener.keyPressed('Period') && !this.currentInput.includes('.')) {
+    if (this.keyListener.keyPressed(KeyListener.KEY_PERIOD) && !this.currentInput.includes('.')) {
       this.currentInput += '.';
     }
-    if (this.keyListener.keyPressed('Comma') && !this.currentInput.includes('.')) {
+    if (this.keyListener.keyPressed(KeyListener.KEY_COMMA) && !this.currentInput.includes('.')) {
       this.currentInput += '.';
     }
 
     // Handle backspace
-    if (this.keyListener.keyPressed('Backspace')) {
+    if (this.keyListener.keyPressed(KeyListener.KEY_BACKSPACE)) {
       this.currentInput = this.currentInput.slice(0, -1);
     }
 
