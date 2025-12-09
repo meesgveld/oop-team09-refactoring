@@ -1,107 +1,112 @@
-// import Enemy from './Enemy.js';
-// import Spawner from './Spawner.js';
-// import ExitGate from './ExitGate.js';
-// import Boss from './Boss.js';
+import TowerManager from './TowerManager.js';
+import Enemy from './Enemy.js';
+import Spawner from './Spawner.js';
+import ExitGate from './ExitGate.js';
+import Boss from './Boss.js';
 
 /**
- * Represents a single level in the tower structure.
- * It tracks progress, layout, and manages all contained entities.
+ * Represents a single level in the tower structure, tracking its state and progression.
+ * It manages contained entities and determines when the floor is cleared.
  */
 export default class Floor {
-  // Properties
-  public floorNumber: number; // tracks progress
+  private floorNumber: number;
 
-  private isCleared: boolean = false; // tracks progress
+  private isCleared: boolean = false;
 
-  private layoutType: string; // Corresponds to layoutTypeLayout
+  private layoutType: string;
 
-  private unlockExit: boolean = false; // Internal flag related to progression logic
+  private unlockExit: boolean = false;
 
-  // Relationships
-  private entities: Enemy[] = []; // contains 1.. Entities (now typed as Enemy)
+  private entities: Enemy[] = [];
 
-  private spawner: Spawner | null = null; // contains 0..1 Spawner
+  private spawner: Spawner | null = null;
 
-  private exitGates: ExitGate[] = []; // contains 0.. ExitGate
+  private exitGates: ExitGate[] = [];
 
-  private bosses: Boss[] = []; // holds active 0..2 Bosses
+  private bosses: Boss[] = [];
+
+  private towerManagerRef: TowerManager;
 
   /**
    * Initializes a new Floor instance.
    * @param floorNumber The 0-based index of this floor in the tower.
    * @param layoutType The type of floor layout (e.g., 'combat', 'rest').
+   * @param towerManagerRef The instance of TowerManager managing this floor.
    */
-  public constructor(floorNumber: number, layoutType: string = 'Combat') {
-    // TODO: Implement initialization logic for floorNumber and layoutType.
+  public constructor(floorNumber: number, layoutType: string, towerManagerRef: TowerManager) {
     this.floorNumber = floorNumber;
     this.layoutType = layoutType;
+    this.towerManagerRef = towerManagerRef; // Store the reference
   }
 
   /**
-   * Locks down the floor, typically starting a combat encounter, and activates Spawners.
+   * Locks down the floor, typically starting a combat encounter.
    */
   public initiateLockdown(): void {
-    // TODO: Implement check for isCleared state.
+    if (this.isCleared) {
+      console.log(`[Floor ${this.floorNumber}] Already cleared. Skipping lockdown.`);
+      return;
+    }
 
-    // TODO: Implement locking of exit gates by calling setUnlockExit(false).
+    this.setUnlockExit(false);
 
-    // TODO: Implement Spawner activation logic (if this.spawner is not null, call this.spawner.activate()).
-
-    // TODO: Implement environment triggers (music, visual barriers).
+    if (this.spawner) {
+      this.spawner.activate();
+      console.log(`[Floor ${this.floorNumber}] Spawner activated.`);
+    }
   }
 
   /**
    * Checks if the floor's clearance conditions are met and unlocks the exit if so.
    */
-  public tryUnlockExit(): void {
-    // TODO: Implement check for isCleared state.
+  public unlockExists(): void {
+    if (this.isCleared) {
+      return;
+    }
 
     // Condition 1: Check if the Spawner is finished (if one exists)
-    // const spawnerFinished: boolean = !this.spawner || this.spawner.getRemainingSpawns() === 0;
-    const spawnerFinished: boolean = true; // Placeholder
+    const spawnerFinished: boolean = !this.spawner || this.spawner.getRemainingSpawns() === 0;
 
-    // Condition 2: Check if all active Bosses are defeated (health <= 0)
-    // const activeBossesDefeated: boolean = this.bosses.every((b: Boss) => b.die());
-    const activeBossesDefeated: boolean = true; // Placeholder
+    // Condition 2: Check if all active Bosses are defeated (assuming Boss has a die() method)
+    const activeBossesDefeated: boolean = this.bosses.every((b: Boss) => b.die());
 
-    // TODO: Implement logic to check for all regular enemies spawned by the spawner that are still alive.
+    // NOTE: Regular enemy check logic is still missing here.
 
-    // TODO: Implement conditional logic to check if all clearance conditions are met.
-    if (spawnerFinished && activeBossesDefeated /* && no regular enemies */) {
-      // TODO: Set isCleared to true.
-      // TODO: Call setUnlockExit(true).
-      // TODO: Notify the TowerManager to allow the player to advance.
-      // TODO: Trigger reward generation/drop here.
+    if (spawnerFinished && activeBossesDefeated) {
+      this.isCleared = true;
+      this.setUnlockExit(true);
+
+      // Notify the TowerManager using the injected reference
+      this.towerManagerRef.advanceToNextFloor();
+
+      console.log(`[Floor ${this.floorNumber}] Clearance achieved. Exit unlocked, Manager notified.`);
     }
   }
 
   /**
-   * Internal method to control the state of the exit gates and update the internal flag.
-   * @param shouldUnlock True to unlock the gates.
+   * Internal method to control the state of the exit gates.
    */
   private setUnlockExit(shouldUnlock: boolean): void {
     this.unlockExit = shouldUnlock;
-    // TODO: Implement iteration over exitGates array to update their requiresKey property.
     this.exitGates.forEach((gate: ExitGate) => {
-      // gate.requiresKey = !shouldUnlock;
+      // Assuming ExitGate has a setRequiresKey method
+      // gate.setRequiresKey(!shouldUnlock);
     });
   }
 
   /**
    * Adds an entity to the floor's collections upon creation or spawning.
-   * @param entity The Enemy (base type) to add.
+   * @param entity The base Entity type to add.
    */
   public addEntity(entity: Enemy): void {
-    // TODO: Implement adding the entity to the general entities list.
     this.entities.push(entity);
 
-    // TODO: Implement logic to check the type of entity and populate specific collections (spawner, exitGates, bosses) using 'instanceof'.
-    // if (entity instanceof Spawner) {
-    //   this.spawner = entity;
-    // } else if (entity instanceof ExitGate) {
-    //   this.exitGates.push(entity);
-    // } else if (entity instanceof Boss) {
-    //   this.bosses.push(entity);
-    // }
+    if (entity instanceof Spawner) {
+      this.spawner = entity;
+    } else if (entity instanceof ExitGate) {
+      this.exitGates.push(entity);
+    } else if (entity instanceof Boss) {
+      this.bosses.push(entity);
+    }
   }
 }
