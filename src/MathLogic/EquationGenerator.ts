@@ -1,39 +1,45 @@
 import Equation from './Equation.js';
 
-export const OPERATORS = ['+', '-'] as const;
+export const OPERATORS: readonly ['+', '-'] = ['+', '-'] as const;
 
 export default class EquationGenerator {
-    public static generateEquation(
-        floorDifficulty: number,
-        ops: OperationType[] = OPERATORS,
-    ): Equation {
-        const max = FloorDifficulty*10;
+  /**
+   * Generates a random equation based on floor difficulty
+   * @param floorDifficulty - The difficulty level
+   * @param ops - The operators to use
+   * @returns A new Equation instance
+   */
+  public static generateEquation(
+    floorDifficulty: number,
+    ops: typeof OPERATORS): Equation {
+    const max : number = floorDifficulty * 10;
 
-        const num1 = this.randomInt(1,max);
-        const num2 = this.randomInt(1,max);
+    const num1 : number = this.randomInt(1, max);
+    const num2 : number = this.randomInt(1, max);
 
-        const operator = ops[Math.floor(Math.random() * ops.length)];
+    const randomIndex : number = Math.floor(Math.random() * ops.length);
+    const operator: typeof OPERATORS[number] =
+      ops[randomIndex] as typeof OPERATORS[number];
 
-        let solution: number;
+    let solution: number;
 
-        switch (operator) {
-            case '+':
-                solution = num1 + num2;
-                break;
-            
-            case '-':
-                solution = num1 - num2;
-                break;
-            
-            default:
-                throw new Error('Unsupported opperation');
-        }
+    switch (operator) {
+      case '+':
+        solution = num1 + num2;
+        break;
 
-        return new Equation(display, solution, complexityScore);
+      case '-':
+        solution = num1 - num2;
+        break;
+
+      default:
+        throw new Error('Unsupported operation');
     }
 
-    private static randomInt(min: number, max: number): number {
-        return Math.floor(Math.random() * (max - min + 1)) + min;
-    }
+    return new Equation(`${num1} ${operator} ${num2}`, solution, floorDifficulty);
+  }
+
+  private static randomInt(min: number, max: number): number {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
 }
-
