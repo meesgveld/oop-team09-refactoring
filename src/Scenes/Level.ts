@@ -51,10 +51,6 @@ export default class Level extends Scene {
     }
   }
 
-  /**
-   * Updates the level
-   * @param delta - Time elapsed since last update in milliseconds
-   */
   public update(delta: number): void {
     if (!this.player) {
       return;
@@ -116,10 +112,6 @@ export default class Level extends Scene {
     return null;
   }
 
-  /**
-   * Renders the level to the canvas
-   * @param canvas - The HTML canvas element
-   */
   public render(canvas: HTMLCanvasElement): void {
     const ctx: CanvasRenderingContext2D = canvas.getContext('2d') as CanvasRenderingContext2D;
 
