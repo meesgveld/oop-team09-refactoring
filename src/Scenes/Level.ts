@@ -2,63 +2,45 @@ import CanvasRenderer from '../CanvasRenderer.js';
 import KeyListener from '../KeyListener.js';
 import Vector2 from '../Vector2.js';
 import Scene from './Scene.js';
-import SceneLose from './SceneLose.js';
 import SceneWin from './SceneWin.js';
 import Player from '../Entities/Player.js';
 import Enemy from '../Entities/Enemy.js';
+import Spawner from '../Entities/Spawner.js';
 
 export default class Level extends Scene {
-  private timer: number;
-
   private winning: boolean;
 
-  private player: Player;
+  private player: Player | null;
 
   private keyListener: KeyListener;
 
   private enemies: Enemy[];
 
+  private spawner: Spawner;
+
   public constructor(boardSize: Vector2) {
     super(boardSize);
-    this.timer = 5000;
     this.winning = false;
     this.keyListener = new KeyListener();
-    
-    // Create player at center of screen
-    this.player = new Player(
-      new Vector2(boardSize.x / 2, boardSize.y / 2),
-      new Vector2(0, 0),
-      0,
-      100,
-      200,
-      this.keyListener
+    this.enemies = [];
+
+    // Create spawner with player at center and enemies at top-left area
+    this.spawner = new Spawner(
+      1.0,
+      1,
+      this.keyListener,
+      new Vector2(boardSize.x / 2, boardSize.y / 2), // Player spawns at center
+      new Vector2(200, 200) // Enemy spawns at top-left area
     );
 
-    // Create some enemies for testing collision
-    this.enemies = [
-      new Enemy(
-        new Vector2(200, 200),
-        new Vector2(0, 0),
-        0,
-        48,
-        48,
-        50,
-        100,
-        50,
-        10
-      ),
-      new Enemy(
-        new Vector2(600, 400),
-        new Vector2(0, 0),
-        0,
-        48,
-        48,
-        50,
-        100,
-        50,
-        10
-      )
-    ];
+    // Spawn player
+    this.player = this.spawner.spawnPlayer();
+
+    // Spawn 1 enemy
+    const enemy: Enemy | null = this.spawner.spawnEnemy();
+    if (enemy) {
+      this.enemies.push(enemy);
+    }
   }
 
   /**
@@ -76,7 +58,10 @@ export default class Level extends Scene {
    * @param delta - Time elapsed since last update in milliseconds
    */
   public update(delta: number): void {
-    this.timer -= delta;
+    if (!this.player) {
+      return;
+    }
+
     this.player.update(delta / 1000);
 
     // Update enemies
@@ -85,13 +70,16 @@ export default class Level extends Scene {
     });
 
     // Check collisions between player and enemies
-    this.enemies.forEach((enemy: Enemy) => {
-      if (this.player.checkCollision(enemy)) {
-        // Handle collision - player takes damage
-        this.player.takeDamage(10);
+    for (let i: number = this.enemies.length - 1; i >= 0; i--) {
+      const enemy: Enemy | undefined = this.enemies[i];
+      if (enemy && this.player && this.player.checkCollision(enemy)) {
+        // Handle collision - player takes damage and enemy dies
+        this.player.takeDamage(1);
+        enemy.kill();
+        this.enemies.splice(i, 1);
         console.log('Player hit enemy! Health:', this.player.getCurrentHealth());
       }
-    });
+    }
 
     return;
   }
@@ -99,9 +87,6 @@ export default class Level extends Scene {
   public getNextScene(): Scene | null {
     if (this.winning) {
       return new SceneWin(this.boardSize);
-    }
-    if (this.timer <= 0) {
-      return new SceneLose(this.boardSize);
     }
     return null;
   }
@@ -112,18 +97,21 @@ export default class Level extends Scene {
    */
   public render(canvas: HTMLCanvasElement): void {
     const ctx: CanvasRenderingContext2D = canvas.getContext('2d') as CanvasRenderingContext2D;
-    
+
     // Render enemies
     this.enemies.forEach((enemy: Enemy) => {
       enemy.render(ctx);
     });
 
     // Render player
-    this.player.render(ctx);
+    if (this.player) {
+      this.player.render(ctx);
+    }
 
     // Render UI
     CanvasRenderer.writeText(canvas, 'Press X to win', this.boardSize.x / 2, this.boardSize.y / 2 - 80);
-    CanvasRenderer.writeText(canvas, 'Time left: ' + Math.ceil(this.timer / 1000), this.boardSize.x / 2, this.boardSize.y / 2 - 50);
-    CanvasRenderer.writeText(canvas, 'Health: ' + this.player.getCurrentHealth(), this.boardSize.x / 2, this.boardSize.y / 2 - 20);
+    if (this.player) {
+      CanvasRenderer.writeText(canvas, 'Health: ' + this.player.getCurrentHealth(), this.boardSize.x / 2, this.boardSize.y / 2 - 20);
+    }
   }
 }

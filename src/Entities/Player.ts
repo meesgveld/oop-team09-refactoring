@@ -7,13 +7,13 @@ import KeyListener from '../KeyListener.js';
 type Reward = unknown;
 
 export default class Player extends LivingEntity {
-  private static readonly DIRECTION_UP = new Vector2(0, -1);
+  private static readonly DIRECTION_UP: Vector2 = new Vector2(0, -1);
 
-  private static readonly DIRECTION_DOWN = new Vector2(0, 1);
+  private static readonly DIRECTION_DOWN: Vector2 = new Vector2(0, 1);
 
-  private static readonly DIRECTION_LEFT = new Vector2(-1, 0);
+  private static readonly DIRECTION_LEFT: Vector2 = new Vector2(-1, 0);
 
-  private static readonly DIRECTION_RIGHT = new Vector2(1, 0);
+  private static readonly DIRECTION_RIGHT: Vector2 = new Vector2(1, 0);
 
   private moveSpeed: number;
 
@@ -138,28 +138,20 @@ export default class Player extends LivingEntity {
   }
 
   /**
-   * Performs a dash move
-   */
-  public dash(): void {
-    // TODO: Implement dash functionality
-    // This method should handle dash cooldown and movement
-  }
-  
-  /**
    * Renders the player to the canvas
    * @param ctx - The canvas rendering context
    */
   public override render(ctx: CanvasRenderingContext2D): void {
-    // Change color based on health percentage
-    const healthPercentage: number = this.getHealthPercentage();
-    if (healthPercentage < 30) {
+    // Change color based on current health (hearts)
+    const hearts: number = this.getCurrentHealth();
+    if (hearts <= 1) {
       ctx.fillStyle = 'red';
-    } else if (healthPercentage < 60) {
+    } else if (hearts === 2) {
       ctx.fillStyle = 'orange';
     } else {
-      ctx.fillStyle = 'blue';
+      ctx.fillStyle = 'green';
     }
-    
+
     ctx.fillRect(
       this.position.x - this.width / 2,
       this.position.y - this.height / 2,
