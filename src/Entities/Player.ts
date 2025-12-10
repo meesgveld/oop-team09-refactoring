@@ -141,7 +141,8 @@ export default class Player extends LivingEntity {
    * Performs a dash move
    */
   public dash(): void {
-    void this.dashCooldown;
+    // TODO: Implement dash functionality
+    // This method should handle dash cooldown and movement
   }
   
   /**
@@ -149,7 +150,16 @@ export default class Player extends LivingEntity {
    * @param ctx - The canvas rendering context
    */
   public override render(ctx: CanvasRenderingContext2D): void {
-    ctx.fillStyle = 'blue';
+    // Change color based on health percentage
+    const healthPercentage: number = this.getHealthPercentage();
+    if (healthPercentage < 30) {
+      ctx.fillStyle = 'red';
+    } else if (healthPercentage < 60) {
+      ctx.fillStyle = 'orange';
+    } else {
+      ctx.fillStyle = 'blue';
+    }
+    
     ctx.fillRect(
       this.position.x - this.width / 2,
       this.position.y - this.height / 2,
