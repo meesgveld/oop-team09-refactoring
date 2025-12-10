@@ -72,10 +72,13 @@ export default class Level extends Scene {
       this.spawnTimer = 0;
     }
 
+    // Cache player position once per frame to avoid repeated method calls
+    const playerPosition: Vector2 | null = this.player ? this.player.getPosition() : null;
+
     // Update enemies
     this.enemies.forEach((enemy: Enemy) => {
-      if (this.player) {
-        enemy.pursue(this.player.getPosition());
+      if (playerPosition) {
+        enemy.pursue(playerPosition);
       }
       enemy.update(delta / 1000);
     });

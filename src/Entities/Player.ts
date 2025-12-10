@@ -30,12 +30,11 @@ export default class Player extends LivingEntity {
   public constructor(
     position: Vector2,
     velocity: Vector2,
-    quaternion: number,
     maxHealth: number,
     moveSpeed: number,
     keyListener: KeyListener
   ) {
-    super(position, velocity, quaternion, 64, 64, maxHealth);
+    super(position, velocity, 64, 64, maxHealth);
     this.moveSpeed = moveSpeed;
     this.dashCooldown = 0;
     this.collectedRewards = [];
@@ -49,32 +48,29 @@ export default class Player extends LivingEntity {
    * @param deltaTime - Time elapsed since last update in seconds
    */
   public override update(deltaTime: number): void {
-    // Reset movement
-    this.move = new Vector2(0, 0);
+    // Reset movement without creating new object
+    this.move.set(0, 0);
 
-    // WASD input handling
+    // WASD input handling - accumulate directly
     if (this.keyListener.isKeyDown(KeyListener.KEY_W)) {
-      this.move = this.move.add(Player.DIRECTION_UP);
+      this.move.addInPlace(Player.DIRECTION_UP);
     }
     if (this.keyListener.isKeyDown(KeyListener.KEY_S)) {
-      this.move = this.move.add(Player.DIRECTION_DOWN);
+      this.move.addInPlace(Player.DIRECTION_DOWN);
     }
     if (this.keyListener.isKeyDown(KeyListener.KEY_A)) {
-      this.move = this.move.add(Player.DIRECTION_LEFT);
+      this.move.addInPlace(Player.DIRECTION_LEFT);
     }
     if (this.keyListener.isKeyDown(KeyListener.KEY_D)) {
-      this.move = this.move.add(Player.DIRECTION_RIGHT);
+      this.move.addInPlace(Player.DIRECTION_RIGHT);
     }
 
     // diagonal movement and apply speed
-    const moveLength: number = Math.sqrt(this.move.x * this.move.x + this.move.y * this.move.y);
-    if (moveLength > 0) {
-      this.velocity = new Vector2(
-        (this.move.x / moveLength) * this.moveSpeed,
-        (this.move.y / moveLength) * this.moveSpeed
-      );
+    if (this.move.x !== 0 || this.move.y !== 0) {
+      this.move.normalizeInPlace();
+      this.velocity.setFromScaled(this.move, this.moveSpeed);
     } else {
-      this.velocity = new Vector2(0, 0);
+      this.velocity.set(0, 0);
     }
 
     // Handle number input for math answers

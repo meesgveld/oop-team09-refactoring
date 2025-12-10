@@ -16,7 +16,6 @@ export default class Enemy extends LivingEntity {
   public constructor(
     position: Vector2,
     velocity: Vector2,
-    quaternion: number,
     width: number,
     height: number,
     maxHealth: number,
@@ -24,7 +23,7 @@ export default class Enemy extends LivingEntity {
     speed: number,
     damage: number
   ) {
-    super(position, velocity, quaternion, width, height, maxHealth);
+    super(position, velocity, width, height, maxHealth);
     this.attackRange = attackRange;
     this.speed = speed;
     this.damage = damage;
@@ -63,8 +62,8 @@ export default class Enemy extends LivingEntity {
    * @param targetPosition - The position to move toward
    */
   public pursue(targetPosition: Vector2): void {
-    const direction: Vector2 = this.position.directionTo(targetPosition);
-    this.velocity = direction.scale(this.speed);
+    this.velocity.setDirectionFromTo(this.position, targetPosition);
+    this.velocity.scaleInPlace(this.speed);
   }
 
   /**

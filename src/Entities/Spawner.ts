@@ -51,7 +51,6 @@ export default class Spawner {
     }
 
     const velocity: Vector2 = new Vector2(0, 0);
-    const quaternion: number = 0;
     const width: number = 48;
     const height: number = 48;
     const maxHealth: number = 10;
@@ -62,7 +61,6 @@ export default class Spawner {
     const enemy: Enemy = new Enemy(
       new Vector2(this.enemySpawnPosition.x, this.enemySpawnPosition.y),
       velocity,
-      quaternion,
       width,
       height,
       maxHealth,
@@ -86,14 +84,12 @@ export default class Spawner {
     }
 
     const velocity: Vector2 = new Vector2(0, 0);
-    const quaternion: number = 0;
     const maxHealth: number = 3;
     const moveSpeed: number = 150;
 
     const player: Player = new Player(
       new Vector2(this.playerSpawnPosition.x, this.playerSpawnPosition.y),
       velocity,
-      quaternion,
       maxHealth,
       moveSpeed,
       this.keyListener

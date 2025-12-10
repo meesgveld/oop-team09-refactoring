@@ -11,12 +11,11 @@ export default abstract class LivingEntity extends Entity {
   public constructor(
     position: Vector2,
     velocity: Vector2,
-    quaternion: number,
     width: number,
     height: number,
     maxHealth: number
   ) {
-    super(position, velocity, quaternion, width, height);
+    super(position, velocity, width, height);
     this.maxHealth = maxHealth;
     this.currentHealth = maxHealth;
     this.isDead = false;

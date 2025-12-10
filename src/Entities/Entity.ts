@@ -6,8 +6,6 @@ export default abstract class Entity {
 
   protected position: Vector2;
 
-  protected quaternion: number;
-
   protected width: number;
 
   protected height: number;
@@ -15,13 +13,11 @@ export default abstract class Entity {
   public constructor(
     position: Vector2,
     velocity: Vector2,
-    quaternion: number,
     width: number,
     height: number
   ) {
     this.position = position;
     this.velocity = velocity;
-    this.quaternion = quaternion;
     this.width = width;
     this.height = height;
   }
@@ -31,7 +27,8 @@ export default abstract class Entity {
    * @param deltaTime - Time elapsed since last update in seconds
    */
   public update(deltaTime: number): void {
-    this.position = this.position.add(this.velocity.scale(deltaTime));
+    // Add velocity scaled by deltaTime directly to position
+    this.position.addScaledInPlace(this.velocity, deltaTime);
   }
 
   /**
@@ -40,19 +37,23 @@ export default abstract class Entity {
     */
   public abstract render(ctx: CanvasRenderingContext2D): void;
 
+  // Reusable size vectors to avoid object creation
+  private static tempSize1: Vector2 = new Vector2(0, 0);
+  private static tempSize2: Vector2 = new Vector2(0, 0);
+
   /**
      * Checks collision with another entity using AABB collision detection
      * @param other - The other entity to check collision with
      * @returns true if they collide
      */
   public checkCollision(other: Entity): boolean {
-    const thisSize: Vector2 = new Vector2(this.width, this.height);
-    const otherSize: Vector2 = new Vector2(other.width, other.height);
+    Entity.tempSize1.set(this.width, this.height);
+    Entity.tempSize2.set(other.width, other.height);
     return CollisionDetection.checkAABBCollision(
       this.position,
-      thisSize,
+      Entity.tempSize1,
       other.position,
-      otherSize
+      Entity.tempSize2
     );
   }
 
@@ -62,13 +63,13 @@ export default abstract class Entity {
      * @returns minimum translation vector or null if no collision
      */
   public getCollisionResolution(other: Entity): Vector2 | null {
-    const thisSize: Vector2 = new Vector2(this.width, this.height);
-    const otherSize: Vector2 = new Vector2(other.width, other.height);
+    Entity.tempSize1.set(this.width, this.height);
+    Entity.tempSize2.set(other.width, other.height);
     return CollisionDetection.getMinimumTranslationVector(
       this.position,
-      thisSize,
+      Entity.tempSize1,
       other.position,
-      otherSize
+      Entity.tempSize2
     );
   }
 
