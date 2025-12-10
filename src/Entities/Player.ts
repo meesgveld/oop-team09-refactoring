@@ -138,6 +138,14 @@ export default class Player extends LivingEntity {
   }
 
   /**
+   * Gets the player's current position
+   * @returns the position vector
+   */
+  public getPosition(): Vector2 {
+    return this.position;
+  }
+
+  /**
    * Renders the player to the canvas
    * @param ctx - The canvas rendering context
    */

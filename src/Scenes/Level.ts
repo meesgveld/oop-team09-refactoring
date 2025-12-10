@@ -3,6 +3,7 @@ import KeyListener from '../KeyListener.js';
 import Vector2 from '../Vector2.js';
 import Scene from './Scene.js';
 import SceneWin from './SceneWin.js';
+import SceneLose from './SceneLose.js';
 import Player from '../Entities/Player.js';
 import Enemy from '../Entities/Enemy.js';
 import Spawner from '../Entities/Spawner.js';
@@ -18,16 +19,19 @@ export default class Level extends Scene {
 
   private spawner: Spawner;
 
+  private spawnTimer: number;
+
   public constructor(boardSize: Vector2) {
     super(boardSize);
     this.winning = false;
     this.keyListener = new KeyListener();
     this.enemies = [];
+    this.spawnTimer = 0;
 
     // Create spawner with player at center and enemies at top-left area
     this.spawner = new Spawner(
-      1.0,
-      1,
+      5.0,
+      999,
       this.keyListener,
       new Vector2(boardSize.x / 2, boardSize.y / 2), // Player spawns at center
       new Vector2(200, 200) // Enemy spawns at top-left area
@@ -35,12 +39,6 @@ export default class Level extends Scene {
 
     // Spawn player
     this.player = this.spawner.spawnPlayer();
-
-    // Spawn 1 enemy
-    const enemy: Enemy | null = this.spawner.spawnEnemy();
-    if (enemy) {
-      this.enemies.push(enemy);
-    }
   }
 
   /**
@@ -64,8 +62,21 @@ export default class Level extends Scene {
 
     this.player.update(delta / 1000);
 
+    // Update spawn timer and spawn enemies at intervals
+    this.spawnTimer += delta / 1000;
+    if (this.spawnTimer >= 5.0) {
+      const enemy: Enemy | null = this.spawner.spawnEnemy();
+      if (enemy) {
+        this.enemies.push(enemy);
+      }
+      this.spawnTimer = 0;
+    }
+
     // Update enemies
     this.enemies.forEach((enemy: Enemy) => {
+      if (this.player) {
+        enemy.pursue(this.player.getPosition());
+      }
       enemy.update(delta / 1000);
     });
 
@@ -81,12 +92,23 @@ export default class Level extends Scene {
       }
     }
 
+    // Remove dead enemies that died outside of collision (player attacks)
+    for (let i: number = this.enemies.length - 1; i >= 0; i--) {
+      const enemy: Enemy | undefined = this.enemies[i];
+      if (enemy && enemy.getCurrentHealth() <= 0) {
+        this.enemies.splice(i, 1);
+      }
+    }
+
     return;
   }
 
   public getNextScene(): Scene | null {
     if (this.winning) {
       return new SceneWin(this.boardSize);
+    }
+    if (this.player && this.player.getCurrentHealth() <= 0) {
+      return new SceneLose(this.boardSize);
     }
     return null;
   }
@@ -106,11 +128,9 @@ export default class Level extends Scene {
     // Render player
     if (this.player) {
       this.player.render(ctx);
-    }
 
-    // Render UI
-    CanvasRenderer.writeText(canvas, 'Press X to win', this.boardSize.x / 2, this.boardSize.y / 2 - 80);
-    if (this.player) {
+      // Render UI
+      CanvasRenderer.writeText(canvas, 'Press X to win', this.boardSize.x / 2, this.boardSize.y / 2 - 80);
       CanvasRenderer.writeText(canvas, 'Health: ' + this.player.getCurrentHealth(), this.boardSize.x / 2, this.boardSize.y / 2 - 20);
     }
   }
