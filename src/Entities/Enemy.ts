@@ -59,6 +59,23 @@ export default class Enemy extends LivingEntity {
   }
 
   /**
+   * Makes the enemy pursue a target position
+   * @param targetPosition - The position to move toward
+   */
+  public pursue(targetPosition: Vector2): void {
+    const direction: Vector2 = this.position.directionTo(targetPosition);
+    this.velocity = direction.scale(this.speed);
+  }
+
+  /**
+   * Gets the enemy's current position
+   * @returns the position vector
+   */
+  public getPosition(): Vector2 {
+    return this.position;
+  }
+
+  /**
    * Renders the enemy to the canvas
    * @param ctx - The canvas rendering context
    */

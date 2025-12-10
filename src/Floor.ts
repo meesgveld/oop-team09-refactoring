@@ -1,8 +1,8 @@
 import TowerManager from './TowerManager.js';
-import Enemy from './Enemy.js';
-import Spawner from './Spawner.js';
-import ExitGate from './ExitGate.js';
-import Boss from './Boss.js';
+import Enemy from './Entities/Enemy.js';
+import Spawner from './Entities/Spawner.js';
+// import ExitGate from './ExitGate.js'; // TODO: Create ExitGate class
+// import Boss from './Boss.js'; // TODO: Create Boss class
 
 /**
  * Represents a single level in the tower structure, tracking its state and progression.
@@ -21,9 +21,9 @@ export default class Floor {
 
   private spawner: Spawner | null = null;
 
-  private exitGates: ExitGate[] = [];
+  // private exitGates: ExitGate[] = []; // TODO: Uncomment when ExitGate is created
 
-  private bosses: Boss[] = [];
+  // private bosses: Boss[] = []; // TODO: Uncomment when Boss is created
 
   private towerManagerRef: TowerManager;
 
@@ -49,11 +49,6 @@ export default class Floor {
     }
 
     this.setUnlockExit(false);
-
-    if (this.spawner) {
-      this.spawner.activate();
-      console.log(`[Floor ${this.floorNumber}] Spawner activated.`);
-    }
   }
 
   /**
@@ -67,8 +62,9 @@ export default class Floor {
     // Condition 1: Check if the Spawner is finished (if one exists)
     const spawnerFinished: boolean = !this.spawner || this.spawner.getRemainingSpawns() === 0;
 
-    // Condition 2: Check if all active Bosses are defeated (assuming Boss has a die() method)
-    const activeBossesDefeated: boolean = this.bosses.every((b: Boss) => b.die());
+    // Condition 2: Check if all active Bosses are defeated
+    // TODO: Uncomment when Boss is created: this.bosses.every((b: Boss) => b.die())
+    const activeBossesDefeated: boolean = true;
 
     // NOTE: Regular enemy check logic is still missing here.
 
@@ -88,10 +84,10 @@ export default class Floor {
    */
   private setUnlockExit(shouldUnlock: boolean): void {
     this.unlockExit = shouldUnlock;
-    this.exitGates.forEach((gate: ExitGate) => {
-      // Assuming ExitGate has a setRequiresKey method
-      // gate.setRequiresKey(!shouldUnlock);
-    });
+    // this.exitGates.forEach((gate: ExitGate) => {
+    //   // Assuming ExitGate has a setRequiresKey method
+    //   // gate.setRequiresKey(!shouldUnlock);
+    // }); // TODO: Uncomment when ExitGate is created
   }
 
   /**
@@ -103,10 +99,12 @@ export default class Floor {
 
     if (entity instanceof Spawner) {
       this.spawner = entity;
-    } else if (entity instanceof ExitGate) {
-      this.exitGates.push(entity);
-    } else if (entity instanceof Boss) {
-      this.bosses.push(entity);
     }
+    // TODO: Add support for ExitGate and Boss when classes are created
+    // else if (entity instanceof ExitGate) {
+    //   this.exitGates.push(entity);
+    // } else if (entity instanceof Boss) {
+    //   this.bosses.push(entity);
+    // }
   }
 }
