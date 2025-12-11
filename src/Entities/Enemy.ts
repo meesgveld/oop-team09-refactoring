@@ -100,7 +100,6 @@ export default class Enemy extends LivingEntity {
         this.position.y - this.height / 2 - 10
       );
       console.log('Rendering enemy equation.');
-
     }
   }
 }

@@ -94,9 +94,11 @@ export default class Level extends Scene {
       }
       if (!foundMatch) {
         console.log('Wrong answer!');
+        this.player.markAnswerAsWrong();
+      } else {
+        // Clear the player's input immediately for correct answers
+        this.player.clearInput();
       }
-      // Clear the player's input after checking
-      this.player.clearInput();
       this.player.resetAnswerSubmitted();
     }
 
@@ -154,6 +156,10 @@ export default class Level extends Scene {
     return;
   }
 
+  /**
+   * Gets the next scene to transition to
+   * @returns the next scene or null
+   */
   public getNextScene(): Scene | null {
     if (this.player && this.player.getCurrentHealth() <= 0) {
       return new SceneLose(this.boardSize);
@@ -161,6 +167,10 @@ export default class Level extends Scene {
     return null;
   }
 
+  /**
+   * Renders the level
+   * @param canvas - The canvas to render to
+   */
   public render(canvas: HTMLCanvasElement): void {
     const ctx: CanvasRenderingContext2D = canvas.getContext('2d') as CanvasRenderingContext2D;
 
