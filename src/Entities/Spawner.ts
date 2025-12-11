@@ -2,6 +2,7 @@ import Vector2 from '../Vector2.js';
 import Enemy from './Enemy.js';
 import Player from './Player.js';
 import KeyListener from '../KeyListener.js';
+import Blob from './Blob.js';
 
 export default class Spawner {
   // Spawner interval in seconds
@@ -101,6 +102,24 @@ export default class Spawner {
 
     this.playerSpawned = true;
     return player;
+  }
+
+  /**
+   * Spawns a blob enemy at the enemy spawn position
+   * @returns the newly created Blob, or null if no spawns remaining
+   */
+  public spawnBlob(): Blob | null {
+    if (this.remainingEnemySpawns <= 0) {
+      return null;
+    }
+
+    const blob: Blob = new Blob(
+      new Vector2(this.enemySpawnPosition.x, this.enemySpawnPosition.y)
+    );
+
+    this.remainingEnemySpawns -= 1;
+    this.enemySpawnCount += 1;
+    return blob;
   }
 
   /**

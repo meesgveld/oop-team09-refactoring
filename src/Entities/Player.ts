@@ -157,7 +157,7 @@ export default class Player extends LivingEntity {
     } else if (hearts === 2) {
       ctx.fillStyle = 'orange';
     } else {
-      ctx.fillStyle = 'green';
+      ctx.fillStyle = 'blue';
     }
 
     ctx.fillRect(

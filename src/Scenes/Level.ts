@@ -77,15 +77,15 @@ export default class Level extends Scene {
     // Update spawn timer and spawn enemies at intervals
     this.spawnTimer += delta / 1000;
     if (this.spawnTimer >= 5.0) {
-      // Spawn from first spawner (top-left)
-      const enemy1: Enemy | null = this.spawner.spawnEnemy();
-      if (enemy1) {
-        this.enemies.push(enemy1);
+      // Spawn blobs from first spawner (top-left)
+      const blob1: Enemy | null = this.spawner.spawnBlob();
+      if (blob1) {
+        this.enemies.push(blob1);
       }
-      // Spawn from second spawner (top-right)
-      const enemy2: Enemy | null = this.spawner2.spawnEnemy();
-      if (enemy2) {
-        this.enemies.push(enemy2);
+      // Spawn blobs from second spawner (top-right)
+      const blob2: Enemy | null = this.spawner2.spawnBlob();
+      if (blob2) {
+        this.enemies.push(blob2);
       }
       this.spawnTimer = 0;
     }
