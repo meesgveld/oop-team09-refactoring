@@ -29,6 +29,10 @@ export default class Player extends LivingEntity {
 
   private answerSubmitted: boolean;
 
+  private isWrongAnswer: boolean;
+
+  private wrongAnswerTimer: number;
+
   public constructor(
     position: Vector2,
     velocity: Vector2,
@@ -44,6 +48,8 @@ export default class Player extends LivingEntity {
     this.keyListener = keyListener;
     this.currentInput = '';
     this.answerSubmitted = false;
+    this.isWrongAnswer = false;
+    this.wrongAnswerTimer = 0;
   }
 
   /**
@@ -51,6 +57,15 @@ export default class Player extends LivingEntity {
    * @param deltaTime - Time elapsed since last update in seconds
    */
   public override update(deltaTime: number): void {
+    // Handle wrong answer timer
+    if (this.isWrongAnswer && this.wrongAnswerTimer > 0) {
+      this.wrongAnswerTimer -= deltaTime;
+      if (this.wrongAnswerTimer <= 0) {
+        this.currentInput = '';
+        this.isWrongAnswer = false;
+      }
+    }
+
     // Reset movement without creating new object
     this.move.set(0, 0);
 
@@ -87,6 +102,11 @@ export default class Player extends LivingEntity {
    * Digit input, decimal points, backspace, and enter for math answers
    */
   private handleNumberInput(): void {
+    // Don't accept input while showing wrong answer
+    if (this.isWrongAnswer) {
+      return;
+    }
+
     // Handle digit keys 0-9
     const digitKeys: string[] = [
       KeyListener.KEY_0, KeyListener.KEY_1, KeyListener.KEY_2,
@@ -100,6 +120,11 @@ export default class Player extends LivingEntity {
         this.currentInput += index.toString();
       }
     });
+
+    // Minus sign (only at the beginning)
+    if (this.keyListener.keyPressed(KeyListener.KEY_MINUS) && this.currentInput.length === 0) {
+      this.currentInput = '-';
+    }
 
     // Decimal point (period or comma key)
     // Check if decimal doesn't already exist
@@ -134,6 +159,7 @@ export default class Player extends LivingEntity {
   public castMathSolution(solutionValue: number): void {
     // This method is called when player submits an answer
     // The Level class will handle checking against enemies
+    void this;
     console.log('Player submitted answer:', solutionValue);
   }
 
@@ -168,6 +194,14 @@ export default class Player extends LivingEntity {
   }
 
   /**
+   * Marks the current input as wrong and starts a timer to clear it
+   */
+  public markAnswerAsWrong(): void {
+    this.isWrongAnswer = true;
+    this.wrongAnswerTimer = 0.5; // Show red text for 0.5 seconds
+  }
+
+  /**
    * Gets the player's current position
    * @returns the position vector
    */
@@ -199,7 +233,7 @@ export default class Player extends LivingEntity {
 
     // Render current input above the player
     if (this.currentInput.length > 0) {
-      ctx.fillStyle = 'black';
+      ctx.fillStyle = this.isWrongAnswer ? 'red' : 'black';
       ctx.font = '24px Arial';
       ctx.textAlign = 'center';
       ctx.fillText(
