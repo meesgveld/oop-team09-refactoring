@@ -1,8 +1,6 @@
 import LivingEntity from './LivingEntity.js';
 import Vector2 from '../Vector2.js';
-
-// TODO: Import Equation type when created
-type Equation = unknown;
+import type Equation from '../MathLogic/Equation.js';
 
 export default class Enemy extends LivingEntity {
   private attackRange: number;
@@ -86,5 +84,17 @@ export default class Enemy extends LivingEntity {
       this.width,
       this.height
     );
+
+    if(this.activeEquation) {
+      ctx.fillStyle = 'white';
+      ctx.font = '16px Arial';
+      ctx.textAlign = 'center';
+
+      ctx.fillText(
+        (this.activeEquation as any).getDisplayString(),
+        this.position.x,
+        this.position.y - this.height / 2 - 10
+      );
   }
+}
 }
