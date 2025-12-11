@@ -60,10 +60,6 @@ export default class Level extends Scene {
     void this;
   }
 
-  /**
-   * Updates the level
-   * @param delta - Time elapsed since last update in milliseconds
-   */
   public update(delta: number): void {
     if (!this.player) {
       return;
@@ -90,10 +86,13 @@ export default class Level extends Scene {
       this.spawnTimer = 0;
     }
 
+    // Cache player position once per frame to avoid repeated method calls
+    const playerPosition: Vector2 | null = this.player ? this.player.getPosition() : null;
+
     // Update enemies
     this.enemies.forEach((enemy: Enemy) => {
-      if (this.player) {
-        enemy.pursue(this.player.getPosition());
+      if (playerPosition) {
+        enemy.pursue(playerPosition);
       }
       enemy.update(delta / 1000);
     });
@@ -128,10 +127,6 @@ export default class Level extends Scene {
     return null;
   }
 
-  /**
-   * Renders the level to the canvas
-   * @param canvas - The HTML canvas element
-   */
   public render(canvas: HTMLCanvasElement): void {
     const ctx: CanvasRenderingContext2D = canvas.getContext('2d') as CanvasRenderingContext2D;
 

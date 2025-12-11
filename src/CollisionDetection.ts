@@ -121,9 +121,17 @@ export class CollisionDetection {
     pos2: Vector2,
     size2: Vector2
   ): boolean {
-    const box1: BoundingBox = new BoundingBox(pos1, size1.x, size1.y);
-    const box2: BoundingBox = new BoundingBox(pos2, size2.x, size2.y);
-    return box1.intersects(box2);
+  const left1 = pos1.x - size1.x / 2;
+  const right1 = pos1.x + size1.x / 2;
+  const top1 = pos1.y - size1.y / 2;
+  const bottom1 = pos1.y + size1.y / 2;
+
+  const left2 = pos2.x - size2.x / 2;
+  const right2 = pos2.x + size2.x / 2;
+  const top2 = pos2.y - size2.y / 2;
+  const bottom2 = pos2.y + size2.y / 2;
+
+  return !(left1 > right2 || right1 < left2 || top1 > bottom2 || bottom1 < top2);
   }
 
   /**
@@ -178,16 +186,25 @@ export class CollisionDetection {
     pos2: Vector2,
     size2: Vector2
   ): Vector2 | null {
-    const box1: BoundingBox = new BoundingBox(pos1, size1.x, size1.y);
-    const box2: BoundingBox = new BoundingBox(pos2, size2.x, size2.y);
+    // Inline calculation without object creation
+    const left1: number = pos1.x - size1.x / 2;
+    const right1: number = pos1.x + size1.x / 2;
+    const top1: number = pos1.y - size1.y / 2;
+    const bottom1: number = pos1.y + size1.y / 2;
 
-    if (!box1.intersects(box2)) {
+    const left2: number = pos2.x - size2.x / 2;
+    const right2: number = pos2.x + size2.x / 2;
+    const top2: number = pos2.y - size2.y / 2;
+    const bottom2: number = pos2.y + size2.y / 2;
+
+    // Check if they intersect
+    if (left1 > right2 || right1 < left2 || top1 > bottom2 || bottom1 < top2) {
       return null;
     }
 
     // Calculate overlap on each axis
-    const overlapX: number = Math.min(box1.right, box2.right) - Math.max(box1.left, box2.left);
-    const overlapY: number = Math.min(box1.bottom, box2.bottom) - Math.max(box1.top, box2.top);
+    const overlapX: number = Math.min(right1, right2) - Math.max(left1, left2);
+    const overlapY: number = Math.min(bottom1, bottom2) - Math.max(top1, top2);
 
     // Return the smallest overlap
     if (overlapX < overlapY) {
