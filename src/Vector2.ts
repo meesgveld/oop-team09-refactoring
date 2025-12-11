@@ -82,4 +82,87 @@ export default class Vector2 {
     const angle: number = Math.random() * 2 * Math.PI;
     return new Vector2(Math.cos(angle), Math.sin(angle));
   }
+
+  /**
+   * Sets the x and y components of this vector.
+   *
+   * @param x the new x component
+   * @param y the new y component
+   */
+  public set(x: number, y: number): void {
+    this.x = x;
+    this.y = y;
+  }
+
+  /**
+   * Normalizes this vector in place to a unit vector.
+   */
+  public normalizeInPlace(): void {
+    const length: number = Math.sqrt(this.x * this.x + this.y * this.y);
+    if (length > 0) {
+      this.x /= length;
+      this.y /= length;
+    }
+  }
+
+  /**
+   * Sets this vector from another vector scaled by a factor.
+   *
+   * @param other the source vector
+   * @param factor the scale factor
+   */
+  public setFromScaled(other: Vector2, factor: number): void {
+    this.x = other.x * factor;
+    this.y = other.y * factor;
+  }
+
+  /**
+   * Adds another vector to this one in place.
+   *
+   * @param other the vector to add
+   */
+  public addInPlace(other: Vector2): void {
+    this.x += other.x;
+    this.y += other.y;
+  }
+
+  /**
+   * Scales this vector in place by a factor.
+   *
+   * @param factor the scale factor
+   */
+  public scaleInPlace(factor: number): void {
+    this.x *= factor;
+    this.y *= factor;
+  }
+
+  /**
+   * Sets this vector to the direction from a source position to a target position.
+   *
+   * @param from the source position
+   * @param to the target position
+   */
+  public setDirectionFromTo(from: Vector2, to: Vector2): void {
+    const dx: number = to.x - from.x;
+    const dy: number = to.y - from.y;
+    const length: number = Math.sqrt(dx * dx + dy * dy);
+    if (length > 0) {
+      this.x = dx / length;
+      this.y = dy / length;
+    } else {
+      this.x = 0;
+      this.y = 0;
+    }
+  }
+
+  /**
+   * Adds another vector scaled by a factor to this vector in place.
+   *
+   * @param other the vector to add
+   * @param factor the scale factor
+   */
+  public addScaledInPlace(other: Vector2, factor: number): void {
+    this.x += other.x * factor;
+    this.y += other.y * factor;
+  }
 }

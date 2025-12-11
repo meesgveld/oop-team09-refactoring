@@ -51,14 +51,12 @@ export default class Spawner {
     }
 
     const velocity: Vector2 = new Vector2(0, 0);
-    const quaternion: number = 0;
     const maxHealth: number = 3;
     const moveSpeed: number = 150;
 
     const player: Player = new Player(
       new Vector2(this.playerSpawnPosition.x, this.playerSpawnPosition.y),
       velocity,
-      quaternion,
       maxHealth,
       moveSpeed,
       this.keyListener
