@@ -30,7 +30,7 @@ export default class Blob extends Enemy {
    * @param ctx - The canvas rendering context
    */
   public override render(ctx: CanvasRenderingContext2D): void {
-    ctx.fillStyle = 'green';
+    ctx.fillStyle = '#9fff63';
     ctx.fillRect(
       this.position.x - this.width / 2,
       this.position.y - this.height / 2,
