@@ -56,6 +56,18 @@ export default class Enemy extends LivingEntity {
   }
 
   /**
+   * Validates if the player's answer matches this enemy's equation
+   * @param playerInput - The player's answer as a string
+   * @returns true if correct, false otherwise
+   */
+  public validateAnswer(playerInput: string): boolean {
+    if (!this.activeEquation) {
+      return false;
+    }
+    return this.activeEquation.validateAnswer(playerInput);
+  }
+
+  /**
    * Makes the enemy pursue a target position
    * @param targetPosition - The position to move toward
    */
@@ -77,24 +89,18 @@ export default class Enemy extends LivingEntity {
    * @param ctx - The canvas rendering context
    */
   public override render(ctx: CanvasRenderingContext2D): void {
-    ctx.fillStyle = 'red';
-    ctx.fillRect(
-      this.position.x - this.width / 2,
-      this.position.y - this.height / 2,
-      this.width,
-      this.height
-    );
-
     if(this.activeEquation) {
       ctx.fillStyle = 'black';
       ctx.font = '16px Arial';
       ctx.textAlign = 'center';
 
       ctx.fillText(
-        (this.activeEquation as any).getDisplayString(),
+        (this.activeEquation as Equation).getDisplayString(),
         this.position.x,
         this.position.y - this.height / 2 - 10
       );
+      console.log('Rendering enemy equation.');
+
+    }
   }
-}
 }

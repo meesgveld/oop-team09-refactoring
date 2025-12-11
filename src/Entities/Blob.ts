@@ -4,7 +4,6 @@ import Vector2 from '../Vector2.js';
 export default class Blob extends Enemy {
   public constructor(position: Vector2) {
     const velocity: Vector2 = new Vector2(0, 0);
-    const quaternion: number = 0;
     const width: number = 48;
     const height: number = 48;
     const maxHealth: number = 1;
@@ -15,7 +14,6 @@ export default class Blob extends Enemy {
     super(
       position,
       velocity,
-      quaternion,
       width,
       height,
       maxHealth,
@@ -37,5 +35,6 @@ export default class Blob extends Enemy {
       this.width,
       this.height
     );
+    super.render(ctx);
   }
 }

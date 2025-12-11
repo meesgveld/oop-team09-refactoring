@@ -27,6 +27,8 @@ export default class Player extends LivingEntity {
 
   private currentInput: string;
 
+  private answerSubmitted: boolean;
+
   public constructor(
     position: Vector2,
     velocity: Vector2,
@@ -41,6 +43,7 @@ export default class Player extends LivingEntity {
     this.move = new Vector2(0, 0);
     this.keyListener = keyListener;
     this.currentInput = '';
+    this.answerSubmitted = false;
   }
 
   /**
@@ -118,7 +121,7 @@ export default class Player extends LivingEntity {
         const value: number = parseFloat(this.currentInput);
         if (!isNaN(value)) {
           this.castMathSolution(value);
-          this.currentInput = ''; // Clear input after entering
+          this.answerSubmitted = true;
         }
       }
     }
@@ -129,8 +132,39 @@ export default class Player extends LivingEntity {
    * @param solutionValue - The solution value for the equation
    */
   public castMathSolution(solutionValue: number): void {
-    void this;
-    void solutionValue;
+    // This method is called when player submits an answer
+    // The Level class will handle checking against enemies
+    console.log('Player submitted answer:', solutionValue);
+  }
+
+  /**
+   * Gets the current input string
+   * @returns the current input
+   */
+  public getCurrentInput(): string {
+    return this.currentInput;
+  }
+
+  /**
+   * Clears the current input
+   */
+  public clearInput(): void {
+    this.currentInput = '';
+  }
+
+  /**
+   * Checks if an answer was submitted this frame
+   * @returns true if answer was submitted
+   */
+  public wasAnswerSubmitted(): boolean {
+    return this.answerSubmitted;
+  }
+
+  /**
+   * Resets the answer submitted flag
+   */
+  public resetAnswerSubmitted(): void {
+    this.answerSubmitted = false;
   }
 
   /**

@@ -6,6 +6,8 @@ import SceneLose from './SceneLose.js';
 import Player from '../Entities/Player.js';
 import Enemy from '../Entities/Enemy.js';
 import Spawner from '../Entities/Spawner.js';
+import EquationGenerator, { OPERATORS } from '../MathLogic/EquationGenerator.js';
+import Equation from '../MathLogic/Equation.js';
 
 export default class Level extends Scene {
   private player: Player | null;
@@ -60,6 +62,10 @@ export default class Level extends Scene {
     void this;
   }
 
+  /**
+   * Updates the level state
+   * @param delta - Time in milliseconds since last update
+   */
   public update(delta: number): void {
     if (!this.player) {
       return;
@@ -70,17 +76,45 @@ export default class Level extends Scene {
 
     this.player.update(delta / 1000);
 
+    // Check if player has submitted an answer (after player.update which handles input)
+    const currentInput: string = this.player.getCurrentInput();
+    if (currentInput.length > 0 && this.player.wasAnswerSubmitted()) {
+      // Check answer against all enemies
+      let foundMatch: boolean = false;
+      for (let i: number = this.enemies.length - 1; i >= 0; i--) {
+        const enemy: Enemy | undefined = this.enemies[i];
+        if (enemy && enemy.validateAnswer(currentInput)) {
+          // Correct answer! Kill the enemy
+          enemy.onEquationSolved();
+          this.enemies.splice(i, 1);
+          foundMatch = true;
+          console.log('Correct answer! Enemy defeated.');
+          break; // Only kill one enemy per answer
+        }
+      }
+      if (!foundMatch) {
+        console.log('Wrong answer!');
+      }
+      // Clear the player's input after checking
+      this.player.clearInput();
+      this.player.resetAnswerSubmitted();
+    }
+
     // Update spawn timer and spawn enemies at intervals
     this.spawnTimer += delta / 1000;
     if (this.spawnTimer >= 5.0) {
       // Spawn blobs from first spawner (top-left)
       const blob1: Enemy | null = this.spawner.spawnBlob();
       if (blob1) {
+        const equation1: Equation = EquationGenerator.generateEquation(1, OPERATORS);
+        blob1.assignEquation(equation1);
         this.enemies.push(blob1);
       }
       // Spawn blobs from second spawner (top-right)
       const blob2: Enemy | null = this.spawner2.spawnBlob();
       if (blob2) {
+        const equation2: Equation = EquationGenerator.generateEquation(1, OPERATORS);
+        blob2.assignEquation(equation2);
         this.enemies.push(blob2);
       }
       this.spawnTimer = 0;
