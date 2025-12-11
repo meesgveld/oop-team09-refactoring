@@ -7,10 +7,10 @@ export default class Blob extends Enemy {
     const quaternion: number = 0;
     const width: number = 48;
     const height: number = 48;
-    const maxHealth: number = 10;
+    const maxHealth: number = 1;
     const attackRange: number = 75;
     const speed: number = 60;
-    const damage: number = 5;
+    const damage: number = 1;
 
     super(
       position,
