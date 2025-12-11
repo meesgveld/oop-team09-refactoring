@@ -21,18 +21,18 @@ export default class TowerManager {
     this.generateTower();
   }
 
-  public static getInstance(totalFloorsTarget: number, ascensionState: AscensionState): TowerManager {
+  public static getInstance(totalFloorsTarget: number,
+    ascensionState: AscensionState): TowerManager {
     if (!TowerManager.instance) {
       TowerManager.instance = new TowerManager(totalFloorsTarget, ascensionState);
     }
     return TowerManager.instance;
   }
 
- public generateTower(): void {
+  public generateTower(): void {
     for (let i: number = 0; i < this.totalFloorsTarget; i++) {
       const difficulty: number = this.ascensionState.calculateDifficultyMultiplier(i);
 
-      // FIX: Pass 'this' (the TowerManager instance) as the third argument
       const newFloor: Floor = new Floor(i, 'Combat', this);
 
       this.floors.push(newFloor);
@@ -48,7 +48,7 @@ export default class TowerManager {
     if (nextFloor) {
       nextFloor.initiateLockdown();
     } else {
-      console.log("Tower completed! End game state achieved.");
+      console.log('Tower completed! End game state achieved.');
     }
   }
 

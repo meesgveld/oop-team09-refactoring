@@ -2,15 +2,12 @@ import CanvasRenderer from '../CanvasRenderer.js';
 import KeyListener from '../KeyListener.js';
 import Vector2 from '../Vector2.js';
 import Scene from './Scene.js';
-import SceneWin from './SceneWin.js';
 import SceneLose from './SceneLose.js';
 import Player from '../Entities/Player.js';
 import Enemy from '../Entities/Enemy.js';
 import Spawner from '../Entities/Spawner.js';
 
 export default class Level extends Scene {
-  private winning: boolean;
-
   private player: Player | null;
 
   private keyListener: KeyListener;
@@ -19,14 +16,18 @@ export default class Level extends Scene {
 
   private spawner: Spawner;
 
+  private spawner2: Spawner;
+
   private spawnTimer: number;
+
+  private elapsedTime: number;
 
   public constructor(boardSize: Vector2) {
     super(boardSize);
-    this.winning = false;
     this.keyListener = new KeyListener();
     this.enemies = [];
     this.spawnTimer = 0;
+    this.elapsedTime = 0;
 
     // Create spawner with player at center and enemies at top-left area
     this.spawner = new Spawner(
@@ -35,6 +36,15 @@ export default class Level extends Scene {
       this.keyListener,
       new Vector2(boardSize.x / 2, boardSize.y / 2), // Player spawns at center
       new Vector2(200, 200) // Enemy spawns at top-left area
+    );
+
+    // Create second spawner for top-right area
+    this.spawner2 = new Spawner(
+      5.0,
+      999,
+      this.keyListener,
+      new Vector2(boardSize.x / 2, boardSize.y / 2), // Player position (not used)
+      new Vector2(boardSize.x - 200, 200) // Enemy spawns at top-right area
     );
 
     // Spawn player
@@ -46,9 +56,8 @@ export default class Level extends Scene {
    * @param keyListener - The keyboard listener
    */
   public processInput(keyListener: KeyListener): void {
-    if (keyListener.keyPressed(KeyListener.KEY_X)) {
-      this.winning = true;
-    }
+    void keyListener;
+    void this;
   }
 
   /**
@@ -60,14 +69,23 @@ export default class Level extends Scene {
       return;
     }
 
+    // Track elapsed time in seconds
+    this.elapsedTime += delta / 1000;
+
     this.player.update(delta / 1000);
 
     // Update spawn timer and spawn enemies at intervals
     this.spawnTimer += delta / 1000;
     if (this.spawnTimer >= 5.0) {
-      const enemy: Enemy | null = this.spawner.spawnEnemy();
-      if (enemy) {
-        this.enemies.push(enemy);
+      // Spawn from first spawner (top-left)
+      const enemy1: Enemy | null = this.spawner.spawnEnemy();
+      if (enemy1) {
+        this.enemies.push(enemy1);
+      }
+      // Spawn from second spawner (top-right)
+      const enemy2: Enemy | null = this.spawner2.spawnEnemy();
+      if (enemy2) {
+        this.enemies.push(enemy2);
       }
       this.spawnTimer = 0;
     }
@@ -104,9 +122,6 @@ export default class Level extends Scene {
   }
 
   public getNextScene(): Scene | null {
-    if (this.winning) {
-      return new SceneWin(this.boardSize);
-    }
     if (this.player && this.player.getCurrentHealth() <= 0) {
       return new SceneLose(this.boardSize);
     }
@@ -130,7 +145,7 @@ export default class Level extends Scene {
       this.player.render(ctx);
 
       // Render UI
-      CanvasRenderer.writeText(canvas, 'Press X to win', this.boardSize.x / 2, this.boardSize.y / 2 - 80);
+      CanvasRenderer.writeText(canvas, 'Time: ' + Math.floor(this.elapsedTime) + 's', this.boardSize.x / 2, this.boardSize.y / 2 - 80);
       CanvasRenderer.writeText(canvas, 'Health: ' + this.player.getCurrentHealth(), this.boardSize.x / 2, this.boardSize.y / 2 - 20);
     }
   }
