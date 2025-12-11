@@ -66,6 +66,28 @@ export default class CanvasRenderer {
   }
 
   /**
+   * Draw an image on the canvas at the specified coordinates with custom size
+   *
+   * @param canvas that canvas that it should be drawn on
+   * @param image the image to be drawn
+   * @param dx x-coordinate
+   * @param dy y-coordinate
+   * @param width width of the image
+   * @param height height of the image
+   */
+  public static drawImageScaled(
+    canvas: HTMLCanvasElement,
+    image: HTMLImageElement,
+    dx: number,
+    dy: number,
+    width: number,
+    height: number,
+  ): void {
+    const ctx: CanvasRenderingContext2D = CanvasRenderer.getCanvasContext(canvas);
+    ctx.drawImage(image, dx, dy, width, height);
+  }
+
+  /**
    * Clear the canvas, preparing for drawing
    *
    * @param canvas canvas to be cleared

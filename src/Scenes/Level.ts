@@ -24,12 +24,22 @@ export default class Level extends Scene {
 
   private elapsedTime: number;
 
+  private heartImage: HTMLImageElement;
+
+  private backgroundImage: HTMLImageElement;
+
   public constructor(boardSize: Vector2) {
     super(boardSize);
     this.keyListener = new KeyListener();
     this.enemies = [];
     this.spawnTimer = 0;
     this.elapsedTime = 0;
+
+    // Load heart image for health display
+    this.heartImage = CanvasRenderer.loadNewImage('./Assets/pixelHeart.png');
+
+    // Load background image
+    this.backgroundImage = CanvasRenderer.loadNewImage('./Assets/Level1Background.png');
 
     // Create spawner with player at center and enemies at top-left area
     this.spawner = new Spawner(
@@ -174,6 +184,9 @@ export default class Level extends Scene {
   public render(canvas: HTMLCanvasElement): void {
     const ctx: CanvasRenderingContext2D = canvas.getContext('2d') as CanvasRenderingContext2D;
 
+    // Render background
+    CanvasRenderer.drawImageScaled(canvas, this.backgroundImage, 0, 0, canvas.width, canvas.height);
+
     // Render enemies
     this.enemies.forEach((enemy: Enemy) => {
       enemy.render(ctx);
@@ -183,9 +196,33 @@ export default class Level extends Scene {
     if (this.player) {
       this.player.render(ctx);
 
+      // Render hearts for health display
+      this.renderHearts(canvas);
+
       // Render UI
-      CanvasRenderer.writeText(canvas, 'Time: ' + Math.floor(this.elapsedTime) + 's', this.boardSize.x / 2, this.boardSize.y / 2 - 80);
-      CanvasRenderer.writeText(canvas, 'Health: ' + this.player.getCurrentHealth(), this.boardSize.x / 2, this.boardSize.y / 2 - 20);
+      CanvasRenderer.writeText(canvas, 'Time: ' + Math.floor(this.elapsedTime) + 's', this.boardSize.x - 20, 30, 'right');
+    }
+  }
+
+  /**
+   * Renders hearts based on player's current health
+   * @param canvas - The canvas to render to
+   */
+  private renderHearts(canvas: HTMLCanvasElement): void {
+    if (!this.player) {
+      return;
+    }
+
+    const currentHealth: number = this.player.getCurrentHealth();
+    const heartSize: number = 32; // 32x32 pixels per heart
+    const heartSpacing: number = 10; // Space between hearts
+    const startX: number = 20; // Starting x position (left margin)
+    const startY: number = 10;// Starting y position (top margin)
+
+    // Render hearts for current health
+    for (let i: number = 0; i < currentHealth; i++) {
+      const heartX: number = startX + (i * (heartSize + heartSpacing));
+      CanvasRenderer.drawImageScaled(canvas, this.heartImage, heartX, startY, heartSize, heartSize);
     }
   }
 }

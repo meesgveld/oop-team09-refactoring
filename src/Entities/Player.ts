@@ -233,7 +233,7 @@ export default class Player extends LivingEntity {
 
     // Render current input above the player
     if (this.currentInput.length > 0) {
-      ctx.fillStyle = this.isWrongAnswer ? 'red' : 'black';
+      ctx.fillStyle = this.isWrongAnswer ? 'red' : 'white';
       ctx.font = '24px Arial';
       ctx.textAlign = 'center';
       ctx.fillText(
