@@ -86,7 +86,7 @@ export default class Enemy extends LivingEntity {
     );
 
     if(this.activeEquation) {
-      ctx.fillStyle = 'white';
+      ctx.fillStyle = 'black';
       ctx.font = '16px Arial';
       ctx.textAlign = 'center';
 
