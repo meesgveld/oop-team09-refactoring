@@ -31,22 +31,24 @@ export default class Level extends Scene {
     this.spawnTimer = 0;
     this.elapsedTime = 0;
 
-    // Create spawner with player at center and enemies at top-left area
+    // Create spawner with player at center, enemies spawn randomly around player
     this.spawner = new Spawner(
       5.0,
       999,
       this.keyListener,
       new Vector2(boardSize.x / 2, boardSize.y / 2), // Player spawns at center
-      new Vector2(200, 200) // Enemy spawns at top-left area
+      200, // Minimum spawn distance from player
+      400  // Maximum spawn distance from player
     );
 
-    // Create second spawner for top-right area
+    // Create second spawner with different distance ranges
     this.spawner2 = new Spawner(
       5.0,
       999,
       this.keyListener,
-      new Vector2(boardSize.x / 2, boardSize.y / 2), // Player position (not used)
-      new Vector2(boardSize.x - 200, 200) // Enemy spawns at top-right area
+      new Vector2(boardSize.x / 2, boardSize.y / 2), // Player spawns at center
+      150, // Minimum spawn distance from player
+      350  // Maximum spawn distance from player
     );
 
     // Spawn player
@@ -105,15 +107,15 @@ export default class Level extends Scene {
     // Update spawn timer and spawn enemies at intervals
     this.spawnTimer += delta / 1000;
     if (this.spawnTimer >= 5.0) {
-      // Spawn blobs from first spawner (top-left)
-      const blob1: Enemy | null = this.spawner.spawnBlob();
+      // Spawn blobs from first spawner at random positions around player
+      const blob1: Enemy | null = this.spawner.spawnBlob(this.player);
       if (blob1) {
         const equation1: Equation = EquationGenerator.generateEquation(1, OPERATORS);
         blob1.assignEquation(equation1);
         this.enemies.push(blob1);
       }
-      // Spawn blobs from second spawner (top-right)
-      const blob2: Enemy | null = this.spawner2.spawnBlob();
+      // Spawn blobs from second spawner at random positions around player
+      const blob2: Enemy | null = this.spawner2.spawnBlob(this.player);
       if (blob2) {
         const equation2: Equation = EquationGenerator.generateEquation(1, OPERATORS);
         blob2.assignEquation(equation2);
