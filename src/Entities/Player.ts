@@ -197,6 +197,12 @@ export default class Player extends LivingEntity {
       this.currentInput += '.';
     }
 
+    if (this.keyListener.keyPressed(KeyListener.KEY_MINUS) && !this.currentInput.includes('-')) {
+      if (this.currentInput.length === 0) {
+        this.currentInput = '-';
+      }
+    }
+
     if (this.keyListener.keyPressed(KeyListener.KEY_BACKSPACE)) {
       this.currentInput = this.currentInput.slice(0, -1);
     }
@@ -255,7 +261,7 @@ export default class Player extends LivingEntity {
       ctx.fillText(
         this.currentInput,
         this.position.x,
-        this.position.y - Player.destinationHeight / 2 - 10
+        this.position.y - 60
       );
     }
   }
@@ -284,34 +290,34 @@ export default class Player extends LivingEntity {
    * Renders the player to the canvas
    * @param ctx - The canvas rendering context
    */
-  public override render(ctx: CanvasRenderingContext2D): void {
-    // Change color based on current health (hearts)
-    const hearts: number = this.getCurrentHealth();
-    if (hearts <= 1) {
-      ctx.fillStyle = 'red';
-    } else if (hearts === 2) {
-      ctx.fillStyle = 'orange';
-    } else {
-      ctx.fillStyle = 'blue';
-    }
+  // public override render(ctx: CanvasRenderingContext2D): void {
+  //   // Change color based on current health (hearts)
+  //   const hearts: number = this.getCurrentHealth();
+  //   if (hearts <= 1) {
+  //     ctx.fillStyle = 'red';
+  //   } else if (hearts === 2) {
+  //     ctx.fillStyle = 'orange';
+  //   } else {
+  //     ctx.fillStyle = 'blue';
+  //   }
 
-    ctx.fillRect(
-      this.position.x - this.width / 2,
-      this.position.y - this.height / 2,
-      this.width,
-      this.height
-    );
+  //   ctx.fillRect(
+  //     this.position.x - this.width / 2,
+  //     this.position.y - this.height / 2,
+  //     this.width,
+  //     this.height
+  //   );
 
-    // Render current input above the player
-    if (this.currentInput.length > 0) {
-      ctx.fillStyle = this.isWrongAnswer ? 'red' : 'white';
-      ctx.font = '24px Arial';
-      ctx.textAlign = 'center';
-      ctx.fillText(
-        this.currentInput,
-        this.position.x,
-        this.position.y - this.height / 2 - 10
-      );
-    }
-  }
+  //   // Render current input above the player
+  //   if (this.currentInput.length > 0) {
+  //     ctx.fillStyle = this.isWrongAnswer ? 'red' : 'white';
+  //     ctx.font = '24px Arial';
+  //     ctx.textAlign = 'center';
+  //     ctx.fillText(
+  //       this.currentInput,
+  //       this.position.x,
+  //       this.position.y - this.height / 2 - 10
+  //     );
+  //   }
+  // }
 }

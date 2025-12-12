@@ -39,7 +39,7 @@ export default class Slime extends Enemy {
     const velocity: Vector2 = new Vector2(0, 0);
     const maxHealth: number = 1;
     const attackRange: number = 75;
-    const speed: number = 60;
+    const speed: number = 30;
     const damage: number = 1;
 
     super(
