@@ -40,6 +40,11 @@ export default class Player extends LivingEntity {
 
   private static readonly destinationHeight: number = 500;
 
+  // Collision box dimensions (much smaller than visual sprite)
+  private static readonly collisionWidth: number = 80;
+
+  private static readonly collisionHeight: number = 80;
+
   // Player State Properties
   private moveSpeed: number;
 
@@ -72,7 +77,7 @@ export default class Player extends LivingEntity {
     moveSpeed: number,
     keyListener: KeyListener
   ) {
-    super(position, velocity, Player.destinationWidth, Player.destinationHeight, maxHealth);
+    super(position, velocity, Player.collisionWidth, Player.collisionHeight, maxHealth);
 
     this.moveSpeed = moveSpeed;
     this.dashCooldown = 0;

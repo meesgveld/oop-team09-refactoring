@@ -38,7 +38,7 @@ export default class Level extends Scene {
       this.keyListener,
       new Vector2(boardSize.x / 2, boardSize.y / 2), // Player spawns at center
       200, // Minimum spawn distance from player
-      400  // Maximum spawn distance from player
+      400 // Maximum spawn distance from player
     );
 
     // Create second spawner with different distance ranges
@@ -48,7 +48,7 @@ export default class Level extends Scene {
       this.keyListener,
       new Vector2(boardSize.x / 2, boardSize.y / 2), // Player spawns at center
       150, // Minimum spawn distance from player
-      350  // Maximum spawn distance from player
+      350 // Maximum spawn distance from player
     );
 
     // Spawn player
@@ -96,7 +96,7 @@ export default class Level extends Scene {
       }
       if (!foundMatch) {
         console.log('Wrong answer!');
-        this.player.markAnswerAsWrong();
+        this.player.clearInput();
       } else {
         // Clear the player's input immediately for correct answers
         this.player.clearInput();
