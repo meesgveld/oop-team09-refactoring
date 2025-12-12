@@ -90,7 +90,7 @@ export default class Enemy extends LivingEntity {
    */
   public override render(ctx: CanvasRenderingContext2D): void {
     if(this.activeEquation) {
-      ctx.fillStyle = 'black';
+      ctx.fillStyle = 'white';
       ctx.font = '16px Arial';
       ctx.textAlign = 'center';
 
