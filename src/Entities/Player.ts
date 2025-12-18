@@ -19,6 +19,10 @@ export default class Player extends LivingEntity {
 
   private currentInput: string;
 
+  private static readonly HITBOX_WIDTH: number = 48;
+
+  private static readonly HITBOX_HEIGHT: number = 48;
+
   public constructor(
     position: Vector2,
     velocity: Vector2,
@@ -27,7 +31,7 @@ export default class Player extends LivingEntity {
     moveSpeed: number,
     keyListener: KeyListener
   ) {
-    super(position, velocity, quaternion, 64, 64, maxHealth);
+    super(position, velocity, quaternion, Player.HITBOX_WIDTH, Player.HITBOX_HEIGHT, maxHealth);
     this.moveSpeed = moveSpeed;
     this.dashCooldown = 0;
     this.collectedRewards = [];
@@ -132,7 +136,7 @@ export default class Player extends LivingEntity {
   /**
    * Performs a dash move
    */
-  public dash(): void {
+  public static dash(): void {
     // TODO: Implement dash functionality
     // This method should handle dash cooldown and movement
   }
