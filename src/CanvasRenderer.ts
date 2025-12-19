@@ -1,8 +1,8 @@
 /**
  * Helper utlity class for working with the HTML Canvas Element.
  *
- * @version 1.3.0
- * @author Frans Blauw
+ * @version 1.3.1
+ * @author Frans Blauw & Hugo Massar
  */
 
 export default class CanvasRenderer {
@@ -66,25 +66,33 @@ export default class CanvasRenderer {
   }
 
   /**
-   * Draw an image on the canvas at the specified coordinates with custom size
+   * Draw a cutout of a sprite at the specified coordinates
    *
    * @param canvas that canvas that it should be drawn on
    * @param image the image to be drawn
-   * @param dx x-coordinate
-   * @param dy y-coordinate
-   * @param width width of the image
-   * @param height height of the image
+   * @param sx source x-coordinate
+   * @param sy source y-coordinate
+   * @param sw source width
+   * @param sh source height
+   * @param dx destination x-coordinate
+   * @param dy destination y-coordinate
+   * @param dw destination width
+   * @param dh destination height
    */
-  public static drawImageScaled(
+  public static drawSprite(
     canvas: HTMLCanvasElement,
     image: HTMLImageElement,
+    sx: number,
+    sy: number,
+    sw: number,
+    sh: number,
     dx: number,
     dy: number,
-    width: number,
-    height: number,
+    dw: number,
+    dh: number,
   ): void {
     const ctx: CanvasRenderingContext2D = CanvasRenderer.getCanvasContext(canvas);
-    ctx.drawImage(image, dx, dy, width, height);
+    ctx.drawImage(image, sx, sy, sw, sh, dx, dy, dw, dh);
   }
 
   /**
@@ -213,12 +221,35 @@ export default class CanvasRenderer {
     dy: number,
     width: number,
     height: number,
-    color: string = 'red',
+    color: string = 'black',
   ): void {
     const ctx: CanvasRenderingContext2D = CanvasRenderer.getCanvasContext(canvas);
     ctx.beginPath();
     ctx.fillStyle = color;
     ctx.rect(dx, dy, width, height);
     ctx.fill();
+  }
+
+  /**
+   * Draw the outline of a rectangle to the canvas
+   *
+   * @param canvas the canvas to draw to
+   * @param dx the x-coordinate of the rectangle's left left corner
+   * @param dy the y-coordinate of the rectangle's left left corner
+   * @param width the width of the rectangle from x to the right
+   * @param height the height of the rectrangle from y downwards
+   * @param color the color of the rectangle
+   */
+  public static strokeRectangle(
+    canvas: HTMLCanvasElement,
+    dx: number,
+    dy: number,
+    width: number,
+    height: number,
+    color: string = 'red',
+  ): void {
+    const ctx: CanvasRenderingContext2D = CanvasRenderer.getCanvasContext(canvas);
+    ctx.strokeStyle = color;
+    ctx.strokeRect(dx, dy, width, height);
   }
 }
