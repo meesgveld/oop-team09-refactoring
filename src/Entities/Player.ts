@@ -40,6 +40,10 @@ export default class Player extends LivingEntity {
 
   private static readonly destinationHeight: number = 500;
 
+  private worldWidth: number;
+
+  private worldHeight: number;
+
   // Collision box dimensions (much smaller than visual sprite)
   private static readonly collisionWidth: number = 80;
 
@@ -62,6 +66,7 @@ export default class Player extends LivingEntity {
   private static readonly HITBOX_WIDTH: number = 48;
 
   private static readonly HITBOX_HEIGHT: number = 48;
+
   private answerSubmitted: boolean;
 
   // Sprite/Animation Properties
@@ -76,11 +81,12 @@ export default class Player extends LivingEntity {
   public constructor(
     position: Vector2,
     velocity: Vector2,
+    worldSize: Vector2,
     maxHealth: number,
     moveSpeed: number,
     keyListener: KeyListener
   ) {
-    super(position, velocity, quaternion, Player.HITBOX_WIDTH, Player.HITBOX_HEIGHT, maxHealth);
+    super(position, velocity, Player.HITBOX_WIDTH, Player.HITBOX_HEIGHT, maxHealth);
     this.moveSpeed = moveSpeed;
     this.dashCooldown = 0;
     this.collectedRewards = [];
@@ -88,6 +94,8 @@ export default class Player extends LivingEntity {
     this.keyListener = keyListener;
     this.currentInput = '';
     this.answerSubmitted = false;
+    this.worldWidth = worldSize.x;
+    this.worldHeight = worldSize.y;
 
     // Load Sprite and Initialize Animation State
     const playerImage: HTMLImageElement = new Image();
@@ -173,6 +181,18 @@ export default class Player extends LivingEntity {
     this.handleNumberInput();
 
     super.update(deltaTime);
+
+    const halfWidth: number = Player.HITBOX_WIDTH / 2;
+    const halfHeight: number = Player.HITBOX_HEIGHT / 2;
+
+    this.position.x = Math.max(
+      halfWidth,
+      Math.min(this.position.x, this.worldWidth - halfWidth)
+    );
+    this.position.y = Math.max(
+      halfHeight,
+      Math.min(this.position.y, this.worldHeight - halfHeight)
+    );
   }
 
   /**
@@ -272,10 +292,16 @@ export default class Player extends LivingEntity {
     return this.currentInput;
   }
 
+  /**
+   * Clears the current input string
+   */
   public clearInput(): void {
     this.currentInput = '';
   }
 
+  /**   * Checks if an answer has been submitted
+   * @returns True if an answer was submitted, false otherwise
+   */
   public wasAnswerSubmitted(): boolean {
     return this.answerSubmitted;
   }

@@ -39,6 +39,7 @@ export default abstract class Entity {
 
   // Reusable size vectors to avoid object creation
   private static tempSize1: Vector2 = new Vector2(0, 0);
+
   private static tempSize2: Vector2 = new Vector2(0, 0);
 
   /**

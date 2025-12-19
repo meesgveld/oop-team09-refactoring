@@ -47,6 +47,7 @@ export default class Level extends Scene {
       999,
       this.keyListener,
       new Vector2(boardSize.x / 2, boardSize.y / 2), // Player spawns at center
+      boardSize,
       200, // Minimum spawn distance from player
       400 // Maximum spawn distance from player
     );
@@ -57,6 +58,7 @@ export default class Level extends Scene {
       999,
       this.keyListener,
       new Vector2(boardSize.x / 2, boardSize.y / 2), // Player spawns at center
+      boardSize,
       150, // Minimum spawn distance from player
       350 // Maximum spawn distance from player
     );

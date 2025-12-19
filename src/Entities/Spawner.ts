@@ -1,3 +1,4 @@
+
 import Vector2 from '../Vector2.js';
 import Player from './Player.js';
 import KeyListener from '../KeyListener.js';
@@ -25,11 +26,14 @@ export default class Spawner {
   // track if player has been spawned
   private playerSpawned: boolean;
 
+  private worldSize: Vector2;
+
   public constructor(
     spawnInterval: number,
     remainingEnemySpawns: number,
     keyListener: KeyListener,
     playerSpawnPosition: Vector2,
+    worldSize: Vector2,
     minSpawnDistance: number = 200,
     maxSpawnDistance: number = 400
   ) {
@@ -37,6 +41,7 @@ export default class Spawner {
     this.remainingEnemySpawns = remainingEnemySpawns;
     this.keyListener = keyListener;
     this.playerSpawnPosition = playerSpawnPosition;
+    this.worldSize = worldSize;
     this.minSpawnDistance = minSpawnDistance;
     this.maxSpawnDistance = maxSpawnDistance;
     this.playerSpawned = false;
@@ -58,6 +63,7 @@ export default class Spawner {
     const player: Player = new Player(
       new Vector2(this.playerSpawnPosition.x, this.playerSpawnPosition.y),
       velocity,
+      this.worldSize,
       maxHealth,
       moveSpeed,
       this.keyListener
@@ -77,7 +83,7 @@ export default class Spawner {
       return null;
     }
 
-    const spawnPosition = this.getRandomSpawnPosition(player.getPosition());
+    const spawnPosition: Vector2 = this.getRandomSpawnPosition(player.getPosition());
     const blob: Blob = new Blob(spawnPosition);
 
     this.remainingEnemySpawns -= 1;
@@ -91,16 +97,18 @@ export default class Spawner {
    */
   private getRandomSpawnPosition(playerPosition: Vector2): Vector2 {
     // Generate random angle (0 to 2π)
-    const angle = Math.random() * 2 * Math.PI;
-    
+    const angle: number = Math.random() * 2 * Math.PI;
+
     // Generate random distance between min and max spawn distance
-    const distance = this.minSpawnDistance + 
-      Math.random() * (this.maxSpawnDistance - this.minSpawnDistance);
-    
+    const distance: number =
+    this.minSpawnDistance +
+    Math.random() *
+    (this.maxSpawnDistance - this.minSpawnDistance);
+
     // Calculate spawn position using polar coordinates
-    const spawnX = playerPosition.x + Math.cos(angle) * distance;
-    const spawnY = playerPosition.y + Math.sin(angle) * distance;
-    
+    const spawnX: number = playerPosition.x + Math.cos(angle) * distance;
+    const spawnY: number = playerPosition.y + Math.sin(angle) * distance;
+
     return new Vector2(spawnX, spawnY);
   }
 
