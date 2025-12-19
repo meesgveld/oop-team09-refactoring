@@ -27,10 +27,6 @@ export default class Player extends LivingEntity {
 
   private currentInput: string;
 
-  private static readonly HITBOX_WIDTH: number = 48;
-
-  private static readonly HITBOX_HEIGHT: number = 48;
-
   public constructor(
     position: Vector2,
     velocity: Vector2,
@@ -38,7 +34,7 @@ export default class Player extends LivingEntity {
     moveSpeed: number,
     keyListener: KeyListener
   ) {
-    super(position, velocity, quaternion, Player.HITBOX_WIDTH, Player.HITBOX_HEIGHT, maxHealth);
+    super(position, velocity, 64, 64, maxHealth);
     this.moveSpeed = moveSpeed;
     this.dashCooldown = 0;
     this.collectedRewards = [];
