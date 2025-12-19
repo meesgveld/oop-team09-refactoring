@@ -49,6 +49,12 @@ export default class KeyListener {
 
   public static readonly KEY_DEL: string = 'Delete';
 
+  public static readonly KEY_BACKSPACE: string = 'Backspace';
+
+  public static readonly KEY_PERIOD: string = 'Period';
+
+  public static readonly KEY_COMMA: string = 'Comma';
+
   public static readonly KEY_1: string = 'Digit1';
 
   public static readonly KEY_2: string = 'Digit2';

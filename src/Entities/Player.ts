@@ -7,6 +7,14 @@ import KeyListener from '../KeyListener.js';
 type Reward = unknown;
 
 export default class Player extends LivingEntity {
+  private static readonly DIRECTION_UP: Vector2 = new Vector2(0, -1);
+
+  private static readonly DIRECTION_DOWN: Vector2 = new Vector2(0, 1);
+
+  private static readonly DIRECTION_LEFT: Vector2 = new Vector2(-1, 0);
+
+  private static readonly DIRECTION_RIGHT: Vector2 = new Vector2(1, 0);
+
   private moveSpeed: number;
 
   private dashCooldown: number;
@@ -26,7 +34,6 @@ export default class Player extends LivingEntity {
   public constructor(
     position: Vector2,
     velocity: Vector2,
-    quaternion: number,
     maxHealth: number,
     moveSpeed: number,
     keyListener: KeyListener
@@ -45,32 +52,29 @@ export default class Player extends LivingEntity {
    * @param deltaTime - Time elapsed since last update in seconds
    */
   public override update(deltaTime: number): void {
-    // Reset movement
-    this.move = new Vector2(0, 0);
+    // Reset movement without creating new object
+    this.move.set(0, 0);
 
-    // WASD input handling
+    // WASD input handling - accumulate directly
     if (this.keyListener.isKeyDown(KeyListener.KEY_W)) {
-      this.move = this.move.add(new Vector2(0, -1));
+      this.move.addInPlace(Player.DIRECTION_UP);
     }
     if (this.keyListener.isKeyDown(KeyListener.KEY_S)) {
-      this.move = this.move.add(new Vector2(0, 1));
+      this.move.addInPlace(Player.DIRECTION_DOWN);
     }
     if (this.keyListener.isKeyDown(KeyListener.KEY_A)) {
-      this.move = this.move.add(new Vector2(-1, 0));
+      this.move.addInPlace(Player.DIRECTION_LEFT);
     }
     if (this.keyListener.isKeyDown(KeyListener.KEY_D)) {
-      this.move = this.move.add(new Vector2(1, 0));
+      this.move.addInPlace(Player.DIRECTION_RIGHT);
     }
 
     // diagonal movement and apply speed
-    const moveLength: number = Math.sqrt(this.move.x * this.move.x + this.move.y * this.move.y);
-    if (moveLength > 0) {
-      this.velocity = new Vector2(
-        (this.move.x / moveLength) * this.moveSpeed,
-        (this.move.y / moveLength) * this.moveSpeed
-      );
+    if (this.move.x !== 0 || this.move.y !== 0) {
+      this.move.normalizeInPlace();
+      this.velocity.setFromScaled(this.move, this.moveSpeed);
     } else {
-      this.velocity = new Vector2(0, 0);
+      this.velocity.set(0, 0);
     }
 
     // Handle number input for math answers
@@ -100,15 +104,15 @@ export default class Player extends LivingEntity {
 
     // Decimal point (period or comma key)
     // Check if decimal doesn't already exist
-    if (this.keyListener.keyPressed('Period') && !this.currentInput.includes('.')) {
+    if (this.keyListener.keyPressed(KeyListener.KEY_PERIOD) && !this.currentInput.includes('.')) {
       this.currentInput += '.';
     }
-    if (this.keyListener.keyPressed('Comma') && !this.currentInput.includes('.')) {
+    if (this.keyListener.keyPressed(KeyListener.KEY_COMMA) && !this.currentInput.includes('.')) {
       this.currentInput += '.';
     }
 
     // Handle backspace
-    if (this.keyListener.keyPressed('Backspace')) {
+    if (this.keyListener.keyPressed(KeyListener.KEY_BACKSPACE)) {
       this.currentInput = this.currentInput.slice(0, -1);
     }
 
@@ -134,28 +138,28 @@ export default class Player extends LivingEntity {
   }
 
   /**
-   * Performs a dash move
+   * Gets the player's current position
+   * @returns the position vector
    */
-  public static dash(): void {
-    // TODO: Implement dash functionality
-    // This method should handle dash cooldown and movement
+  public getPosition(): Vector2 {
+    return this.position;
   }
-  
+
   /**
    * Renders the player to the canvas
    * @param ctx - The canvas rendering context
    */
   public override render(ctx: CanvasRenderingContext2D): void {
-    // Change color based on health percentage
-    const healthPercentage: number = this.getHealthPercentage();
-    if (healthPercentage < 30) {
+    // Change color based on current health (hearts)
+    const hearts: number = this.getCurrentHealth();
+    if (hearts <= 1) {
       ctx.fillStyle = 'red';
-    } else if (healthPercentage < 60) {
+    } else if (hearts === 2) {
       ctx.fillStyle = 'orange';
     } else {
-      ctx.fillStyle = 'blue';
+      ctx.fillStyle = 'green';
     }
-    
+
     ctx.fillRect(
       this.position.x - this.width / 2,
       this.position.y - this.height / 2,
