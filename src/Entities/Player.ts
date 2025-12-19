@@ -36,7 +36,10 @@ export default class Player extends LivingEntity {
 
   private currentInput: string = '';
 
-  private answerSubmitted: boolean = false;
+  private static readonly HITBOX_WIDTH: number = 48;
+
+  private static readonly HITBOX_HEIGHT: number = 48;
+  private answerSubmitted: boolean;
 
   private sprite: Sprite;
 
@@ -47,12 +50,11 @@ export default class Player extends LivingEntity {
     moveSpeed: number,
     keyListener: KeyListener,
   ) {
-    super(position, new Vector2(0, 0), 1, 1, maxHealth);
-
-    this.grid = grid;
+    super(position, new Vector2(0, 0), 1, 1, velocity, quaternion, Player.HITBOX_WIDTH, Player.HITBOX_HEIGHT, maxHealth);
     this.moveSpeed = moveSpeed;
     this.keyListener = keyListener;
     this.destinationPosition = new Vector2(position.x, position.y);
+    this.grid = grid;
 
     this.sprite = new Sprite(
       0,
