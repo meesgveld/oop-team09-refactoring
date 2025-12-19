@@ -1,10 +1,17 @@
 import LivingEntity from './LivingEntity.js';
 import Vector2 from '../Vector2.js';
 import KeyListener from '../KeyListener.js';
-
+import Sprite from '../Sprite.js';
 
 // TODO: Import Reward type when created
 type Reward = unknown;
+
+interface CanvasContextWithSmoothing extends CanvasRenderingContext2D {
+  imageSmoothingEnabled: boolean;
+  webkitImageSmoothingEnabled: boolean;
+  mozImageSmoothingEnabled: boolean;
+  msImageSmoothingEnabled: boolean;
+}
 
 export default class Player extends LivingEntity {
   private static readonly DIRECTION_UP: Vector2 = new Vector2(0, -1);
@@ -15,6 +22,30 @@ export default class Player extends LivingEntity {
 
   private static readonly DIRECTION_RIGHT: Vector2 = new Vector2(1, 0);
 
+  private readonly sourceFrameWidth: number = 100;
+
+  private readonly sourceFrameHeight: number = 100;
+
+  private readonly frameDuration: number = 0.1;
+
+  private static readonly ANIMATION_IDLE_START: number = 0;
+
+  private static readonly ANIMATION_IDLE_END: number = 5;
+
+  private static readonly ANIMATION_WALK_START: number = 6;
+
+  private static readonly ANIMATION_WALK_END: number = 13;
+
+  private static readonly destinationWidth: number = 500;
+
+  private static readonly destinationHeight: number = 500;
+
+  // Collision box dimensions (much smaller than visual sprite)
+  private static readonly collisionWidth: number = 80;
+
+  private static readonly collisionHeight: number = 80;
+
+  // Player State Properties
   private moveSpeed: number;
 
   private dashCooldown: number;
@@ -23,6 +54,7 @@ export default class Player extends LivingEntity {
 
   private move: Vector2;
 
+  // Input State Properties
   private keyListener: KeyListener;
 
   private currentInput: string;
@@ -30,6 +62,16 @@ export default class Player extends LivingEntity {
   private static readonly HITBOX_WIDTH: number = 48;
 
   private static readonly HITBOX_HEIGHT: number = 48;
+  private answerSubmitted: boolean;
+
+  // Sprite/Animation Properties
+  private sprite: Sprite;
+
+  private currentFrameX: number;
+
+  private frameTimer: number;
+
+  private isMoving: boolean;
 
   public constructor(
     position: Vector2,
@@ -45,17 +87,33 @@ export default class Player extends LivingEntity {
     this.move = new Vector2(0, 0);
     this.keyListener = keyListener;
     this.currentInput = '';
+    this.answerSubmitted = false;
+
+    // Load Sprite and Initialize Animation State
+    const playerImage: HTMLImageElement = new Image();
+    playerImage.src = 'src/Assets/player.png';
+
+    this.sprite = new Sprite(
+      0,
+      0,
+      this.sourceFrameWidth,
+      this.sourceFrameHeight,
+      playerImage
+    );
+
+    this.currentFrameX = Player.ANIMATION_IDLE_START;
+    this.frameTimer = 0;
+    this.isMoving = false;
   }
 
   /**
-   * Updates the player based on input
+   * Updates the player based on input and manages animation state.
    * @param deltaTime - Time elapsed since last update in seconds
    */
   public override update(deltaTime: number): void {
-    // Reset movement without creating new object
+    // 1. Movement Input Handling
     this.move.set(0, 0);
 
-    // WASD input handling - accumulate directly
     if (this.keyListener.isKeyDown(KeyListener.KEY_W)) {
       this.move.addInPlace(Player.DIRECTION_UP);
     }
@@ -69,18 +127,51 @@ export default class Player extends LivingEntity {
       this.move.addInPlace(Player.DIRECTION_RIGHT);
     }
 
-    // diagonal movement and apply speed
-    if (this.move.x !== 0 || this.move.y !== 0) {
+    this.isMoving = this.move.x !== 0 || this.move.y !== 0;
+
+    // Apply diagonal correction and speed
+    if (this.isMoving) {
       this.move.normalizeInPlace();
       this.velocity.setFromScaled(this.move, this.moveSpeed);
     } else {
       this.velocity.set(0, 0);
     }
 
-    // Handle number input for math answers
+    // 2. Animation Logic
+    this.frameTimer += deltaTime;
+
+    if (this.frameTimer >= this.frameDuration) {
+      this.frameTimer -= this.frameDuration;
+
+      let startFrame: number;
+      let endFrame: number;
+
+      if (this.isMoving) {
+        startFrame = Player.ANIMATION_WALK_START;
+        endFrame = Player.ANIMATION_WALK_END;
+      } else {
+        startFrame = Player.ANIMATION_IDLE_START;
+        endFrame = Player.ANIMATION_IDLE_END;
+      }
+
+      // If switching animation, snap to start frame
+      if (this.currentFrameX < startFrame || this.currentFrameX > endFrame) {
+        this.currentFrameX = startFrame;
+      } else {
+        // Advance frame
+        this.currentFrameX += 1;
+
+        // Loop back to start if end is reached
+        if (this.currentFrameX > endFrame) {
+          this.currentFrameX = startFrame;
+        }
+      }
+
+      this.sprite.x = this.currentFrameX * this.sourceFrameWidth;
+    }
+
     this.handleNumberInput();
 
-    // update to apply velocity to position
     super.update(deltaTime);
   }
 
@@ -88,7 +179,6 @@ export default class Player extends LivingEntity {
    * Digit input, decimal points, backspace, and enter for math answers
    */
   private handleNumberInput(): void {
-    // Handle digit keys 0-9
     const digitKeys: string[] = [
       KeyListener.KEY_0, KeyListener.KEY_1, KeyListener.KEY_2,
       KeyListener.KEY_3, KeyListener.KEY_4, KeyListener.KEY_5,
@@ -102,8 +192,6 @@ export default class Player extends LivingEntity {
       }
     });
 
-    // Decimal point (period or comma key)
-    // Check if decimal doesn't already exist
     if (this.keyListener.keyPressed(KeyListener.KEY_PERIOD) && !this.currentInput.includes('.')) {
       this.currentInput += '.';
     }
@@ -111,18 +199,22 @@ export default class Player extends LivingEntity {
       this.currentInput += '.';
     }
 
-    // Handle backspace
+    if (this.keyListener.keyPressed(KeyListener.KEY_MINUS) && !this.currentInput.includes('-')) {
+      if (this.currentInput.length === 0) {
+        this.currentInput = '-';
+      }
+    }
+
     if (this.keyListener.keyPressed(KeyListener.KEY_BACKSPACE)) {
       this.currentInput = this.currentInput.slice(0, -1);
     }
 
-    // Enter - submit the answer
     if (this.keyListener.keyPressed(KeyListener.KEY_ENTER)) {
       if (this.currentInput.length > 0) {
         const value: number = parseFloat(this.currentInput);
         if (!isNaN(value)) {
           this.castMathSolution(value);
-          this.currentInput = ''; // Clear input after entering
+          this.answerSubmitted = true;
         }
       }
     }
@@ -133,14 +225,65 @@ export default class Player extends LivingEntity {
    * @param solutionValue - The solution value for the equation
    */
   public castMathSolution(solutionValue: number): void {
-    void this;
-    void solutionValue;
+    console.log(this.constructor.name + ' submitted answer:', solutionValue);
   }
 
   /**
-   * Gets the player's current position
-   * @returns the position vector
+   * Renders the player (sprite and input text) to the canvas
+   * @param ctx - The canvas rendering context
    */
+  public override render(ctx: CanvasRenderingContext2D): void {
+    const smoothCtx: CanvasContextWithSmoothing = ctx as CanvasContextWithSmoothing;
+
+    smoothCtx.imageSmoothingEnabled = false;
+    smoothCtx.webkitImageSmoothingEnabled = false;
+    smoothCtx.mozImageSmoothingEnabled = false;
+    smoothCtx.msImageSmoothingEnabled = false;
+
+    // Draw the current sprite frame
+    ctx.drawImage(
+      this.sprite.image,
+      this.sprite.x,
+      this.sprite.y,
+      this.sprite.width,
+      this.sprite.height,
+
+      Math.round(this.position.x - Player.destinationWidth / 2),
+      Math.round(this.position.y - Player.destinationHeight / 2),
+
+      Player.destinationWidth,
+      Player.destinationHeight
+    );
+
+    // Render current input above the player
+    if (this.currentInput.length > 0) {
+      ctx.fillStyle = 'white';
+      ctx.font = '32px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        this.currentInput,
+        this.position.x,
+        this.position.y - 60
+      );
+    }
+  }
+
+  public getCurrentInput(): string {
+    return this.currentInput;
+  }
+
+  public clearInput(): void {
+    this.currentInput = '';
+  }
+
+  public wasAnswerSubmitted(): boolean {
+    return this.answerSubmitted;
+  }
+
+  public resetAnswerSubmitted(): void {
+    this.answerSubmitted = false;
+  }
+
   public getPosition(): Vector2 {
     return this.position;
   }
@@ -149,34 +292,34 @@ export default class Player extends LivingEntity {
    * Renders the player to the canvas
    * @param ctx - The canvas rendering context
    */
-  public override render(ctx: CanvasRenderingContext2D): void {
-    // Change color based on current health (hearts)
-    const hearts: number = this.getCurrentHealth();
-    if (hearts <= 1) {
-      ctx.fillStyle = 'red';
-    } else if (hearts === 2) {
-      ctx.fillStyle = 'orange';
-    } else {
-      ctx.fillStyle = 'green';
-    }
+  // public override render(ctx: CanvasRenderingContext2D): void {
+  //   // Change color based on current health (hearts)
+  //   const hearts: number = this.getCurrentHealth();
+  //   if (hearts <= 1) {
+  //     ctx.fillStyle = 'red';
+  //   } else if (hearts === 2) {
+  //     ctx.fillStyle = 'orange';
+  //   } else {
+  //     ctx.fillStyle = 'blue';
+  //   }
 
-    ctx.fillRect(
-      this.position.x - this.width / 2,
-      this.position.y - this.height / 2,
-      this.width,
-      this.height
-    );
+  //   ctx.fillRect(
+  //     this.position.x - this.width / 2,
+  //     this.position.y - this.height / 2,
+  //     this.width,
+  //     this.height
+  //   );
 
-    // Render current input above the player
-    if (this.currentInput.length > 0) {
-      ctx.fillStyle = 'black';
-      ctx.font = '24px Arial';
-      ctx.textAlign = 'center';
-      ctx.fillText(
-        this.currentInput,
-        this.position.x,
-        this.position.y - this.height / 2 - 10
-      );
-    }
-  }
+  //   // Render current input above the player
+  //   if (this.currentInput.length > 0) {
+  //     ctx.fillStyle = this.isWrongAnswer ? 'red' : 'white';
+  //     ctx.font = '24px Arial';
+  //     ctx.textAlign = 'center';
+  //     ctx.fillText(
+  //       this.currentInput,
+  //       this.position.x,
+  //       this.position.y - this.height / 2 - 10
+  //     );
+  //   }
+  // }
 }

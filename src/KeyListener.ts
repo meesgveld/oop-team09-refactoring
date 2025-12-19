@@ -55,6 +55,8 @@ export default class KeyListener {
 
   public static readonly KEY_COMMA: string = 'Comma';
 
+  public static readonly KEY_MINUS: string = 'Minus';
+
   public static readonly KEY_1: string = 'Digit1';
 
   public static readonly KEY_2: string = 'Digit2';

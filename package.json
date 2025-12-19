@@ -13,6 +13,8 @@
   "devDependencies": {
     "@eslint/js": "9.28.0",
     "@stylistic/eslint-plugin": "4.4.1",
+    "@typescript-eslint/eslint-plugin": "^8.49.0",
+    "@typescript-eslint/parser": "^8.49.0",
     "eslint": "9.28.0",
     "eslint-plugin-jsdoc": "50.7.1",
     "typescript": "5.8",
