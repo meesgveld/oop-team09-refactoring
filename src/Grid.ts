@@ -1,7 +1,7 @@
 import CanvasRenderer from './CanvasRenderer.js';
 
 export default class Grid {
-  private tileSize: number = 16; // Size of 1 square cell in pixels
+  private tileSize: number = 16;
 
   private columns: number;
 
@@ -26,6 +26,27 @@ export default class Grid {
     return this.tileSize;
   }
 
+  /**
+   * Check if the given X/Y coordinate would result in a collision.
+   * Includes a boundary check to prevent errors if checking outside the map.
+   *
+   * @param col Column (or: X-coordinate)
+   * @param row Row (or: Y-coordinate)
+   * @returns true if cell is solid or out of bounds, false if passable
+   */
+  public getCollision(col: number, row: number): boolean {
+    // 1. Boundary Check: If coordinates are outside the array, return true (solid)
+    if (col < 0 || col >= this.columns || row < 0 || row >= this.rows) {
+      return true;
+    }
+
+    // 2. Math Check: Standard 2D to 1D array mapping
+    if (this.collision[this.columns * row + col] === 1) {
+      return true;
+    }
+    return false;
+  }
+
   public getColumns(): number {
     return this.columns;
   }
@@ -40,51 +61,5 @@ export default class Grid {
 
   public getHeight(): number {
     return this.height;
-  }
-
-  /**
-   * Check if the given X/Y coordinate would result in a collision.
-   *
-   * @param col Column (or: X-coordinate)
-   * @param row Row (or: Y-coordinate)
-   * @returns true if cell is solid, false if passable
-   */
-  public getCollision(col: number, row: number): boolean {
-    if (this.collision[this.columns * row + col] == 1) {
-      return true;
-    }
-    return false;
-  }
-
-  /**
-   * Draw the grid onto the screen. Meant as a debug function, called by Spritelands.ts.
-   */
-  public render(canvas: HTMLCanvasElement): void {
-    for (let rows: number = 0; rows < this.rows; rows++) {
-      for (let columns: number = 0; columns < this.columns; columns++) {
-        CanvasRenderer.drawRectangle(
-          canvas,
-          columns * this.tileSize,
-          rows * this.tileSize,
-          this.tileSize,
-          this.tileSize,
-          'black');
-      }
-    }
-
-    // Also render collision mapping
-    for (let rows: number = 0; rows < this.rows; rows++) {
-      for (let columns: number = 0; columns < this.columns; columns++) {
-        if (this.getCollision(columns, rows) === true) {
-          CanvasRenderer.fillRectangle(
-            canvas,
-            columns * this.tileSize,
-            rows * this.tileSize,
-            this.tileSize,
-            this.tileSize,
-            'orange');
-        }
-      }
-    }
   }
 }

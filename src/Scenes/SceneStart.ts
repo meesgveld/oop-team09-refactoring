@@ -13,10 +13,10 @@ export default class SceneStart extends Scene {
   private buttonImage: HTMLImageElement;
   private spaceToPlayImage: HTMLImageElement;
 
-  private buttonX = 20;
-  private buttonY = 150;
-  private buttonWidth = 80;
-  private buttonHeight = 80;
+  private buttonX: number = 20;
+  private buttonY: number = 150;
+  private buttonWidth: number = 80;
+  private buttonHeight: number = 80;
 
   public constructor(boardSize: Vector2) {
     super(boardSize);
@@ -62,7 +62,7 @@ export default class SceneStart extends Scene {
   }
 
   public render(canvas: HTMLCanvasElement): void {
-    const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+    const ctx: CanvasRenderingContext2D = canvas.getContext('2d') as CanvasRenderingContext2D;
 
     ctx.drawImage(this.backgroundImage, 0, 0, this.boardSize.x, this.boardSize.y);
 
@@ -73,8 +73,8 @@ export default class SceneStart extends Scene {
       this.buttonWidth,
       this.buttonHeight);
 
-      const imgWidth = 300;
-      const imgHeight = 100;
+      const imgWidth: number = 300;
+      const imgHeight: number = 100;
 
       ctx.drawImage(
         this.spaceToPlayImage,
