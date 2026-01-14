@@ -1,4 +1,3 @@
-import CanvasRenderer from '../CanvasRenderer.js';
 import KeyListener from '../KeyListener.js';
 import Vector2 from '../Vector2.js';
 import Scene from './Scene.js';
@@ -20,7 +19,7 @@ export default class Level extends Scene {
     this.grid = new Grid(
       this.floorData.getColumns(),
       this.floorData.getRows(),
-      this.floorData.getCollisions()
+      this.floorData.getCollisions(),
     );
 
     const spawnGridPos: Vector2 = new Vector2(7, 8);
@@ -30,9 +29,9 @@ export default class Level extends Scene {
       spawnGridPos,
       new Vector2(0, 0),
       boardSize,
-      3,   // Max Health
-      4,   // Movement Speed (tiles per second)
-      this.keyListener
+      3,
+      4,
+      this.keyListener,
     );
   }
 
@@ -45,21 +44,40 @@ export default class Level extends Scene {
   public override render(canvas: HTMLCanvasElement): void {
     const ctx: CanvasRenderingContext2D = canvas.getContext('2d') as CanvasRenderingContext2D;
 
-    const renderW: number = this.grid.getWidth();
-    const renderH: number = this.grid.getHeight();
+    const bg: HTMLImageElement = this.floorData.getBackground();
+    const fg: HTMLImageElement = this.floorData.getForeground();
 
-    // Draw Background (Floor/Walls)
-    ctx.drawImage(this.floorData.getBackground(), 0, 0, renderW, renderH);
+    const renderW: number = bg.width;
+    const renderH: number = bg.height;
 
-    // Draw Player
+    ctx.save();
+
+    const baseZoom: number = Math.min(canvas.width / renderW, canvas.height / renderH);
+    const zoom: number = Math.max(1, Math.floor(baseZoom * 1.4));
+
+    ctx.scale(zoom, zoom);
+
+    ctx.imageSmoothingEnabled = false;
+
+    // --- POSITION CONTROL ---
+    const horizontalShift: number = 87;
+    const verticalShift: number = 40;
+
+    const offsetX: number = Math.floor((canvas.width / zoom - renderW) / 2) + horizontalShift;
+    const offsetY: number = Math.floor((canvas.height / zoom - renderH) / 2) + verticalShift;
+
+    ctx.translate(offsetX, offsetY);
+
+    // --- DRAWING ---
+    ctx.drawImage(bg, 0, 0, renderW, renderH);
     if (this.player) {
       this.player.render(ctx);
     }
+    ctx.drawImage(fg, 0, 0, renderW, renderH);
 
-    // Draw Foreground (Tops of walls)
-    ctx.drawImage(this.floorData.getForeground(), 0, 0, renderW, renderH);
+    ctx.restore();
   }
 
-  public override processInput(): void {}
+  public override processInput(): void { }
   public override getNextScene(): Scene | null { return null; }
 }

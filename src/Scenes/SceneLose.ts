@@ -41,7 +41,7 @@ export default class SceneLose extends Scene {
   }
 
   public render(canvas: HTMLCanvasElement): void {
-    const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+    const ctx: CanvasRenderingContext2D = canvas.getContext('2d') as CanvasRenderingContext2D;
 
     ctx.drawImage(
       this.backgroundImage,
@@ -50,8 +50,8 @@ export default class SceneLose extends Scene {
       this.boardSize.x,
       this.boardSize.y);
 
-    const imgWidth = 400;
-    const imgHeight = 100;
+    const imgWidth: number = 400;
+    const imgHeight: number = 100;
     ctx.drawImage(
       this.loseImage,
       (this.boardSize.x - imgWidth) / 2,
@@ -59,8 +59,8 @@ export default class SceneLose extends Scene {
       imgWidth,
       imgHeight);
 
-    const restartImgWidth = 300;
-    const restartImgHeight = 100;
+    const restartImgWidth: number = 300;
+    const restartImgHeight: number = 100;
     ctx.drawImage(
       this.spaceToRestartImage,
       (this.boardSize.x - restartImgWidth) / 2,

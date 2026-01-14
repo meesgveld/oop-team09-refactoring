@@ -10,7 +10,8 @@ export default class Player extends LivingEntity {
   private moveSpeed: number;
 
   private readonly sourceFrameWidth: number = 100;
-  private readonly sourceFrameHeight: number = 100;
+  private readonly zoomSize: number = 64;
+
   private readonly frameDuration: number = 0.1;
   private frameTimer: number = 0;
 
@@ -19,11 +20,13 @@ export default class Player extends LivingEntity {
   private answerSubmitted: boolean = false;
   private sprite: Sprite;
 
-  // Animation State Control
+  private facingRight: boolean = true;
   private currentAction: 'idle' | 'walk' | 'attack' | 'hurt' | 'death' | 'heal' | 'shield' | 'time' = 'idle';
 
   private static readonly HITBOX_WIDTH: number = 16;
   private static readonly HITBOX_HEIGHT: number = 16;
+
+  private readonly renderScale: number = 1.0;
 
   public constructor(
     grid: Grid,
@@ -34,7 +37,6 @@ export default class Player extends LivingEntity {
     moveSpeed: number,
     keyListener: KeyListener,
   ) {
-    // Calls Entity constructor - handles position, velocity, width, height, and sets destinationPosition
     super(position, velocity, Player.HITBOX_WIDTH, Player.HITBOX_HEIGHT, maxHealth);
 
     this.grid = grid;
@@ -43,26 +45,20 @@ export default class Player extends LivingEntity {
 
     this.sprite = new Sprite(
       0, 0,
-      this.sourceFrameWidth, this.sourceFrameHeight,
-      CanvasRenderer.loadNewImage('./Assets/Mage-Sheet.png'),
+      this.sourceFrameWidth, 100,
+      CanvasRenderer.loadNewImage('./src/Assets/Mage-Sheet.png'),
     );
   }
 
-  /**
-   * Updates the player's position, animation, and input handling each frame.
-   * @param deltaTime - The time elapsed since the last frame in milliseconds
-   */
   public update(deltaTime: number): void {
     if (this.currentAction === 'death') {
       this.playAnimation(deltaTime, 30, 34, false);
       return;
     }
 
-    // Uses the math inherited from Entity.ts
     const speedThisFrame: number = (this.moveSpeed / 1000) * deltaTime;
     const distanceToTarget: number = this.moveTowards(this.destinationPosition, speedThisFrame);
 
-    // Animation Priority Logic
     if (this.currentAction === 'attack') {
       if (this.playAnimation(deltaTime, 14, 25, false)) this.currentAction = 'idle';
     } else if (this.currentAction === 'hurt') {
@@ -109,15 +105,20 @@ export default class Player extends LivingEntity {
     return false;
   }
 
-  // Input processing
   private handleMovementInput(): void {
     let dx: number = 0;
     let dy: number = 0;
 
     if (this.keyListener.isKeyDown(KeyListener.KEY_W)) dy = -1;
     else if (this.keyListener.isKeyDown(KeyListener.KEY_S)) dy = 1;
-    else if (this.keyListener.isKeyDown(KeyListener.KEY_A)) dx = -1;
-    else if (this.keyListener.isKeyDown(KeyListener.KEY_D)) dx = 1;
+
+    if (this.keyListener.isKeyDown(KeyListener.KEY_A)) {
+      dx = -1;
+      this.facingRight = false;
+    } else if (this.keyListener.isKeyDown(KeyListener.KEY_D)) {
+      dx = 1;
+      this.facingRight = true;
+    }
 
     if (dx !== 0 || dy !== 0) {
       const targetX: number = Math.round(this.position.x) + dx;
@@ -153,35 +154,57 @@ export default class Player extends LivingEntity {
 
   public override render(ctx: CanvasRenderingContext2D): void {
     const tileSize: number = this.grid.getTileSize();
-    const drawX: number = this.position.x * tileSize;
-    const drawY: number = this.position.y * tileSize;
+    const drawSize: number = Math.floor(this.zoomSize * this.renderScale);
 
+    const padding: number = (this.sourceFrameWidth - this.zoomSize) / 2;
+
+    const drawX: number = Math.floor((this.position.x * tileSize) + (tileSize / 2) - (drawSize / 2));
+    const drawY: number = Math.floor((this.position.y * tileSize) + (tileSize / 2) - (drawSize / 2));
+
+    const sourceX: number = Math.floor(this.sprite.x) + padding;
+    const sourceY: number = padding;
+
+    ctx.save();
     ctx.imageSmoothingEnabled = false;
 
-    ctx.drawImage(
-      this.sprite.image,
-      this.sprite.x, 0,
-      this.sourceFrameWidth, this.sourceFrameHeight,
-      drawX, drawY,
-      tileSize, tileSize
-    );
+    if (!this.facingRight) {
+      const centerX: number = drawX + (drawSize / 2);
+      const centerY: number = drawY + (drawSize / 2);
+      ctx.translate(Math.floor(centerX), Math.floor(centerY));
+      ctx.scale(-1, 1);
+      ctx.drawImage(
+        this.sprite.image,
+        sourceX, sourceY,
+        this.zoomSize, this.zoomSize,
+        Math.floor(-drawSize / 2), Math.floor(-drawSize / 2),
+        drawSize, drawSize
+      );
+    } else {
+      ctx.drawImage(
+        this.sprite.image,
+        sourceX, sourceY,
+        this.zoomSize, this.zoomSize,
+        drawX, drawY,
+        drawSize, drawSize
+      );
+    }
+
+    ctx.restore();
 
     if (this.currentInput.length > 0) {
       ctx.fillStyle = 'white';
-      ctx.font = '10px Arial';
+      ctx.font = 'bold 16px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(this.currentInput, drawX + tileSize / 2, drawY - 2);
+      ctx.fillText(this.currentInput, drawX + drawSize / 2, drawY - 5);
     }
   }
 
-  // Setters/Triggers
   public triggerAttack(): void { this.currentAction = 'attack'; this.frameTimer = 0; }
   public triggerHurt(): void { this.currentAction = 'hurt'; this.frameTimer = 0; }
   public triggerHeal(): void { this.currentAction = 'heal'; this.frameTimer = 0; }
   public triggerShield(): void { this.currentAction = 'shield'; this.frameTimer = 0; }
   public triggerTime(): void { this.currentAction = 'time'; this.frameTimer = 0; }
 
-  // Getters
   public getCurrentInput(): string { return this.currentInput; }
   public clearInput(): void { this.currentInput = ''; }
   public wasAnswerSubmitted(): boolean { return this.answerSubmitted; }
