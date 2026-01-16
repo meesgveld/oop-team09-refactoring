@@ -40,6 +40,8 @@ export default class Player extends LivingEntity {
 
   private static readonly destinationHeight: number = 500;
 
+  private hasKey: boolean = false;
+
   // Player State Properties
   private moveSpeed: number;
 
@@ -273,5 +275,20 @@ export default class Player extends LivingEntity {
 
   public getPosition(): Vector2 {
     return this.position;
+  }
+
+  /**
+   * Collects a key for the player.
+   */
+  public collectKey(): void {
+    this.hasKey = true;
+  }
+
+  /**
+   * Checks if the player has collected a key.
+   * @returns True if the player has collected a key, false otherwise.
+   */
+  public hasCollectedKey(): boolean {
+    return this.hasKey;
   }
 }
