@@ -23,8 +23,13 @@ export default class Key {
   /** Update the key's position or state.
    * @param delta The time elapsed since the last update.
    */
-  public update(delta: number): void {
+  public update(delta: number, player: Player): void {
+    if (this.collected) {
+      return;
+    }
+
     this.floatTimer += delta;
+    this.pickUp(player);
   }
 
   /** Pick up the key.
@@ -73,13 +78,13 @@ export default class Key {
    */
   public renderOutline(ctx: CanvasRenderingContext2D,
     canvasWidth: number, canvasHeight: number, hasKey: boolean): void {
-    if (this.collected) {
-      return;
-    }
-
     const size: number = 32;
     const x: number = canvasWidth - size - 16;
     const y: number = canvasHeight - size - 16;
+
+    if (this.collected) {
+      return;
+    }
 
     ctx.drawImage(
       hasKey ? this.outlineImage : this.keyImage,

@@ -277,17 +277,13 @@ export default class Player extends LivingEntity {
     return this.position;
   }
 
-  /**
-   * Collects a key for the player.
-   */
+  /** Collect the key. */
   public collectKey(): void {
     this.hasKey = true;
   }
 
-  /**
-   * Checks if the player has collected a key.
-   * @returns True if the player has collected a key, false otherwise.
-   */
+  /** Check if the key has been collected.
+   * @returns true if the key has been collected, false otherwise */
   public hasCollectedKey(): boolean {
     return this.hasKey;
   }

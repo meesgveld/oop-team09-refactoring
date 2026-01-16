@@ -8,8 +8,8 @@ import Enemy from '../Entities/Enemy.js';
 import Spawner from '../Entities/Spawner.js';
 import EquationGenerator, { OPERATORS } from '../MathLogic/EquationGenerator.js';
 import Equation from '../MathLogic/Equation.js';
-import Chest from '../Entities/Chest.js';
 import Key from '../Entities/Key.js';
+import Chest from '../Entities/Chest.js';
 
 export default class Level extends Scene {
   private player: Player | null;
@@ -26,9 +26,9 @@ export default class Level extends Scene {
 
   private elapsedTime: number;
 
-  private chest: Chest;
+  private key: Key | null = null;
 
-  private key: Key;
+  private chest: Chest;
 
   public constructor(boardSize: Vector2) {
     super(boardSize);
@@ -58,8 +58,7 @@ export default class Level extends Scene {
     // Spawn player
     this.player = this.spawner.spawnPlayer();
 
-    this.chest = new Chest(new Vector2(6, 6));
-    this.key = new Key(new Vector2(6, 5));
+    this.chest = new Chest(new Vector2(5, 5));
   }
 
   /**
@@ -85,14 +84,6 @@ export default class Level extends Scene {
 
     this.player.update(delta / 1000);
 
-    this.chest.checkOpen(this.player);
-
-    if (this.chest.isOpen()){
-      this.key.update(delta/1000);
-      this.key.pickUp(this.player);
-    }
-
-
     // Check if player has submitted an answer (after player.update which handles input)
     const currentInput: string = this.player.getCurrentInput();
     if (currentInput.length > 0 && this.player.wasAnswerSubmitted()) {
@@ -111,12 +102,23 @@ export default class Level extends Scene {
       }
       if (!foundMatch) {
         console.log('Wrong answer!');
-        this.player.markAnswerAsWrong();
       } else {
         // Clear the player's input immediately for correct answers
         this.player.clearInput();
       }
       this.player.resetAnswerSubmitted();
+
+      const spawnedKey: Key | null = this.chest.update(this.player);
+      if (spawnedKey && !this.key){
+        this.key = spawnedKey;
+      }
+
+      if (this.key){
+        this.key.update(delta / 1000, this.player);
+        if (this.key.isCollected()) {
+          this.key = null;
+        }
+      }
     }
 
     // Update spawn timer and spawn enemies at intervals
@@ -190,18 +192,11 @@ export default class Level extends Scene {
    */
   public render(canvas: HTMLCanvasElement): void {
     const ctx: CanvasRenderingContext2D = canvas.getContext('2d') as CanvasRenderingContext2D;
-
-    const tileSize: number = this.player!.getTileSize();
-    this.chest.render(ctx, tileSize);
-
-    if (this.chest.isOpen()){
-      this.key.renderOutline(ctx,
-        tileSize, canvas.width, canvas.height);
-    }
     // Render enemies
     this.enemies.forEach((enemy: Enemy) => {
       enemy.render(ctx);
     });
+    const tileSize: number = 32;
 
     // Render player
     if (this.player) {
@@ -211,8 +206,11 @@ export default class Level extends Scene {
       CanvasRenderer.writeText(canvas, 'Time: ' + Math.floor(this.elapsedTime) + 's', this.boardSize.x / 2, this.boardSize.y / 2 - 80);
       CanvasRenderer.writeText(canvas, 'Health: ' + this.player.getCurrentHealth(), this.boardSize.x / 2, this.boardSize.y / 2 - 20);
 
-      this.key.renderOutline(ctx,
-        tileSize, canvas.width, canvas.height);
+      this.chest.render(ctx, tileSize);
+
+      if (this.key){
+        this.key.renderWorld(ctx, tileSize);
+      }
     }
   }
 }
