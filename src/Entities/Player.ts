@@ -15,6 +15,30 @@ export default class Player extends LivingEntity {
   private readonly frameDuration: number = 0.1;
   private frameTimer: number = 0;
 
+  private static readonly ANIMATION_IDLE_START: number = 0;
+
+  private static readonly ANIMATION_IDLE_END: number = 5;
+
+  private static readonly ANIMATION_WALK_START: number = 6;
+
+  private static readonly ANIMATION_WALK_END: number = 13;
+
+  private static readonly destinationWidth: number = 500;
+
+  private static readonly destinationHeight: number = 500;
+
+  private hasKey: boolean = false;
+
+  // Player State Properties
+  private moveSpeed: number;
+
+  private dashCooldown: number;
+
+  private collectedRewards: Reward[];
+
+  private move: Vector2;
+
+  // Input State Properties
   private keyListener: KeyListener;
   private currentInput: string = '';
   private answerSubmitted: boolean = false;
@@ -205,6 +229,20 @@ export default class Player extends LivingEntity {
   public triggerShield(): void { this.currentAction = 'shield'; this.frameTimer = 0; }
   public triggerTime(): void { this.currentAction = 'time'; this.frameTimer = 0; }
 
+  public getPosition(): Vector2 {
+    return this.position;
+  }
+
+  /** Collect the key. */
+  public collectKey(): void {
+    this.hasKey = true;
+  }
+
+  /** Check if the key has been collected.
+   * @returns true if the key has been collected, false otherwise */
+  public hasCollectedKey(): boolean {
+    return this.hasKey;
+  }
   public getCurrentInput(): string { return this.currentInput; }
   public clearInput(): void { this.currentInput = ''; }
   public wasAnswerSubmitted(): boolean { return this.answerSubmitted; }
