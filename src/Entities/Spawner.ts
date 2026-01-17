@@ -2,93 +2,43 @@ import Vector2 from '../Vector2.js';
 import Player from './Player.js';
 import KeyListener from '../KeyListener.js';
 import Blob from './Blob.js';
+import Grid from '../Grid.js';
 
 export default class Spawner {
-  // Spawner interval in seconds
-  private spawnInterval: number;
-
-  // remaining number of enemies to spawn
-  private remainingEnemySpawns: number;
-
-  // where enemies spawn
-  private enemySpawnPosition: Vector2;
-
-  // where the player spawns
-  private playerSpawnPosition: Vector2;
-
-  // KeyListener for player input
-  private keyListener: KeyListener;
-
-  // track if player has been spawned
-  private playerSpawned: boolean;
-
-  // track spawn count for enemy positioning
-  private enemySpawnCount: number;
+  private playerSpawned: boolean = false;
 
   public constructor(
-    spawnInterval: number,
-    remainingEnemySpawns: number,
-    keyListener: KeyListener,
-    playerSpawnPosition: Vector2,
-    enemySpawnPosition: Vector2 = new Vector2(0, 0)
-  ) {
-    this.spawnInterval = spawnInterval;
-    this.remainingEnemySpawns = remainingEnemySpawns;
-    this.keyListener = keyListener;
-    this.playerSpawnPosition = playerSpawnPosition;
-    this.enemySpawnPosition = enemySpawnPosition;
-    this.playerSpawned = false;
-    this.enemySpawnCount = 0;
-  }
+    private spawnInterval: number,
+    private remainingEnemySpawns: number,
+    private keyListener: KeyListener,
+    private playerSpawnPosition: Vector2,
+    private worldSize: Vector2,
+    private grid: Grid,
+    private minDistance: number = 4,
+    private maxDistance: number = 8,
+  ) {}
 
-  /**
-   * Spawns a player at the player spawn position
-   * @returns the newly created Player, or null if already spawned
-   */
-  public spawnPlayer(): Player | null {
-    if (this.playerSpawned) {
-      return null;
-    }
 
-    const velocity: Vector2 = new Vector2(0, 0);
-    const maxHealth: number = 3;
-    const moveSpeed: number = 150;
-
-    const player: Player = new Player(
-      new Vector2(this.playerSpawnPosition.x, this.playerSpawnPosition.y),
-      velocity,
-      maxHealth,
-      moveSpeed,
-      this.keyListener
-    );
-
-    this.playerSpawned = true;
-    return player;
-  }
-
-  /**
-   * Spawns a blob enemy at the enemy spawn position
-   * @returns the newly created Blob, or null if no spawns remaining
-   */
-  public spawnBlob(): Blob | null {
-    if (this.remainingEnemySpawns <= 0) {
-      return null;
-    }
-
-    const blob: Blob = new Blob(
-      new Vector2(this.enemySpawnPosition.x, this.enemySpawnPosition.y)
-    );
-
-    this.remainingEnemySpawns -= 1;
-    this.enemySpawnCount += 1;
-    return blob;
-  }
-
-  /**
-   * Gets the number of remaining enemy spawns
-   * @returns the number of enemies left to spawn
-   */
   public getRemainingSpawns(): number {
     return this.remainingEnemySpawns;
+  }
+
+  public spawnPlayer(): Player {
+    this.playerSpawned = true;
+    return new Player(this.grid, new Vector2(this.playerSpawnPosition.x, this.playerSpawnPosition.y), new Vector2(0, 0), this.worldSize, 3, 4, this.keyListener);
+  }
+
+  public spawnBlob(player: Player): Blob | null {
+    if (this.remainingEnemySpawns <= 0) return null;
+
+    const angle: number = Math.random() * Math.PI * 2;
+    const dist: number = this.minDistance + Math.random() * (this.maxDistance - this.minDistance);
+    const spawnPos: Vector2 = new Vector2(
+      player.getPosition().x + Math.cos(angle) * dist,
+      player.getPosition().y + Math.sin(angle) * dist
+    );
+
+    this.remainingEnemySpawns--; // Reduce the count when a blob is created
+    return new Blob(spawnPos);
   }
 }

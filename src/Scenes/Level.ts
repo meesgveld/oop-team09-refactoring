@@ -1,8 +1,6 @@
-import CanvasRenderer from '../CanvasRenderer.js';
 import KeyListener from '../KeyListener.js';
 import Vector2 from '../Vector2.js';
 import Scene from './Scene.js';
-import SceneLose from './SceneLose.js';
 import Player from '../Entities/Player.js';
 import Enemy from '../Entities/Enemy.js';
 import Spawner from '../Entities/Spawner.js';
@@ -10,10 +8,13 @@ import EquationGenerator, { OPERATORS } from '../MathLogic/EquationGenerator.js'
 import Equation from '../MathLogic/Equation.js';
 import Key from '../Entities/Key.js';
 import Chest from '../Entities/Chest.js';
+import Grid from '../Grid.js';
+import Floor1 from '../Scenes/TowerFloor1.js';
 
 export default class Level extends Scene {
   private player: Player | null;
-
+  private grid: Grid;
+  private floorData: Floor1;
   private keyListener: KeyListener;
 
   private enemies: Enemy[];
@@ -33,26 +34,24 @@ export default class Level extends Scene {
   public constructor(boardSize: Vector2) {
     super(boardSize);
     this.keyListener = new KeyListener();
-    this.enemies = [];
-    this.spawnTimer = 0;
-    this.elapsedTime = 0;
+    this.floorData = new Floor1();
 
-    // Create spawner with player at center and enemies at top-left area
-    this.spawner = new Spawner(
-      5.0,
-      999,
-      this.keyListener,
-      new Vector2(boardSize.x / 2, boardSize.y / 2), // Player spawns at center
-      new Vector2(200, 200) // Enemy spawns at top-left area
+    this.grid = new Grid(
+      this.floorData.getColumns(),
+      this.floorData.getRows(),
+      this.floorData.getCollisions(),
     );
 
-    // Create second spawner for top-right area
-    this.spawner2 = new Spawner(
-      5.0,
-      999,
+    const spawnGridPos: Vector2 = new Vector2(7, 8);
+
+    this.player = new Player(
+      this.grid,
+      spawnGridPos,
+      new Vector2(0, 0),
+      boardSize,
+      3,
+      4,
       this.keyListener,
-      new Vector2(boardSize.x / 2, boardSize.y / 2), // Player position (not used)
-      new Vector2(boardSize.x - 200, 200) // Enemy spawns at top-right area
     );
 
     // Spawn player
@@ -61,23 +60,14 @@ export default class Level extends Scene {
     this.chest = new Chest(new Vector2(5, 5));
   }
 
-  /**
-   * Processes input from the keyboard
-   * @param keyListener - The keyboard listener
-   */
-  public processInput(keyListener: KeyListener): void {
-    void keyListener;
-    void this;
+  public override update(delta: number): void {
+    if (this.player) {
+      this.player.update(delta);
+    }
   }
 
-  /**
-   * Updates the level state
-   * @param delta - Time in milliseconds since last update
-   */
-  public update(delta: number): void {
-    if (!this.player) {
-      return;
-    }
+  public override render(canvas: HTMLCanvasElement): void {
+    const ctx: CanvasRenderingContext2D = canvas.getContext('2d') as CanvasRenderingContext2D;
 
     // Track elapsed time in seconds
     this.elapsedTime += delta / 1000;
@@ -120,71 +110,20 @@ export default class Level extends Scene {
         }
       }
     }
+    const bg: HTMLImageElement = this.floorData.getBackground();
+    const fg: HTMLImageElement = this.floorData.getForeground();
 
-    // Update spawn timer and spawn enemies at intervals
-    this.spawnTimer += delta / 1000;
-    if (this.spawnTimer >= 5.0) {
-      // Spawn blobs from first spawner (top-left)
-      const blob1: Enemy | null = this.spawner.spawnBlob();
-      if (blob1) {
-        const equation1: Equation = EquationGenerator.generateEquation(1, OPERATORS);
-        blob1.assignEquation(equation1);
-        this.enemies.push(blob1);
-      }
-      // Spawn blobs from second spawner (top-right)
-      const blob2: Enemy | null = this.spawner2.spawnBlob();
-      if (blob2) {
-        const equation2: Equation = EquationGenerator.generateEquation(1, OPERATORS);
-        blob2.assignEquation(equation2);
-        this.enemies.push(blob2);
-      }
-      this.spawnTimer = 0;
-    }
+    const renderW: number = bg.width;
+    const renderH: number = bg.height;
 
-    // Cache player position once per frame to avoid repeated method calls
-    const playerPosition: Vector2 | null = this.player ? this.player.getPosition() : null;
+    ctx.save();
 
-    // Update enemies
-    this.enemies.forEach((enemy: Enemy) => {
-      if (playerPosition) {
-        enemy.pursue(playerPosition);
-      }
-      enemy.update(delta / 1000);
-    });
+    const baseZoom: number = Math.min(canvas.width / renderW, canvas.height / renderH);
+    const zoom: number = Math.max(1, Math.floor(baseZoom * 1.4));
 
-    // Check collisions between player and enemies
-    for (let i: number = this.enemies.length - 1; i >= 0; i--) {
-      const enemy: Enemy | undefined = this.enemies[i];
-      if (enemy && this.player && this.player.checkCollision(enemy)) {
-        // Handle collision - player takes damage and enemy dies
-        this.player.takeDamage(1);
-        enemy.kill();
-        this.enemies.splice(i, 1);
-        console.log('Player hit enemy! Health:', this.player.getCurrentHealth());
-      }
-    }
+    ctx.scale(zoom, zoom);
 
-    // Remove dead enemies that died outside of collision (player attacks)
-    for (let i: number = this.enemies.length - 1; i >= 0; i--) {
-      const enemy: Enemy | undefined = this.enemies[i];
-      if (enemy && enemy.getCurrentHealth() <= 0) {
-        this.enemies.splice(i, 1);
-      }
-    }
-
-    return;
-  }
-
-  /**
-   * Gets the next scene to transition to
-   * @returns the next scene or null
-   */
-  public getNextScene(): Scene | null {
-    if (this.player && this.player.getCurrentHealth() <= 0) {
-      return new SceneLose(this.boardSize);
-    }
-    return null;
-  }
+    ctx.imageSmoothingEnabled = false;
 
   /**
    * Renders the level
@@ -197,8 +136,17 @@ export default class Level extends Scene {
       enemy.render(ctx);
     });
     const tileSize: number = 32;
+    // --- POSITION CONTROL ---
+    const horizontalShift: number = 87;
+    const verticalShift: number = 40;
 
-    // Render player
+    const offsetX: number = Math.floor((canvas.width / zoom - renderW) / 2) + horizontalShift;
+    const offsetY: number = Math.floor((canvas.height / zoom - renderH) / 2) + verticalShift;
+
+    ctx.translate(offsetX, offsetY);
+
+    // --- DRAWING ---
+    ctx.drawImage(bg, 0, 0, renderW, renderH);
     if (this.player) {
       this.player.render(ctx);
 
@@ -212,5 +160,11 @@ export default class Level extends Scene {
         this.key.renderWorld(ctx, tileSize);
       }
     }
+    ctx.drawImage(fg, 0, 0, renderW, renderH);
+
+    ctx.restore();
   }
+
+  public override processInput(): void { }
+  public override getNextScene(): Scene | null { return null; }
 }

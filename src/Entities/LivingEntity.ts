@@ -3,64 +3,17 @@ import Vector2 from '../Vector2.js';
 
 export default abstract class LivingEntity extends Entity {
   protected maxHealth: number;
-
   protected currentHealth: number;
+  protected isDead: boolean = false;
 
-  protected isDead: boolean;
-
-  public constructor(
-    position: Vector2,
-    velocity: Vector2,
-    width: number,
-    height: number,
-    maxHealth: number
-  ) {
+  public constructor(position: Vector2, velocity: Vector2, width: number, height: number, maxHealth: number) {
     super(position, velocity, width, height);
     this.maxHealth = maxHealth;
     this.currentHealth = maxHealth;
-    this.isDead = false;
   }
 
-  /**
-   * Takes damage and reduces health
-   * @param amount - Amount of damage to take
-   */
   public takeDamage(amount: number): void {
-    this.currentHealth -= amount;
-    if (this.currentHealth < 0) {
-      this.currentHealth = 0;
-    }
-  }
-
-  /**
-   * Kills the entity by setting health to 0 and isDead to false
-   */
-  public kill(): void {
-    this.currentHealth = 0;
-    this.isDead = true;
-  }
-
-  /**
-   * Gets the current health of the entity
-   * @returns current health value
-   */
-  public getCurrentHealth(): number {
-    return this.currentHealth;
-  }
-
-  /**
-   * Gets the maximum health of the entity
-   * @returns maximum health value
-   */
-  public getMaxHealth(): number {
-    return this.maxHealth;
-  }
-
-  /**
-   * Gets the health as a percentage (0-100)
-   * @returns health percentage
-   */
-  public getHealthPercentage(): number {
-    return (this.currentHealth / this.maxHealth) * 100;
+    this.currentHealth = Math.max(0, this.currentHealth - amount);
+    if (this.currentHealth <= 0) this.isDead = true;
   }
 }

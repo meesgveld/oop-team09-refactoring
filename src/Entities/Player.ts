@@ -2,31 +2,18 @@ import LivingEntity from './LivingEntity.js';
 import Vector2 from '../Vector2.js';
 import KeyListener from '../KeyListener.js';
 import Sprite from '../Sprite.js';
-
-// TODO: Import Reward type when created
-type Reward = unknown;
-
-interface CanvasContextWithSmoothing extends CanvasRenderingContext2D {
-  imageSmoothingEnabled: boolean;
-  webkitImageSmoothingEnabled: boolean;
-  mozImageSmoothingEnabled: boolean;
-  msImageSmoothingEnabled: boolean;
-}
+import Grid from '../Grid.js';
+import CanvasRenderer from '../CanvasRenderer.js';
 
 export default class Player extends LivingEntity {
-  private static readonly DIRECTION_UP: Vector2 = new Vector2(0, -1);
-
-  private static readonly DIRECTION_DOWN: Vector2 = new Vector2(0, 1);
-
-  private static readonly DIRECTION_LEFT: Vector2 = new Vector2(-1, 0);
-
-  private static readonly DIRECTION_RIGHT: Vector2 = new Vector2(1, 0);
+  private grid: Grid;
+  private moveSpeed: number;
 
   private readonly sourceFrameWidth: number = 100;
-
-  private readonly sourceFrameHeight: number = 100;
+  private readonly zoomSize: number = 64;
 
   private readonly frameDuration: number = 0.1;
+  private frameTimer: number = 0;
 
   private static readonly ANIMATION_IDLE_START: number = 0;
 
@@ -53,132 +40,125 @@ export default class Player extends LivingEntity {
 
   // Input State Properties
   private keyListener: KeyListener;
-
-  private currentInput: string;
-
-  private answerSubmitted: boolean;
-
-  // Sprite/Animation Properties
+  private currentInput: string = '';
+  private answerSubmitted: boolean = false;
   private sprite: Sprite;
 
-  private currentFrameX: number;
+  private facingRight: boolean = true;
+  private currentAction: 'idle' | 'walk' | 'attack' | 'hurt' | 'death' | 'heal' | 'shield' | 'time' = 'idle';
 
-  private frameTimer: number;
+  private static readonly HITBOX_WIDTH: number = 16;
+  private static readonly HITBOX_HEIGHT: number = 16;
 
-  private isMoving: boolean;
+  private readonly renderScale: number = 1.0;
 
   public constructor(
+    grid: Grid,
     position: Vector2,
     velocity: Vector2,
+    worldSize: Vector2,
     maxHealth: number,
     moveSpeed: number,
-    keyListener: KeyListener
+    keyListener: KeyListener,
   ) {
-    super(position, velocity, Player.destinationWidth, Player.destinationHeight, maxHealth);
+    super(position, velocity, Player.HITBOX_WIDTH, Player.HITBOX_HEIGHT, maxHealth);
 
+    this.grid = grid;
     this.moveSpeed = moveSpeed;
-    this.dashCooldown = 0;
-    this.collectedRewards = [];
-    this.move = new Vector2(0, 0);
     this.keyListener = keyListener;
-    this.currentInput = '';
-    this.answerSubmitted = false;
-
-    // Load Sprite and Initialize Animation State
-    const playerImage: HTMLImageElement = new Image();
-    playerImage.src = 'src/Assets/player.png';
 
     this.sprite = new Sprite(
-      0,
-      0,
-      this.sourceFrameWidth,
-      this.sourceFrameHeight,
-      playerImage
+      0, 0,
+      this.sourceFrameWidth, 100,
+      CanvasRenderer.loadNewImage('./src/Assets/Mage-Sheet.png'),
     );
-
-    this.currentFrameX = Player.ANIMATION_IDLE_START;
-    this.frameTimer = 0;
-    this.isMoving = false;
   }
 
-  /**
-   * Updates the player based on input and manages animation state.
-   * @param deltaTime - Time elapsed since last update in seconds
-   */
-  public override update(deltaTime: number): void {
-    // 1. Movement Input Handling
-    this.move.set(0, 0);
-
-    if (this.keyListener.isKeyDown(KeyListener.KEY_W)) {
-      this.move.addInPlace(Player.DIRECTION_UP);
-    }
-    if (this.keyListener.isKeyDown(KeyListener.KEY_S)) {
-      this.move.addInPlace(Player.DIRECTION_DOWN);
-    }
-    if (this.keyListener.isKeyDown(KeyListener.KEY_A)) {
-      this.move.addInPlace(Player.DIRECTION_LEFT);
-    }
-    if (this.keyListener.isKeyDown(KeyListener.KEY_D)) {
-      this.move.addInPlace(Player.DIRECTION_RIGHT);
+  public update(deltaTime: number): void {
+    if (this.currentAction === 'death') {
+      this.playAnimation(deltaTime, 30, 34, false);
+      return;
     }
 
-    this.isMoving = this.move.x !== 0 || this.move.y !== 0;
+    const speedThisFrame: number = (this.moveSpeed / 1000) * deltaTime;
+    const distanceToTarget: number = this.moveTowards(this.destinationPosition, speedThisFrame);
 
-    // Apply diagonal correction and speed
-    if (this.isMoving) {
-      this.move.normalizeInPlace();
-      this.velocity.setFromScaled(this.move, this.moveSpeed);
+    if (this.currentAction === 'attack') {
+      if (this.playAnimation(deltaTime, 14, 25, false)) this.currentAction = 'idle';
+    } else if (this.currentAction === 'hurt') {
+      if (this.playAnimation(deltaTime, 26, 29, false)) this.currentAction = 'idle';
+    } else if (this.currentAction === 'heal') {
+      if (this.playAnimation(deltaTime, 35, 47, false)) this.currentAction = 'idle';
+    } else if (this.currentAction === 'shield') {
+      if (this.playAnimation(deltaTime, 48, 60, false)) this.currentAction = 'idle';
+    } else if (this.currentAction === 'time') {
+      if (this.playAnimation(deltaTime, 61, 73, false)) this.currentAction = 'idle';
+    } else if (distanceToTarget > 0) {
+      this.currentAction = 'walk';
+      this.playAnimation(deltaTime, 6, 13, true);
     } else {
-      this.velocity.set(0, 0);
-    }
-
-    // 2. Animation Logic
-    this.frameTimer += deltaTime;
-
-    if (this.frameTimer >= this.frameDuration) {
-      this.frameTimer -= this.frameDuration;
-
-      let startFrame: number;
-      let endFrame: number;
-
-      if (this.isMoving) {
-        startFrame = Player.ANIMATION_WALK_START;
-        endFrame = Player.ANIMATION_WALK_END;
-      } else {
-        startFrame = Player.ANIMATION_IDLE_START;
-        endFrame = Player.ANIMATION_IDLE_END;
-      }
-
-      // If switching animation, snap to start frame
-      if (this.currentFrameX < startFrame || this.currentFrameX > endFrame) {
-        this.currentFrameX = startFrame;
-      } else {
-        // Advance frame
-        this.currentFrameX += 1;
-
-        // Loop back to start if end is reached
-        if (this.currentFrameX > endFrame) {
-          this.currentFrameX = startFrame;
-        }
-      }
-
-      this.sprite.x = this.currentFrameX * this.sourceFrameWidth;
+      this.currentAction = 'idle';
+      this.playAnimation(deltaTime, 0, 5, true);
+      this.handleMovementInput();
     }
 
     this.handleNumberInput();
-
-    super.update(deltaTime);
   }
 
-  /**
-   * Digit input, decimal points, backspace, and enter for math answers
-   */
+  private playAnimation(deltaTime: number, startFrame: number, endFrame: number, loop: boolean): boolean {
+    this.frameTimer += (deltaTime / 1000);
+    let currentIdx: number = Math.floor(this.sprite.x / this.sourceFrameWidth);
+
+    if (currentIdx < startFrame || currentIdx > endFrame) {
+      currentIdx = startFrame;
+      this.sprite.x = currentIdx * this.sourceFrameWidth;
+    }
+
+    if (this.frameTimer >= this.frameDuration) {
+      this.frameTimer = 0;
+      if (currentIdx < endFrame) {
+        currentIdx += 1;
+        this.sprite.x = currentIdx * this.sourceFrameWidth;
+      } else if (loop) {
+        currentIdx = startFrame;
+        this.sprite.x = currentIdx * this.sourceFrameWidth;
+      } else {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private handleMovementInput(): void {
+    let dx: number = 0;
+    let dy: number = 0;
+
+    if (this.keyListener.isKeyDown(KeyListener.KEY_W)) dy = -1;
+    else if (this.keyListener.isKeyDown(KeyListener.KEY_S)) dy = 1;
+
+    if (this.keyListener.isKeyDown(KeyListener.KEY_A)) {
+      dx = -1;
+      this.facingRight = false;
+    } else if (this.keyListener.isKeyDown(KeyListener.KEY_D)) {
+      dx = 1;
+      this.facingRight = true;
+    }
+
+    if (dx !== 0 || dy !== 0) {
+      const targetX: number = Math.round(this.position.x) + dx;
+      const targetY: number = Math.round(this.position.y) + dy;
+
+      if (!this.grid.getCollision(targetX, targetY)) {
+        this.destinationPosition.set(targetX, targetY);
+      }
+    }
+  }
+
   private handleNumberInput(): void {
     const digitKeys: string[] = [
       KeyListener.KEY_0, KeyListener.KEY_1, KeyListener.KEY_2,
       KeyListener.KEY_3, KeyListener.KEY_4, KeyListener.KEY_5,
-      KeyListener.KEY_6, KeyListener.KEY_7, KeyListener.KEY_8,
-      KeyListener.KEY_9
+      KeyListener.KEY_6, KeyListener.KEY_7, KeyListener.KEY_8, KeyListener.KEY_9,
     ];
 
     digitKeys.forEach((key: string, index: number): void => {
@@ -187,91 +167,67 @@ export default class Player extends LivingEntity {
       }
     });
 
-    if (this.keyListener.keyPressed(KeyListener.KEY_PERIOD) && !this.currentInput.includes('.')) {
-      this.currentInput += '.';
-    }
-    if (this.keyListener.keyPressed(KeyListener.KEY_COMMA) && !this.currentInput.includes('.')) {
-      this.currentInput += '.';
-    }
-
     if (this.keyListener.keyPressed(KeyListener.KEY_BACKSPACE)) {
       this.currentInput = this.currentInput.slice(0, -1);
     }
-
-    if (this.keyListener.keyPressed(KeyListener.KEY_ENTER)) {
-      if (this.currentInput.length > 0) {
-        const value: number = parseFloat(this.currentInput);
-        if (!isNaN(value)) {
-          this.castMathSolution(value);
-          this.answerSubmitted = true;
-        }
-      }
+    if (this.keyListener.keyPressed(KeyListener.KEY_ENTER) && this.currentInput.length > 0) {
+      this.answerSubmitted = true;
+      this.triggerAttack();
     }
   }
 
-  /**
-   * Casts a math equation to solve
-   * @param solutionValue - The solution value for the equation
-   */
-  public castMathSolution(solutionValue: number): void {
-    console.log(this.constructor.name + ' submitted answer:', solutionValue);
-  }
-
-  /**
-   * Renders the player (sprite and input text) to the canvas
-   * @param ctx - The canvas rendering context
-   */
   public override render(ctx: CanvasRenderingContext2D): void {
-    const smoothCtx: CanvasContextWithSmoothing = ctx as CanvasContextWithSmoothing;
+    const tileSize: number = this.grid.getTileSize();
+    const drawSize: number = Math.floor(this.zoomSize * this.renderScale);
 
-    smoothCtx.imageSmoothingEnabled = false;
-    smoothCtx.webkitImageSmoothingEnabled = false;
-    smoothCtx.mozImageSmoothingEnabled = false;
-    smoothCtx.msImageSmoothingEnabled = false;
+    const padding: number = (this.sourceFrameWidth - this.zoomSize) / 2;
 
-    // Draw the current sprite frame
-    ctx.drawImage(
-      this.sprite.image,
-      this.sprite.x,
-      this.sprite.y,
-      this.sprite.width,
-      this.sprite.height,
+    const drawX: number = Math.floor((this.position.x * tileSize) + (tileSize / 2) - (drawSize / 2));
+    const drawY: number = Math.floor((this.position.y * tileSize) + (tileSize / 2) - (drawSize / 2));
 
-      Math.round(this.position.x - Player.destinationWidth / 2),
-      Math.round(this.position.y - Player.destinationHeight / 2),
+    const sourceX: number = Math.floor(this.sprite.x) + padding;
+    const sourceY: number = padding;
 
-      Player.destinationWidth,
-      Player.destinationHeight
-    );
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
 
-    // Render current input above the player
-    if (this.currentInput.length > 0) {
-      ctx.fillStyle = 'white';
-      ctx.font = '32px Arial';
-      ctx.textAlign = 'center';
-      ctx.fillText(
-        this.currentInput,
-        this.position.x,
-        this.position.y - Player.destinationHeight / 2 - 10
+    if (!this.facingRight) {
+      const centerX: number = drawX + (drawSize / 2);
+      const centerY: number = drawY + (drawSize / 2);
+      ctx.translate(Math.floor(centerX), Math.floor(centerY));
+      ctx.scale(-1, 1);
+      ctx.drawImage(
+        this.sprite.image,
+        sourceX, sourceY,
+        this.zoomSize, this.zoomSize,
+        Math.floor(-drawSize / 2), Math.floor(-drawSize / 2),
+        drawSize, drawSize
+      );
+    } else {
+      ctx.drawImage(
+        this.sprite.image,
+        sourceX, sourceY,
+        this.zoomSize, this.zoomSize,
+        drawX, drawY,
+        drawSize, drawSize
       );
     }
+
+    ctx.restore();
+
+    if (this.currentInput.length > 0) {
+      ctx.fillStyle = 'white';
+      ctx.font = 'bold 16px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(this.currentInput, drawX + drawSize / 2, drawY - 5);
+    }
   }
 
-  public getCurrentInput(): string {
-    return this.currentInput;
-  }
-
-  public clearInput(): void {
-    this.currentInput = '';
-  }
-
-  public wasAnswerSubmitted(): boolean {
-    return this.answerSubmitted;
-  }
-
-  public resetAnswerSubmitted(): void {
-    this.answerSubmitted = false;
-  }
+  public triggerAttack(): void { this.currentAction = 'attack'; this.frameTimer = 0; }
+  public triggerHurt(): void { this.currentAction = 'hurt'; this.frameTimer = 0; }
+  public triggerHeal(): void { this.currentAction = 'heal'; this.frameTimer = 0; }
+  public triggerShield(): void { this.currentAction = 'shield'; this.frameTimer = 0; }
+  public triggerTime(): void { this.currentAction = 'time'; this.frameTimer = 0; }
 
   public getPosition(): Vector2 {
     return this.position;
@@ -287,4 +243,8 @@ export default class Player extends LivingEntity {
   public hasCollectedKey(): boolean {
     return this.hasKey;
   }
+  public getCurrentInput(): string { return this.currentInput; }
+  public clearInput(): void { this.currentInput = ''; }
+  public wasAnswerSubmitted(): boolean { return this.answerSubmitted; }
+  public resetAnswerSubmitted(): void { this.answerSubmitted = false; }
 }
