@@ -29,15 +29,6 @@ export default class Player extends LivingEntity {
 
   private hasKey: boolean = false;
 
-  // Player State Properties
-  private moveSpeed: number;
-
-  private dashCooldown: number;
-
-  private collectedRewards: Reward[];
-
-  private move: Vector2;
-
   // Input State Properties
   private keyListener: KeyListener;
   private currentInput: string = '';
@@ -229,7 +220,7 @@ export default class Player extends LivingEntity {
   public triggerShield(): void { this.currentAction = 'shield'; this.frameTimer = 0; }
   public triggerTime(): void { this.currentAction = 'time'; this.frameTimer = 0; }
 
-  public getPosition(): Vector2 {
+  public override getPosition(): Vector2 {
     return this.position;
   }
 
