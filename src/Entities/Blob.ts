@@ -13,7 +13,7 @@ export default class Blob extends Enemy {
 
   public constructor(position: Vector2) {
     super(position, new Vector2(0, 0), 16, 16, 1, 1, 2, 1);
-    this.sprite = new Sprite(0, 0, 100, 100, CanvasRenderer.loadNewImage('./src/Assets/slime.png'));
+    this.sprite = new Sprite(0, 0, 100, 100, CanvasRenderer.loadNewImage('assets/slime.png'));
   }
 
   public override update(deltaTime: number): void {
