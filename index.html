@@ -1,16 +1,30 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>TypeScript SceneGame</title>
+        <title>TypeScript Game Template</title>
         <style>
-            html, body {
-                margin: 0;
-            }
-            canvas {
-                display: block;
-                margin: auto;
-            }
-        </style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #000;
+        overflow: hidden;
+    }
+    canvas {
+        display: block;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        width: 100vw;
+        height: 100vh;
+        object-fit: contain;
+        
+        border: 2px solid #333;
+    }
+</style>
     </head>
     <body>
         <canvas id="game"></canvas>
