@@ -18,7 +18,8 @@ export default class Equation {
    */
   public validateAnswer(playerInput: string): boolean {
     const parsed: number = Number(playerInput);
-    return parsed === this.numericSolution;
+    console.log(`Validating: input="${playerInput}", parsed=${parsed}, solution=${this.numericSolution}, equation="${this.displayString}"`);
+    return !isNaN(parsed) && parsed === this.numericSolution;
   }
 
   public getSolution(): number {

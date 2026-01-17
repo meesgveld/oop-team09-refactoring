@@ -7,25 +7,54 @@ export default class Blob extends Enemy {
   private sprite: Sprite;
   private frameTimer: number = 0;
   private readonly frameDuration: number = 0.12;
+  private readonly sourceFrameWidth: number = 100;
+  private readonly zoomSize: number;
+  private readonly blobSize: 'large' | 'small';
+  private childBlobs: Blob[] = []; // Store spawned smaller blobs
 
   // restored Animation State Control
-  private currentAction: 'idle' | 'walk' | 'attack01' | 'attack02' | 'hurt' | 'death' = 'idle';
+  private currentAction: 'idle' | 'walk' | 'attack01' | 'attack02' | 'hurt' | 'death' | 'finished' = 'idle';
 
-  public constructor(position: Vector2) {
-    super(position, new Vector2(0, 0), 16, 16, 1, 1, 2, 1);
-    this.sprite = new Sprite(0, 0, 100, 100, CanvasRenderer.loadNewImage('assets/slime.png'));
+  public constructor(position: Vector2, size: 'large' | 'small' = 'large') {
+    super(position, new Vector2(0, 0), 16, 16, 1, 1, 1, 1);
+    this.blobSize = size;
+    this.zoomSize = size === 'large' ? 32 : 28; // Small blobs are 28x28 for better detail
+    this.sprite = new Sprite(0, 0, this.sourceFrameWidth, 100, CanvasRenderer.loadNewImage('assets/slime.png'));
   }
 
   public override update(deltaTime: number): void {
+    this.updateFreeze(deltaTime);
+    this.recalculatePathTimer -= deltaTime / 1000;
+
     // 1. Priority Animation: Death
     if (this.currentAction === 'death') {
-      this.playAnimation(deltaTime, 34, 37, false); // Frames 35-38
+      if (this.blobSize === 'large') {
+        // Large blobs: play hurt animation and disappear
+        if (this.playAnimation(deltaTime, 30, 33, false)) {
+          this.currentAction = 'finished';
+        }
+      } else {
+        // Small blobs: play death animation and stay visible
+        this.playAnimation(deltaTime, 34, 37, false);
+      }
+      return;
+    }
+
+    // Don't render or update if finished
+    if (this.currentAction === 'finished') {
+      return;
+    }
+
+    // Don't move if frozen
+    if (this.isFrozen()) {
+      this.currentAction = 'idle';
+      this.playAnimation(deltaTime, 0, 5, true);
       return;
     }
 
     // 2. Movement Logic (Inherited from Entity)
     const speedThisFrame: number = (this.speed / 1000) * deltaTime;
-    const distanceRemaining: number = this.moveTowards(this.destinationPosition, speedThisFrame);
+    const distanceRemaining: number = this.moveTowardsWithCollision(this.destinationPosition, speedThisFrame);
 
     // 3. Animation State Priority Logic
     if (this.currentAction === 'attack01') {
@@ -45,11 +74,44 @@ export default class Blob extends Enemy {
 
   public override pursue(targetPosition: Vector2): void {
     // Only pursue if not locked in an animation
-    if (this.currentAction === 'hurt' || this.currentAction === 'death') {
+    if (this.currentAction === 'hurt' || this.currentAction === 'death' || this.isFrozen()) {
       return;
     }
-    // Set destination to player's tile
-    this.destinationPosition.set(Math.round(targetPosition.x), Math.round(targetPosition.y));
+
+    // Only recalculate path if we've reached current destination or timer expired
+    const distToDest = Math.sqrt(
+      (this.destinationPosition.x - this.position.x) ** 2 +
+      (this.destinationPosition.y - this.position.y) ** 2
+    );
+
+    if (!this.cachedPathTarget || distToDest < 0.5 || this.recalculatePathTimer <= 0) {
+      const nextPos = this.findPathAroundObstacle(targetPosition);
+      this.destinationPosition.set(nextPos.x, nextPos.y);
+      this.cachedPathTarget = nextPos;
+      this.recalculatePathTimer = this.pathRecalculateInterval;
+    }
+  }
+
+  public override takeDamage(amount: number): void {
+    super.takeDamage(amount);
+    if (this.isDead) {
+      this.triggerDeath();
+      // Spawn two smaller blobs if this is a large blob
+      if (this.blobSize === 'large') {
+        const offset1 = new Vector2(this.position.x - 0.5, this.position.y - 0.5);
+        const offset2 = new Vector2(this.position.x + 0.5, this.position.y + 0.5);
+        this.childBlobs.push(new Blob(offset1, 'small'));
+        this.childBlobs.push(new Blob(offset2, 'small'));
+      }
+    } else {
+      this.triggerHurt();
+    }
+  }
+
+  public getChildBlobs(): Blob[] {
+    const children = [...this.childBlobs];
+    this.childBlobs = []; // Clear after retrieving
+    return children;
   }
 
   private playAnimation(deltaTime: number, startFrame: number, endFrame: number, loop: boolean): boolean {
@@ -78,14 +140,28 @@ export default class Blob extends Enemy {
   }
 
   public override render(ctx: CanvasRenderingContext2D): void {
+    // Don't render if finished (large blobs after hurt animation)
+    if (this.currentAction === 'finished') {
+      return;
+    }
+
     const ts: number = 16;
+    const drawSize: number = this.zoomSize;
+    // Always use the same source region (32x32 centered in the 100x100 frame)
+    const sourceSize: number = 32;
+    const padding: number = (this.sourceFrameWidth - sourceSize) / 2;
+    const drawX: number = (this.position.x * ts) + (ts / 2) - (drawSize / 2);
+    const drawY: number = (this.position.y * ts) + (ts / 2) - (drawSize / 2);
+    const sourceX: number = Math.floor(this.sprite.x) + padding;
+    const sourceY: number = padding;
+
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(
       this.sprite.image,
-      this.sprite.x, 0,
-      100, 100,
-      this.position.x * ts, this.position.y * ts,
-      ts, ts
+      sourceX, sourceY,
+      sourceSize, sourceSize,  // Always use full 32x32 source
+      drawX, drawY,
+      drawSize, drawSize,  // Scale to different sizes (32 for large, 16 for small)
     );
     super.render(ctx);
   }

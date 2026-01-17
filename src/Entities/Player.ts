@@ -234,6 +234,30 @@ export default class Player extends LivingEntity {
   public hasCollectedKey(): boolean {
     return this.hasKey;
   }
+
+  public applyKnockback(direction: Vector2, force: number = 2.5): void {
+    // Apply knockback by moving the player in the opposite direction
+    const knockbackX = this.position.x + direction.x * force;
+    const knockbackY = this.position.y + direction.y * force;
+
+    // Check if the knockback position is valid (not a wall)
+    const targetTileX = Math.round(knockbackX);
+    const targetTileY = Math.round(knockbackY);
+
+    if (!this.grid.getCollision(targetTileX, targetTileY)) {
+      this.position.set(knockbackX, knockbackY);
+      this.destinationPosition.set(knockbackX, knockbackY);
+    }
+  }
+
+  public playHurtAnimation(): void {
+    if (this.currentAction !== 'death') {
+      this.currentAction = 'hurt';
+      this.sprite.x = 26 * this.sourceFrameWidth; // Reset to start of hurt animation
+      this.frameTimer = 0;
+    }
+  }
+
   public getCurrentInput(): string { return this.currentInput; }
   public clearInput(): void { this.currentInput = ''; }
   public wasAnswerSubmitted(): boolean { return this.answerSubmitted; }

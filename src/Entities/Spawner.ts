@@ -61,10 +61,10 @@ export default class Spawner {
 
   public spawnRandomEnemy(player: Player): Enemy | null {
     if (this.remainingEnemySpawns <= 0) return null;
-    
+
     const enemyTypes = ['blob', 'skeleton', 'skeletonArcher', 'armoredSkeleton'];
     const randomType = enemyTypes[Math.floor(Math.random() * enemyTypes.length)];
-    
+
     switch (randomType) {
       case 'skeleton':
         return this.spawnSkeleton(player);
@@ -78,11 +78,24 @@ export default class Spawner {
   }
 
   private getSpawnPosition(player: Player): Vector2 {
-    const angle: number = Math.random() * Math.PI * 2;
-    const dist: number = this.minDistance + Math.random() * (this.maxDistance - this.minDistance);
-    return new Vector2(
-      player.getPosition().x + Math.cos(angle) * dist,
-      player.getPosition().y + Math.sin(angle) * dist
-    );
+    let attempts = 0;
+    const maxAttempts = 20;
+
+    while (attempts < maxAttempts) {
+      const angle: number = Math.random() * Math.PI * 2;
+      const dist: number = this.minDistance + Math.random() * (this.maxDistance - this.minDistance);
+      const spawnX = Math.round(player.getPosition().x + Math.cos(angle) * dist);
+      const spawnY = Math.round(player.getPosition().y + Math.sin(angle) * dist);
+
+      // Check if spawn position is valid (not on collision)
+      if (!this.grid.getCollision(spawnX, spawnY)) {
+        return new Vector2(spawnX, spawnY);
+      }
+
+      attempts++;
+    }
+
+    // Fallback: return player position if no valid spawn found
+    return new Vector2(player.getPosition().x, player.getPosition().y);
   }
 }

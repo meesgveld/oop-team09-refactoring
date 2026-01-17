@@ -8,28 +8,42 @@ export default class Skeleton extends Enemy {
   private frameTimer: number = 0;
   private readonly frameDuration: number = 0.12;
   private currentAction: 'idle' | 'walk' | 'attack' | 'hurt' | 'death' = 'idle';
+  private hitPoints: number = 2;
+  private readonly sourceFrameWidth: number = 100;
+  private readonly zoomSize: number = 64;
+  private currentFrame: number = 0;
 
   public constructor(position: Vector2) {
-    super(position, new Vector2(0, 0), 16, 16, 1, 1, 2, 1);
-    this.sprite = new Sprite(0, 0, 64, 64, CanvasRenderer.loadNewImage('assets/Skeleton.png'));
+    super(position, new Vector2(0, 0), 16, 16, 2, 1, 1, 1); // 2 hit points
+    this.sprite = new Sprite(0, 0, this.sourceFrameWidth, 100, CanvasRenderer.loadNewImage('assets/Skeleton.png'));
   }
 
   public override update(deltaTime: number): void {
+    this.updateFreeze(deltaTime);
+    this.recalculatePathTimer -= deltaTime / 1000;
+
     if (this.currentAction === 'death') {
-      this.playAnimation(deltaTime, 32, 35, false);
+      this.playAnimation(deltaTime, 0, 3, false);
+      return;
+    }
+
+    // Don't move if frozen
+    if (this.isFrozen()) {
+      this.currentAction = 'idle';
+      this.playAnimation(deltaTime, 0, 7, true);
       return;
     }
 
     const speedThisFrame: number = (this.speed / 1000) * deltaTime;
-    const distanceRemaining: number = this.moveTowards(this.destinationPosition, speedThisFrame);
+    const distanceRemaining: number = this.moveTowardsWithCollision(this.destinationPosition, speedThisFrame);
 
     if (this.currentAction === 'attack') {
-      if (this.playAnimation(deltaTime, 16, 23, false)) this.currentAction = 'idle';
+      if (this.playAnimation(deltaTime, 0, 7, false)) this.currentAction = 'idle';
     } else if (this.currentAction === 'hurt') {
-      if (this.playAnimation(deltaTime, 24, 27, false)) this.currentAction = 'idle';
+      if (this.playAnimation(deltaTime, 0, 3, false)) this.currentAction = 'idle';
     } else if (distanceRemaining > 0) {
       this.currentAction = 'walk';
-      this.playAnimation(deltaTime, 8, 15, true);
+      this.playAnimation(deltaTime, 0, 7, true);
     } else {
       this.currentAction = 'idle';
       this.playAnimation(deltaTime, 0, 7, true);
@@ -37,29 +51,65 @@ export default class Skeleton extends Enemy {
   }
 
   public override pursue(targetPosition: Vector2): void {
-    if (this.currentAction === 'hurt' || this.currentAction === 'death') {
+    if (this.currentAction === 'hurt' || this.currentAction === 'death' || this.isFrozen()) {
       return;
     }
-    this.destinationPosition.set(Math.round(targetPosition.x), Math.round(targetPosition.y));
+
+    // Only recalculate path if we've reached current destination or timer expired
+    const distToDest = Math.sqrt(
+      (this.destinationPosition.x - this.position.x) ** 2 +
+      (this.destinationPosition.y - this.position.y) ** 2
+    );
+
+    if (!this.cachedPathTarget || distToDest < 0.5 || this.recalculatePathTimer <= 0) {
+      const nextPos = this.findPathAroundObstacle(targetPosition);
+      this.destinationPosition.set(nextPos.x, nextPos.y);
+      this.cachedPathTarget = nextPos;
+      this.recalculatePathTimer = this.pathRecalculateInterval;
+    }
+  }
+
+  public getHitPoints(): number {
+    return this.hitPoints;
+  }
+
+  public override takeDamage(amount: number): void {
+    this.hitPoints -= amount;
+    if (this.hitPoints <= 0) {
+      this.isDead = true;
+      this.currentHealth = 0;
+      this.triggerDeath();
+    } else {
+      this.triggerHurt();
+    }
   }
 
   private playAnimation(deltaTime: number, startFrame: number, endFrame: number, loop: boolean): boolean {
     this.frameTimer += (deltaTime / 1000);
-    let currentIdx: number = Math.floor(this.sprite.x / 64);
 
-    if (currentIdx < startFrame || currentIdx > endFrame) {
-      currentIdx = startFrame;
-      this.sprite.x = currentIdx * 64;
+    // Determine row based on action
+    let row: number = 0;
+    if (this.currentAction === 'idle') row = 0;
+    else if (this.currentAction === 'walk') row = 1;
+    else if (this.currentAction === 'attack') row = 2;
+    else if (this.currentAction === 'hurt') row = 5; // 6th row (0-indexed)
+    else if (this.currentAction === 'death') row = 6; // 7th row (0-indexed)
+
+    this.sprite.y = row * 100;
+
+    if (this.currentFrame < startFrame || this.currentFrame > endFrame) {
+      this.currentFrame = startFrame;
+      this.sprite.x = this.currentFrame * this.sourceFrameWidth;
     }
 
     if (this.frameTimer >= this.frameDuration) {
       this.frameTimer = 0;
-      if (currentIdx < endFrame) {
-        currentIdx += 1;
-        this.sprite.x = currentIdx * 64;
+      if (this.currentFrame < endFrame) {
+        this.currentFrame += 1;
+        this.sprite.x = this.currentFrame * this.sourceFrameWidth;
       } else if (loop) {
-        currentIdx = startFrame;
-        this.sprite.x = currentIdx * 64;
+        this.currentFrame = startFrame;
+        this.sprite.x = this.currentFrame * this.sourceFrameWidth;
       } else {
         return true;
       }
@@ -69,15 +119,35 @@ export default class Skeleton extends Enemy {
 
   public override render(ctx: CanvasRenderingContext2D): void {
     const ts: number = 16;
+    const drawSize: number = this.zoomSize;
+    const padding: number = (this.sourceFrameWidth - this.zoomSize) / 2;
+    const drawX: number = (this.position.x * ts) + (ts / 2) - (drawSize / 2);
+    const drawY: number = (this.position.y * ts) + (ts / 2) - (drawSize / 2);
+    const sourceX: number = Math.floor(this.sprite.x) + padding;
+    const sourceY: number = Math.floor(this.sprite.y) + padding;
+
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(
       this.sprite.image,
-      this.sprite.x, 0,
-      64, 64,
-      this.position.x * ts, this.position.y * ts,
-      ts, ts
+      sourceX, sourceY,
+      this.zoomSize, this.zoomSize,
+      drawX, drawY,
+      drawSize, drawSize
     );
+
+    this.renderHealthIndicator(ctx);
     super.render(ctx);
+  }
+
+  private renderHealthIndicator(ctx: CanvasRenderingContext2D): void {
+    const ts: number = 16;
+    const x = this.position.x * ts;
+    const y = this.position.y * ts - 20;
+
+    for (let i = 0; i < 2; i++) {
+      ctx.fillStyle = i < this.hitPoints ? '#ff0000' : '#33333300';
+      ctx.fillRect(x + 4 + (i * 5), y, 4, 4);
+    }
   }
 
   public triggerHurt(): void {
