@@ -13,7 +13,7 @@ export default class SkeletonArcher extends Enemy {
 
   private currentAction: 'idle' | 'walk' | 'attack' | 'hurt' | 'death' = 'idle';
 
-  private attackCooldown: number = 2000;
+  private attackCooldown: number = 4000;
 
   private lastAttackTime: number = 0;
 
@@ -45,7 +45,7 @@ export default class SkeletonArcher extends Enemy {
     // Don't move if frozen
     if (this.isFrozen()) {
       this.currentAction = 'idle';
-      this.playAnimation(deltaTime, 0, 7, true);
+      this.playAnimation(deltaTime, 0, 5, true);
       return;
     }
 
@@ -56,7 +56,7 @@ export default class SkeletonArcher extends Enemy {
     );
 
     if (this.currentAction === 'attack') {
-      if (this.playAnimation(deltaTime, 0, 7, false)) {
+      if (this.playAnimation(deltaTime, 0, 5, false)) {
         this.currentAction = 'idle';
       }
     } else if (this.currentAction === 'hurt') {
@@ -65,10 +65,10 @@ export default class SkeletonArcher extends Enemy {
       }
     } else if (distanceRemaining > 0) {
       this.currentAction = 'walk';
-      this.playAnimation(deltaTime, 0, 7, true);
+      this.playAnimation(deltaTime, 0, 5, true);
     } else {
       this.currentAction = 'idle';
-      this.playAnimation(deltaTime, 0, 7, true);
+      this.playAnimation(deltaTime, 0, 5, true);
     }
   }
 
@@ -96,15 +96,49 @@ export default class SkeletonArcher extends Enemy {
   }
 
   /**
-   * Checks if a target position is within attack range
+   * Checks if a target position is in line of sight (not blocked by walls)
    * @param targetPosition - The position to check
-   * @returns True if the target is within range
+   * @returns True if there's a clear line of sight
    */
   public isInRange(targetPosition: Vector2): boolean {
+    // Infinite range, but check line of sight
+    return this.hasLineOfSight(targetPosition);
+  }
+
+  /**
+   * Checks if there's a clear line of sight to the target (no walls blocking)
+   * @param targetPosition - The position to check
+   * @returns True if line of sight is clear
+   */
+  private hasLineOfSight(targetPosition: Vector2): boolean {
+    if (!this.grid) {
+      return true;
+    }
+
     const dx: number = targetPosition.x - this.position.x;
     const dy: number = targetPosition.y - this.position.y;
     const distance: number = Math.sqrt(dx * dx + dy * dy);
-    return distance <= this.attackRange;
+
+    if (distance === 0) {
+      return true;
+    }
+
+    // Normalize direction
+    const dirX: number = dx / distance;
+    const dirY: number = dy / distance;
+
+    // Ray cast to check for walls
+    const steps: number = Math.ceil(distance * 2); // Check every 0.5 tiles
+    for (let i: number = 1; i < steps; i++) {
+      const checkX: number = Math.round(this.position.x + dirX * (i * 0.5));
+      const checkY: number = Math.round(this.position.y + dirY * (i * 0.5));
+
+      if (this.grid.getCollision(checkX, checkY)) {
+        return false; // Wall blocking line of sight
+      }
+    }
+
+    return true; // Clear line of sight
   }
 
   /**
@@ -120,9 +154,14 @@ export default class SkeletonArcher extends Enemy {
    * Fires an arrow at the target position
    * @param targetPosition - The position to fire at
    * @param currentTime - The current game time in milliseconds
-   * @returns A new Arrow instance or null if on cooldown
+   * @returns A new Arrow instance or null if on cooldown or frozen
    */
   public fireArrow(targetPosition: Vector2, currentTime: number): Arrow | null {
+    // Don't shoot while frozen
+    if (this.isFrozen()) {
+      return null;
+    }
+
     if (!this.canAttack(currentTime)) {
       return null;
     }
@@ -131,11 +170,13 @@ export default class SkeletonArcher extends Enemy {
     this.currentAction = 'attack';
     this.frameTimer = 0;
 
-    return new Arrow(
+    const arrow: Arrow = new Arrow(
       new Vector2(this.position.x, this.position.y),
       targetPosition,
       this.damage
     );
+    arrow.setSourceEnemy(this);
+    return arrow;
   }
 
   /**

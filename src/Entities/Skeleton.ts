@@ -38,10 +38,20 @@ export default class Skeleton extends Enemy {
       return;
     }
 
-    // Don't move if frozen
+    // Handle attack animation even when frozen
+    if (this.currentAction === 'attack') {
+      if (this.playAnimation(deltaTime, 0, 5, false)) {
+        this.currentAction = 'idle';
+        // Reset to first idle frame after attack
+        this.currentFrame = 0;
+      }
+      return;
+    }
+
+    // Don't move if frozen, but continue playing idle animation
     if (this.isFrozen()) {
       this.currentAction = 'idle';
-      this.playAnimation(deltaTime, 0, 7, true);
+      this.playAnimation(deltaTime, 0, 5, true);
       return;
     }
 
@@ -51,20 +61,16 @@ export default class Skeleton extends Enemy {
       speedThisFrame
     );
 
-    if (this.currentAction === 'attack') {
-      if (this.playAnimation(deltaTime, 0, 7, false)) {
-        this.currentAction = 'idle';
-      }
-    } else if (this.currentAction === 'hurt') {
+    if (this.currentAction === 'hurt') {
       if (this.playAnimation(deltaTime, 0, 3, false)) {
         this.currentAction = 'idle';
       }
     } else if (distanceRemaining > 0) {
       this.currentAction = 'walk';
-      this.playAnimation(deltaTime, 0, 7, true);
+      this.playAnimation(deltaTime, 0, 5, true);
     } else {
       this.currentAction = 'idle';
-      this.playAnimation(deltaTime, 0, 7, true);
+      this.playAnimation(deltaTime, 0, 5, true);
     }
   }
 

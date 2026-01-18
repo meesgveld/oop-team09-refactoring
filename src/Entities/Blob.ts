@@ -55,8 +55,8 @@ export default class Blob extends Enemy {
       return;
     }
 
-    // Don't move if frozen
-    if (this.isFrozen()) {
+    // Don't move if frozen, but allow attack animations to finish
+    if (this.isFrozen() && this.currentAction !== 'attack01' && this.currentAction !== 'attack02') {
       this.currentAction = 'idle';
       this.playAnimation(deltaTime, 0, 5, true);
       return;
@@ -182,9 +182,10 @@ export default class Blob extends Enemy {
     }
 
     const ts: number = 16;
-    const drawSize: number = this.zoomSize;
-    // Always use the same source region (32x32 centered in the 100x100 frame)
-    const sourceSize: number = 32;
+    // Scale up draw size proportionally when using full source frame to maintain visual size
+    const drawSize: number = (this.currentAction === 'attack01' || this.currentAction === 'attack02') ? 100 : this.zoomSize;
+    // Use full source region for attack animations to capture entire sprite
+    const sourceSize: number = this.currentAction === 'attack01' || this.currentAction === 'attack02' ? 100 : 32;
     const padding: number = (this.sourceFrameWidth - sourceSize) / 2;
     const drawX: number = (this.position.x * ts) + (ts / 2) - (drawSize / 2);
     const drawY: number = (this.position.y * ts) + (ts / 2) - (drawSize / 2);
@@ -195,9 +196,9 @@ export default class Blob extends Enemy {
     ctx.drawImage(
       this.sprite.image,
       sourceX, sourceY,
-      sourceSize, sourceSize, // Always use full 32x32 source
+      sourceSize, sourceSize, // Use larger size for attack animations
       drawX, drawY,
-      drawSize, drawSize, // Scale to different sizes (32 for large, 16 for small)
+      drawSize, drawSize, // Scale up during attacks
     );
     super.render(ctx);
   }
@@ -223,6 +224,14 @@ export default class Blob extends Enemy {
    */
   public triggerAttack01(): void {
     this.currentAction = 'attack01';
+    this.frameTimer = 0;
+  }
+
+  /**
+   * Triggers the second attack animation
+   */
+  public triggerAttack02(): void {
+    this.currentAction = 'attack02';
     this.frameTimer = 0;
   }
 }

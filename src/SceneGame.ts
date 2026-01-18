@@ -3,6 +3,7 @@ import Game from './Game.js';
 import KeyListener from './KeyListener.js';
 import Scene from './Scenes/Scene.js';
 import SceneStart from './Scenes/SceneStart.js';
+import SceneLose from './Scenes/SceneLose.js';
 import Level from './Scenes/Level.js';
 import Vector2 from './Vector2.js';
 
@@ -41,7 +42,7 @@ export default class SceneGame extends Game {
   }
 
   private updateCanvasStyle(): void {
-    if (this.currentScene instanceof SceneStart) {
+    if (this.currentScene instanceof SceneStart || this.currentScene instanceof SceneLose) {
       this.canvas.style.objectFit = 'fill';
     } else {
       this.canvas.style.objectFit = 'contain';

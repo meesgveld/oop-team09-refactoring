@@ -33,6 +33,8 @@ export default class Arrow extends Entity {
 
   private despawnReason: 'wall' | 'player' | 'other' | null = null;
 
+  private sourceEnemy: import('./Enemy.js').default | null = null;
+
   public constructor(position: Vector2, targetPosition: Vector2, damage: number = 1) {
     super(new Vector2(position.x, position.y), new Vector2(0, 0), 0.5, 0.5);
     this.startPosition = new Vector2(position.x, position.y);
@@ -56,6 +58,22 @@ export default class Arrow extends Entity {
 
   public setGrid(grid: Grid): void {
     this.grid = grid;
+  }
+
+  /**
+   * Sets the source enemy that fired this arrow
+   * @param enemy - The enemy that fired this arrow
+   */
+  public setSourceEnemy(enemy: import('./Enemy.js').default): void {
+    this.sourceEnemy = enemy;
+  }
+
+  /**
+   * Gets the source enemy that fired this arrow
+   * @returns The enemy that fired this arrow or null
+   */
+  public getSourceEnemy(): import('./Enemy.js').default | null {
+    return this.sourceEnemy;
   }
 
   /**
