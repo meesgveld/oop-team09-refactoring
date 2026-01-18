@@ -172,7 +172,7 @@ export default class Level extends Scene {
           const playerPos: Vector2 = this.player.getPosition();
           const playerRadius: number = 0.3; // ~0.3 tile radius
 
-          if (CollisionDetection.checkCircleCollision(
+          if (!this.player.isImmune() && CollisionDetection.checkCircleCollision(
             tip,
             0.12,
             playerPos,
@@ -194,6 +194,7 @@ export default class Level extends Scene {
             this.player.takeDamage(arrow.getDamage());
             this.player.applyKnockback(knockbackDir, 1.6);
             this.player.playHurtAnimation();
+            this.player.grantImmunity();
             arrow.deactivate('player');
 
             // Freeze the archer that fired this arrow
@@ -207,7 +208,7 @@ export default class Level extends Scene {
 
       // Check enemy collision with player (using enemy's actual size)
       for (const enemy of this.enemies) {
-        if (!enemy.isDead && this.player) {
+        if (!enemy.isDead && this.player && !this.player.isImmune()) {
           const enemyPos: Vector2 = enemy.getPosition();
           const playerPos: Vector2 = this.player.getPosition();
           const enemyRadius: number = 0.4; // Smaller radius based on enemy size
@@ -246,6 +247,7 @@ export default class Level extends Scene {
             this.player.takeDamage(1);
             this.player.applyKnockback(knockbackDir, 2.0);
             this.player.playHurtAnimation();
+            this.player.grantImmunity();
             enemy.freeze(3000);
           }
         }
