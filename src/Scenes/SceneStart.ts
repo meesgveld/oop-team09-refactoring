@@ -63,8 +63,9 @@ export default class SceneStart extends Scene {
 
   public render(canvas: HTMLCanvasElement): void {
     const ctx: CanvasRenderingContext2D = canvas.getContext('2d') as CanvasRenderingContext2D;
+    ctx.imageSmoothingEnabled = false;
 
-    ctx.drawImage(this.backgroundImage, 0, 0, this.boardSize.x, this.boardSize.y);
+    ctx.drawImage(this.backgroundImage, 0, 0, canvas.width, canvas.height);
 
     ctx.drawImage(
       this.buttonImage,
