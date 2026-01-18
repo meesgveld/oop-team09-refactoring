@@ -3,6 +3,7 @@ import KeyListener from '../KeyListener.js';
 import Vector2 from '../Vector2.js';
 import { CollisionDetection } from '../CollisionDetection.js';
 import Scene from './Scene.js';
+import SceneLose from './SceneLose.js';
 import Player from '../Entities/Player.js';
 import Enemy from '../Entities/Enemy.js';
 import Arrow from '../Entities/Arrow.js';
@@ -11,6 +12,7 @@ import SkeletonArcher from '../Entities/SkeletonArcher.js';
 import Skeleton from '../Entities/Skeleton.js';
 import Blob from '../Entities/Blob.js';
 import ArmoredSkeleton from '../Entities/ArmoredSkeleton.js';
+import Boss from '../Entities/Boss.js';
 import Grid from '../Grid.js';
 import Floor1 from '../Scenes/TowerFloor1.js';
 import EquationGenerator, { OPERATORS } from '../MathLogic/EquationGenerator.js';
@@ -193,6 +195,12 @@ export default class Level extends Scene {
             this.player.applyKnockback(knockbackDir, 1.6);
             this.player.playHurtAnimation();
             arrow.deactivate('player');
+
+            // Freeze the archer that fired this arrow
+            const sourceEnemy: Enemy | null = arrow.getSourceEnemy();
+            if (sourceEnemy && sourceEnemy instanceof SkeletonArcher) {
+              sourceEnemy.freeze(3000);
+            }
           }
         }
       }
@@ -224,6 +232,17 @@ export default class Level extends Scene {
               knockbackDir.y /= distance;
             }
 
+            // Trigger attack animation for melee enemies (not SkeletonArcher)
+            if (
+              enemy instanceof Skeleton ||
+              enemy instanceof ArmoredSkeleton ||
+              enemy instanceof Boss
+            ) {
+              enemy.triggerAttack();
+            } else if (enemy instanceof Blob) {
+              enemy.triggerAttack02();
+            }
+
             this.player.takeDamage(1);
             this.player.applyKnockback(knockbackDir, 2.0);
             this.player.playHurtAnimation();
@@ -247,6 +266,22 @@ export default class Level extends Scene {
     const renderW: number = this.grid.getWidth();
     const renderH: number = this.grid.getHeight();
 
+    // Check if any boss has screen shake active
+    let shakeX: number = 0;
+    let shakeY: number = 0;
+    for (const enemy of this.enemies) {
+      if (enemy instanceof Boss && enemy.isScreenShakeActive()) {
+        const intensity: number = enemy.getScreenShakeIntensity();
+        shakeX = (Math.random() - 0.5) * intensity * 2;
+        shakeY = (Math.random() - 0.5) * intensity * 2;
+        break;
+      }
+    }
+
+    // Apply screen shake
+    ctx.save();
+    ctx.translate(shakeX, shakeY);
+
     ctx.drawImage(this.floorData.getBackground(), 0, 0, renderW, renderH);
 
     for (const enemy of this.enemies) {
@@ -266,6 +301,9 @@ export default class Level extends Scene {
 
     // Draw hearts
     this.drawHearts(ctx);
+
+    // Restore context (remove shake transform)
+    ctx.restore();
 
     // ctx.drawImage(this.floorData.getForeground(), 0, 0, renderW, renderH);
   }
@@ -312,7 +350,8 @@ export default class Level extends Scene {
       { name: 'Skeleton', color: '#8B4513' },
       { name: 'Blob', color: '#32CD32' },
       { name: 'Archer', color: '#4169E1' },
-      { name: 'Armored', color: '#696969' }
+      { name: 'Armored', color: '#696969' },
+      { name: 'Boss', color: '#8B008B' }
     ];
 
     buttons.forEach((button: { name: string; color: string }, index: number) => {
@@ -362,6 +401,9 @@ export default class Level extends Scene {
       case 'Armored':
         enemy = new ArmoredSkeleton(spawnPos);
         break;
+      case 'Boss':
+        enemy = new Boss(spawnPos);
+        break;
     }
 
     if (enemy) {
@@ -388,7 +430,7 @@ export default class Level extends Scene {
     const startX: number = canvasWidth - buttonWidth - padding;
     const startY: number = padding;
 
-    const buttons: string[] = ['Skeleton', 'Blob', 'Archer', 'Armored'];
+    const buttons: string[] = ['Skeleton', 'Blob', 'Archer', 'Armored', 'Boss'];
 
     console.log('Click detected at:', x, y, 'Canvas width:', canvasWidth);
 
@@ -451,11 +493,13 @@ export default class Level extends Scene {
   public override processInput(): void {}
 
   /**
-   * Gets the next scene (currently returns null)
-   * @returns The next scene or null
+   * Gets the next scene
+   * @returns SceneLose if player is dead, otherwise null
    */
-  // eslint-disable-next-line class-methods-use-this
   public override getNextScene(): Scene | null {
+    if (this.player && this.player.getCurrentHealth() <= 0) {
+      return new SceneLose(new Vector2(608, 448));
+    }
     return null;
   }
 }

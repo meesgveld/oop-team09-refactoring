@@ -34,14 +34,30 @@ export default class ArmoredSkeleton extends Enemy {
     this.recalculatePathTimer -= deltaTime / 1000;
 
     if (this.currentAction === 'death') {
-      this.playAnimation(deltaTime, 0, 3, false);
+      // Play death animation and stay on last frame
+      if (!this.playAnimation(deltaTime, 0, 3, false)) {
+        // Animation is still playing
+        return;
+      }
+      // Animation finished - stay on the last frame
+      this.currentFrame = 3;
+      this.sprite.x = this.currentFrame * this.sourceFrameWidth;
       return;
     }
 
-    // Don't move if frozen
+    // Handle attack animation even when frozen
+    if (this.currentAction === 'attack') {
+      if (this.playAnimation(deltaTime, 0, 5, false)) {
+        this.currentAction = 'idle';
+        this.currentFrame = 0;
+      }
+      return;
+    }
+
+    // Don't move if frozen, but continue playing idle animation
     if (this.isFrozen()) {
       this.currentAction = 'idle';
-      this.playAnimation(deltaTime, 0, 7, true);
+      this.playAnimation(deltaTime, 0, 5, true);
       return;
     }
 
@@ -51,20 +67,16 @@ export default class ArmoredSkeleton extends Enemy {
       speedThisFrame
     );
 
-    if (this.currentAction === 'attack') {
-      if (this.playAnimation(deltaTime, 0, 7, false)) {
-        this.currentAction = 'idle';
-      }
-    } else if (this.currentAction === 'hurt') {
+    if (this.currentAction === 'hurt') {
       if (this.playAnimation(deltaTime, 0, 3, false)) {
         this.currentAction = 'idle';
       }
     } else if (distanceRemaining > 0) {
       this.currentAction = 'walk';
-      this.playAnimation(deltaTime, 0, 7, true);
+      this.playAnimation(deltaTime, 0, 5, true);
     } else {
       this.currentAction = 'idle';
-      this.playAnimation(deltaTime, 0, 7, true);
+      this.playAnimation(deltaTime, 0, 5, true);
     }
   }
 
@@ -125,12 +137,14 @@ export default class ArmoredSkeleton extends Enemy {
     } else if (this.currentAction === 'walk') {
       row = 1;
     } else if (this.currentAction === 'attack') {
-      row = 2;
+      row = 3; // 4th row (0-indexed)
     } else if (this.currentAction === 'hurt') {
-      row = 3;
+      row = 4; // 5th row (0-indexed)
     } else if (this.currentAction === 'death') {
-      row = 4;
+      row = 5; // 6th row (0-indexed)
     }
+
+    this.sprite.y = row * 100;
 
     this.sprite.y = row * 100;
 
