@@ -5,13 +5,21 @@ import type Grid from '../Grid.js';
 
 export default class Enemy extends LivingEntity {
   protected attackRange: number;
+
   protected activeEquation: Equation | null = null;
+
   protected speed: number;
+
   protected damage: number;
+
   protected grid: Grid | null = null;
+
   protected cachedPathTarget: Vector2 | null = null;
+
   protected recalculatePathTimer: number = 0;
+
   protected readonly pathRecalculateInterval: number = 0.3; // Recalculate path every 300ms
+
   protected freezeTimer: number = 0;
 
   public constructor(
@@ -34,10 +42,18 @@ export default class Enemy extends LivingEntity {
     this.grid = grid;
   }
 
+  /**
+   * Freezes the enemy for a specified duration
+   * @param durationMs - Duration to freeze in milliseconds
+   */
   public freeze(durationMs: number): void {
     this.freezeTimer = durationMs;
   }
 
+  /**
+   * Checks if the enemy is currently frozen
+   * @returns True if the enemy is frozen
+   */
   public isFrozen(): boolean {
     return this.freezeTimer > 0;
   }
@@ -54,14 +70,18 @@ export default class Enemy extends LivingEntity {
   /**
    * BFS pathfinding to find the next step toward the player
    * Prefers tiles away from walls to avoid getting stuck
+   * @param targetPosition - The target position to path towards
+   * @returns The next position to move to
    */
   protected findPathAroundObstacle(targetPosition: Vector2): Vector2 {
-    if (!this.grid) return targetPosition;
+    if (!this.grid) {
+      return targetPosition;
+    }
 
-    const startX = Math.round(this.position.x);
-    const startY = Math.round(this.position.y);
-    const targetX = Math.round(targetPosition.x);
-    const targetY = Math.round(targetPosition.y);
+    const startX: number = Math.round(this.position.x);
+    const startY: number = Math.round(this.position.y);
+    const targetX: number = Math.round(targetPosition.x);
+    const targetY: number = Math.round(targetPosition.y);
 
     // If already at target, stay put
     if (startX === targetX && startY === targetY) {
@@ -70,12 +90,14 @@ export default class Enemy extends LivingEntity {
 
     // Check how many walls are adjacent to a tile (lower is better)
     const countAdjacentWalls = (x: number, y: number): number => {
-      let count = 0;
-      for (let dx = -1; dx <= 1; dx++) {
-        for (let dy = -1; dy <= 1; dy++) {
-          if (dx === 0 && dy === 0) continue;
+      let count: number = 0;
+      for (let dx: number = -1; dx <= 1; dx += 1) {
+        for (let dy: number = -1; dy <= 1; dy += 1) {
+          if (dx === 0 && dy === 0) {
+            continue;
+          }
           if (this.grid!.getCollision(x + dx, y + dy)) {
-            count++;
+            count += 1;
           }
         }
       }
@@ -84,12 +106,12 @@ export default class Enemy extends LivingEntity {
 
     // Don't allow movement into corners or tight spaces
     const isSafePosition = (x: number, y: number, maxWalls: number): boolean => {
-      const wallCount = countAdjacentWalls(x, y);
+      const wallCount: number = countAdjacentWalls(x, y);
       return wallCount <= maxWalls;
     };
 
     // Cardinal directions first (prioritize straight movement), then diagonals
-    const neighbors = [
+    const neighbors: Array<{ dx: number; dy: number }> = [
       {dx: 1, dy: 0},
       {dx: -1, dy: 0},
       {dx: 0, dy: 1},
@@ -101,36 +123,52 @@ export default class Enemy extends LivingEntity {
     ];
 
     // Try pathfinding with increasingly relaxed constraints
-    let foundPaths: Array<{x: number, y: number, wallCount: number}> = [];
-    const maxWallLimits = [1, 3, 5]; // Try strict first, then relaxed
+    const foundPaths: Array<{ x: number; y: number; wallCount: number }> = [];
+    const maxWallLimits: number[] = [1, 3, 5]; // Try strict first, then relaxed
 
     for (const maxWallLimit of maxWallLimits) {
-      if (foundPaths.length > 0) break; // Found a path, stop trying
+      if (foundPaths.length > 0) {
+        break; // Found a path, stop trying
+      }
 
       // BFS to find shortest path, avoiding wall-adjacent tiles when possible
-      const queue: Array<{x: number, y: number, path: Array<{x: number, y: number}>, wallCount: number}> = [];
-      const visited = new Set<string>();
+      type QueueItem = {
+        x: number;
+        y: number;
+        path: Array<{ x: number; y: number }>;
+        wallCount: number;
+      };
+      const queue: QueueItem[] = [];
+      const visited: Set<string> = new Set<string>();
 
       queue.push({x: startX, y: startY, path: [], wallCount: 0});
       visited.add(`${startX},${startY}`);
 
       // BFS search (limit depth to avoid performance issues)
-      let iterations = 0;
-      const maxIterations = 300;
+      let iterations: number = 0;
+      const maxIterations: number = 300;
 
       while (queue.length > 0 && iterations < maxIterations) {
-        iterations++;
-        const current = queue.shift();
-        if (!current) break;
+        iterations += 1;
+        const current: QueueItem | undefined = queue.shift();
+        if (!current) {
+          break;
+        }
 
         // Found the target
         if (current.x === targetX && current.y === targetY) {
           if (current.path.length > 0 && current.path[0]) {
-            const firstStep = current.path[0];
-            foundPaths.push({x: firstStep.x, y: firstStep.y, wallCount: countAdjacentWalls(firstStep.x, firstStep.y)});
+            const firstStep: { x: number; y: number } = current.path[0];
+            foundPaths.push({
+              x: firstStep.x,
+              y: firstStep.y,
+              wallCount: countAdjacentWalls(firstStep.x, firstStep.y)
+            });
 
             // Don't stop at first path - collect a few options
-            if (foundPaths.length >= 3) break;
+            if (foundPaths.length >= 3) {
+              break;
+            }
             continue;
           }
           return new Vector2(startX, startY);
@@ -138,27 +176,27 @@ export default class Enemy extends LivingEntity {
 
         // Explore neighbors
         for (const dir of neighbors) {
-          const nextX = current.x + dir.dx;
-          const nextY = current.y + dir.dy;
-          const key = `${nextX},${nextY}`;
+          const nextX: number = current.x + dir.dx;
+          const nextY: number = current.y + dir.dy;
+          const key: string = `${nextX},${nextY}`;
 
           // For diagonal moves, both cardinal directions must be clear
-          let canMove = !this.grid.getCollision(nextX, nextY);
+          let canMove: boolean = !this.grid.getCollision(nextX, nextY);
           if (canMove && (dir.dx !== 0 && dir.dy !== 0)) {
             // Diagonal move - check if we can move through
-            const checkX = !this.grid.getCollision(current.x + dir.dx, current.y);
-            const checkY = !this.grid.getCollision(current.x, current.y + dir.dy);
+            const checkX: boolean = !this.grid.getCollision(current.x + dir.dx, current.y);
+            const checkY: boolean = !this.grid.getCollision(current.x, current.y + dir.dy);
             canMove = checkX && checkY; // Both paths must be clear
           }
 
           // Only explore tiles that are not blocked and are safe (not corners)
           if (!visited.has(key) && canMove && isSafePosition(nextX, nextY, maxWallLimit)) {
             visited.add(key);
-            const newPath = [...current.path];
+            const newPath: Array<{ x: number; y: number }> = [...current.path];
             if (newPath.length === 0) {
               newPath.push({x: nextX, y: nextY});
             }
-            const wallCount = countAdjacentWalls(nextX, nextY);
+            const wallCount: number = countAdjacentWalls(nextX, nextY);
             queue.push({x: nextX, y: nextY, path: newPath, wallCount: wallCount});
           }
         }
@@ -167,33 +205,36 @@ export default class Enemy extends LivingEntity {
 
     // If found multiple paths, pick the one with fewest adjacent walls
     if (foundPaths.length > 0 && foundPaths[0]) {
-      foundPaths.sort((a, b) => a.wallCount - b.wallCount);
-      const bestPath = foundPaths[0];
+      foundPaths.sort((
+        a: { x: number; y: number; wallCount: number },
+        b: { x: number; y: number; wallCount: number }
+      ) => a.wallCount - b.wallCount);
+      const bestPath: { x: number; y: number; wallCount: number } = foundPaths[0];
       return new Vector2(bestPath.x, bestPath.y);
     }
 
     // If no path found, pick best neighbor (prefer tiles with fewer adjacent walls)
-    let bestNeighbor = null;
-    let bestScore = Infinity;
+    let bestNeighbor: { x: number; y: number } | null = null;
+    let bestScore: number = Infinity;
 
     for (const dir of neighbors) {
-      const nextX = startX + dir.dx;
-      const nextY = startY + dir.dy;
+      const nextX: number = startX + dir.dx;
+      const nextY: number = startY + dir.dy;
 
       // For diagonal moves, both cardinal directions must be clear
-      let canMove = !this.grid.getCollision(nextX, nextY);
+      let canMove: boolean = !this.grid.getCollision(nextX, nextY);
       if (canMove && (dir.dx !== 0 && dir.dy !== 0)) {
-        const checkX = !this.grid.getCollision(startX + dir.dx, startY);
-        const checkY = !this.grid.getCollision(startX, startY + dir.dy);
+        const checkX: boolean = !this.grid.getCollision(startX + dir.dx, startY);
+        const checkY: boolean = !this.grid.getCollision(startX, startY + dir.dy);
         canMove = checkX && checkY;
       }
 
       // Consider all positions (even tight ones) as a last resort
       if (canMove) {
-        const distance = Math.sqrt((targetX - nextX) ** 2 + (targetY - nextY) ** 2);
-        const wallCount = countAdjacentWalls(nextX, nextY);
+        const distance: number = Math.sqrt((targetX - nextX) ** 2 + (targetY - nextY) ** 2);
+        const wallCount: number = countAdjacentWalls(nextX, nextY);
         // Score: distance + strong wall penalty
-        const score = distance + (wallCount * 5);
+        const score: number = distance + (wallCount * 5);
 
         if (score < bestScore) {
           bestScore = score;
@@ -212,6 +253,9 @@ export default class Enemy extends LivingEntity {
 
   /**
    * Move towards target while checking for wall collisions
+   * @param target - The target position to move towards
+   * @param speed - The speed to move at
+   * @returns The remaining distance to the target
    */
   protected moveTowardsWithCollision(target: Vector2, speed: number): number {
     if (!this.grid) {
@@ -227,14 +271,14 @@ export default class Enemy extends LivingEntity {
       return 0;
     }
 
-    const moveX = (dx / distance) * speed;
-    const moveY = (dy / distance) * speed;
-    const nextX = this.position.x + moveX;
-    const nextY = this.position.y + moveY;
+    const moveX: number = (dx / distance) * speed;
+    const moveY: number = (dy / distance) * speed;
+    const nextX: number = this.position.x + moveX;
+    const nextY: number = this.position.y + moveY;
 
     // Check if the tile we're moving into has collision
-    const tileX = Math.floor(nextX);
-    const tileY = Math.floor(nextY);
+    const tileX: number = Math.floor(nextX);
+    const tileY: number = Math.floor(nextY);
 
     if (this.grid.getCollision(tileX, tileY)) {
       // Hit a wall, stop at current tile
@@ -248,18 +292,36 @@ export default class Enemy extends LivingEntity {
   }
 
 
-  public update(delta: number): void {
+  /**
+   * Updates the enemy state
+   * @param _delta - Time elapsed since last frame (unused in base implementation)
+   */
+  // eslint-disable-next-line class-methods-use-this, @typescript-eslint/no-unused-vars
+  public update(_delta: number): void {
     // Call the LivingEntity/Entity update to handle movement
   }
 
+  /**
+   * Validates a player's answer against the active equation
+   * @param playerInput - The player's input to validate
+   * @returns True if the answer is correct
+   */
   public validateAnswer(playerInput: string): boolean {
     return this.activeEquation ? this.activeEquation.validateAnswer(playerInput) : false;
   }
 
+  /**
+   * Assigns an equation to this enemy
+   * @param eq - The equation to assign
+   */
   public assignEquation(eq: Equation): void {
     this.activeEquation = eq;
   }
 
+  /**
+   * Renders the enemy's equation text above it
+   * @param ctx - The canvas rendering context
+   */
   public override render(ctx: CanvasRenderingContext2D): void {
     // draws the equation text
     if (this.activeEquation && !this.isDead) {
@@ -276,7 +338,10 @@ export default class Enemy extends LivingEntity {
     }
   }
 
-  // Added this method so Blob.ts can use it
+  /**
+   * Makes the enemy pursue a target position
+   * @param targetPosition - The position to pursue
+   */
   public pursue(targetPosition: Vector2): void {
     this.velocity.setDirectionFromTo(this.position, targetPosition);
     this.velocity.scaleInPlace(this.speed);

@@ -6,18 +6,31 @@ import type Grid from '../Grid.js';
 
 export default class Arrow extends Entity {
   private sprite: Sprite;
+
   private direction: Vector2; // Direction vector instead of target
+
   private startPosition: Vector2;
+
   private speed: number = 3; // Slower speed so arrow is visible
+
   private damage: number;
+
   private distanceTraveled: number = 0;
+
   private isActive: boolean = true;
+
   private rotation: number = 0;
+
   private readonly minDistanceForCollision: number = 1.5; // Must travel ~1.5 tiles before collision
+
   private grid: Grid | null = null;
+
   private wallHitCount: number = 0; // Debounce wall hits to avoid false positives
+
   private ageMs: number = 0; // Lifetime in milliseconds
+
   private readonly minCollisionAgeMs: number = 350; // Require ~0.35s before player collision
+
   private despawnReason: 'wall' | 'player' | 'other' | null = null;
 
   public constructor(position: Vector2, targetPosition: Vector2, damage: number = 1) {
@@ -26,9 +39,9 @@ export default class Arrow extends Entity {
     this.damage = damage;
     this.sprite = new Sprite(0, 0, 100, 100, CanvasRenderer.loadNewImage('assets/Arrow(projectile)/Arrow03(100x100).png'));
 
-    const dx = targetPosition.x - position.x;
-    const dy = targetPosition.y - position.y;
-    const distance = Math.sqrt(dx * dx + dy * dy);
+    const dx: number = targetPosition.x - position.x;
+    const dy: number = targetPosition.y - position.y;
+    const distance: number = Math.sqrt(dx * dx + dy * dy);
 
     // Normalize direction vector
     this.direction = new Vector2(dx / distance, dy / distance);
@@ -45,8 +58,14 @@ export default class Arrow extends Entity {
     this.grid = grid;
   }
 
+  /**
+   * Updates the arrow's position and checks for collisions
+   * @param deltaTime - Time elapsed since last frame in milliseconds
+   */
   public update(deltaTime: number): void {
-    if (!this.isActive) return;
+    if (!this.isActive) {
+      return;
+    }
 
     this.ageMs += deltaTime;
 
@@ -54,8 +73,8 @@ export default class Arrow extends Entity {
     // Move in small substeps to avoid skipping through thin walls
     while (remaining > 0 && this.isActive) {
       const step: number = Math.min(0.2, remaining); // 0.2 tiles per substep
-      const nextX = this.position.x + this.direction.x * step;
-      const nextY = this.position.y + this.direction.y * step;
+      const nextX: number = this.position.x + this.direction.x * step;
+      const nextY: number = this.position.y + this.direction.y * step;
 
       if (this.grid && this.grid.getCollision(Math.floor(nextX), Math.floor(nextY))) {
         this.wallHitCount += 1;
@@ -74,17 +93,23 @@ export default class Arrow extends Entity {
       remaining -= step;
     }
 
-    const totalDx = this.position.x - this.startPosition.x;
-    const totalDy = this.position.y - this.startPosition.y;
+    const totalDx: number = this.position.x - this.startPosition.x;
+    const totalDy: number = this.position.y - this.startPosition.y;
     this.distanceTraveled = Math.sqrt(totalDx * totalDx + totalDy * totalDy);
   }
 
+  /**
+   * Renders the arrow on the canvas
+   * @param ctx - The canvas rendering context
+   */
   public render(ctx: CanvasRenderingContext2D): void {
-    if (!this.isActive) return;
+    if (!this.isActive) {
+      return;
+    }
 
     const ts: number = 16;
-    const centerX = this.position.x * ts + ts / 2;
-    const centerY = this.position.y * ts + ts / 2;
+    const centerX: number = this.position.x * ts + ts / 2;
+    const centerY: number = this.position.y * ts + ts / 2;
 
     ctx.save();
     ctx.translate(centerX, centerY);
@@ -100,6 +125,10 @@ export default class Arrow extends Entity {
     ctx.restore();
   }
 
+  /**
+   * Checks if the arrow should be removed from the game
+   * @returns True if the arrow is inactive and should be removed
+   */
   public shouldRemove(): boolean {
     return !this.isActive;
   }
@@ -112,6 +141,10 @@ export default class Arrow extends Entity {
     return this.isActive;
   }
 
+  /**
+   * Checks if the arrow can collide with entities
+   * @returns True if the arrow has traveled far enough and aged enough
+   */
   public canCollide(): boolean {
     return this.isActive &&
            this.distanceTraveled >= this.minDistanceForCollision &&
@@ -126,6 +159,10 @@ export default class Arrow extends Entity {
     );
   }
 
+  /**
+   * Deactivates the arrow and marks it for removal
+   * @param reason - The reason for deactivation (wall, player, or other)
+   */
   public deactivate(reason?: 'wall' | 'player' | 'other'): void {
     this.isActive = false;
     this.despawnReason = reason ?? 'other';

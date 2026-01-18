@@ -26,44 +26,91 @@ export default class Spawner {
     return this.remainingEnemySpawns;
   }
 
+  /**
+   * Spawns the player at the designated spawn position
+   * @returns A new Player instance
+   */
   public spawnPlayer(): Player {
     this.playerSpawned = true;
-    return new Player(this.grid, new Vector2(this.playerSpawnPosition.x, this.playerSpawnPosition.y), new Vector2(0, 0), this.worldSize, 3, 4, this.keyListener);
+    return new Player(
+      this.grid,
+      new Vector2(this.playerSpawnPosition.x, this.playerSpawnPosition.y),
+      new Vector2(0, 0),
+      this.worldSize,
+      3,
+      4,
+      this.keyListener
+    );
   }
 
+  /**
+   * Spawns a Blob enemy near the player
+   * @param player - The player to spawn near
+   * @returns A new Blob instance or null if no spawns remain
+   */
   public spawnBlob(player: Player): Blob | null {
-    if (this.remainingEnemySpawns <= 0) return null;
-    const spawnPos = this.getSpawnPosition(player);
-    this.remainingEnemySpawns--;
+    if (this.remainingEnemySpawns <= 0) {
+      return null;
+    }
+    const spawnPos: Vector2 = this.getSpawnPosition(player);
+    this.remainingEnemySpawns -= 1;
     return new Blob(spawnPos);
   }
 
+  /**
+   * Spawns a Skeleton enemy near the player
+   * @param player - The player to spawn near
+   * @returns A new Skeleton instance or null if no spawns remain
+   */
   public spawnSkeleton(player: Player): Skeleton | null {
-    if (this.remainingEnemySpawns <= 0) return null;
-    const spawnPos = this.getSpawnPosition(player);
-    this.remainingEnemySpawns--;
+    if (this.remainingEnemySpawns <= 0) {
+      return null;
+    }
+    const spawnPos: Vector2 = this.getSpawnPosition(player);
+    this.remainingEnemySpawns -= 1;
     return new Skeleton(spawnPos);
   }
 
+  /**
+   * Spawns a SkeletonArcher enemy near the player
+   * @param player - The player to spawn near
+   * @returns A new SkeletonArcher instance or null if no spawns remain
+   */
   public spawnSkeletonArcher(player: Player): SkeletonArcher | null {
-    if (this.remainingEnemySpawns <= 0) return null;
-    const spawnPos = this.getSpawnPosition(player);
-    this.remainingEnemySpawns--;
+    if (this.remainingEnemySpawns <= 0) {
+      return null;
+    }
+    const spawnPos: Vector2 = this.getSpawnPosition(player);
+    this.remainingEnemySpawns -= 1;
     return new SkeletonArcher(spawnPos);
   }
 
+  /**
+   * Spawns an ArmoredSkeleton enemy near the player
+   * @param player - The player to spawn near
+   * @returns A new ArmoredSkeleton instance or null if no spawns remain
+   */
   public spawnArmoredSkeleton(player: Player): ArmoredSkeleton | null {
-    if (this.remainingEnemySpawns <= 0) return null;
-    const spawnPos = this.getSpawnPosition(player);
-    this.remainingEnemySpawns--;
+    if (this.remainingEnemySpawns <= 0) {
+      return null;
+    }
+    const spawnPos: Vector2 = this.getSpawnPosition(player);
+    this.remainingEnemySpawns -= 1;
     return new ArmoredSkeleton(spawnPos);
   }
 
+  /**
+   * Spawns a random enemy type near the player
+   * @param player - The player to spawn near
+   * @returns A new Enemy instance or null if no spawns remain
+   */
   public spawnRandomEnemy(player: Player): Enemy | null {
-    if (this.remainingEnemySpawns <= 0) return null;
+    if (this.remainingEnemySpawns <= 0) {
+      return null;
+    }
 
-    const enemyTypes = ['blob', 'skeleton', 'skeletonArcher', 'armoredSkeleton'];
-    const randomType = enemyTypes[Math.floor(Math.random() * enemyTypes.length)];
+    const enemyTypes: string[] = ['blob', 'skeleton', 'skeletonArcher', 'armoredSkeleton'];
+    const randomType: string = enemyTypes[Math.floor(Math.random() * enemyTypes.length)]!;
 
     switch (randomType) {
       case 'skeleton':
@@ -78,21 +125,21 @@ export default class Spawner {
   }
 
   private getSpawnPosition(player: Player): Vector2 {
-    let attempts = 0;
-    const maxAttempts = 20;
+    let attempts: number = 0;
+    const maxAttempts: number = 20;
 
     while (attempts < maxAttempts) {
       const angle: number = Math.random() * Math.PI * 2;
       const dist: number = this.minDistance + Math.random() * (this.maxDistance - this.minDistance);
-      const spawnX = Math.round(player.getPosition().x + Math.cos(angle) * dist);
-      const spawnY = Math.round(player.getPosition().y + Math.sin(angle) * dist);
+      const spawnX: number = Math.round(player.getPosition().x + Math.cos(angle) * dist);
+      const spawnY: number = Math.round(player.getPosition().y + Math.sin(angle) * dist);
 
       // Check if spawn position is valid (not on collision)
       if (!this.grid.getCollision(spawnX, spawnY)) {
         return new Vector2(spawnX, spawnY);
       }
 
-      attempts++;
+      attempts += 1;
     }
 
     // Fallback: return player position if no valid spawn found
