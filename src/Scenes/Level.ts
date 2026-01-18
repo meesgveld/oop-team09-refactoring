@@ -17,15 +17,25 @@ import EquationGenerator, { OPERATORS } from '../MathLogic/EquationGenerator.js'
 
 export default class Level extends Scene {
   private player: Player | null;
+
   private grid: Grid;
+
   private floorData: Floor1;
+
   private keyListener: KeyListener;
+
   private enemies: Enemy[] = [];
+
   private arrows: Arrow[] = [];
+
   private spawner: Spawner;
+
   private spawnTimer: number = 0;
+
   private spawnInterval: number = 3000;
+
   private currentTime: number = 0;
+
   private heartImage: HTMLImageElement;
 
   public constructor(boardSize: Vector2) {
@@ -63,6 +73,10 @@ export default class Level extends Scene {
     );
   }
 
+  /**
+   * Updates the level state including player, enemies, and arrows
+   * @param delta - Time elapsed since last frame in milliseconds
+   */
   public override update(delta: number): void {
     this.currentTime += delta;
 
@@ -90,8 +104,14 @@ export default class Level extends Scene {
           enemy.pursue(this.player.getPosition());
 
           if (enemy instanceof SkeletonArcher) {
-            if (enemy.isInRange(this.player.getPosition()) && enemy.canAttack(this.currentTime)) {
-              const arrow = enemy.fireArrow(this.player.getPosition(), this.currentTime);
+            if (
+              enemy.isInRange(this.player.getPosition()) &&
+              enemy.canAttack(this.currentTime)
+            ) {
+              const arrow: Arrow | null = enemy.fireArrow(
+                this.player.getPosition(),
+                this.currentTime
+              );
               if (arrow) {
                 arrow.setGrid(this.grid);
                 this.arrows.push(arrow);
@@ -106,21 +126,23 @@ export default class Level extends Scene {
 
       // Check if player submitted an answer
       if (this.player.wasAnswerSubmitted()) {
-        const playerAnswer = this.player.getCurrentInput();
+        const playerAnswer: string = this.player.getCurrentInput();
 
         for (const enemy of this.enemies) {
           // Skip dead enemies to avoid checking their old equations
-          if (enemy.isDead) continue;
+          if (enemy.isDead) {
+            continue;
+          }
 
           if (enemy.validateAnswer(playerAnswer)) {
             enemy.takeDamage(1);
 
             // Check if blob spawned children
             if (enemy instanceof Blob) {
-              const childBlobs = enemy.getChildBlobs();
+              const childBlobs: Blob[] = enemy.getChildBlobs();
               for (const child of childBlobs) {
                 child.setGrid(this.grid);
-                const equation = EquationGenerator.generateEquation(1, OPERATORS);
+                const equation: import('../MathLogic/Equation.js').default = EquationGenerator.generateEquation(1, OPERATORS);
                 child.assignEquation(equation);
                 this.enemies.push(child);
               }
@@ -128,7 +150,7 @@ export default class Level extends Scene {
 
             // Generate new equation if enemy is still alive (ArmoredSkeleton has multiple lives)
             if (!enemy.isDead) {
-              const newEquation = EquationGenerator.generateEquation(1, OPERATORS);
+              const newEquation: import('../MathLogic/Equation.js').default = EquationGenerator.generateEquation(1, OPERATORS);
               enemy.assignEquation(newEquation);
             }
             break; // Only damage one enemy per answer
@@ -144,17 +166,24 @@ export default class Level extends Scene {
 
         if (this.player && arrow.canCollide()) {
           // Use the arrow tip and a smaller circular hitbox around the player center
-          const tip = arrow.getTipPosition();
-          const playerPos = this.player.getPosition();
-          const playerRadius = 0.3; // ~0.3 tile radius
+          const tip: Vector2 = arrow.getTipPosition();
+          const playerPos: Vector2 = this.player.getPosition();
+          const playerRadius: number = 0.3; // ~0.3 tile radius
 
-          if (CollisionDetection.checkCircleCollision(tip, 0.12, playerPos, playerRadius)) {
+          if (CollisionDetection.checkCircleCollision(
+            tip,
+            0.12,
+            playerPos,
+            playerRadius
+          )) {
             // Calculate knockback direction (away from arrow)
-            const knockbackDir = new Vector2(
+            const knockbackDir: Vector2 = new Vector2(
               playerPos.x - tip.x,
               playerPos.y - tip.y
             );
-            const distance = Math.sqrt(knockbackDir.x * knockbackDir.x + knockbackDir.y * knockbackDir.y);
+            const distance: number = Math.sqrt(
+              knockbackDir.x * knockbackDir.x + knockbackDir.y * knockbackDir.y
+            );
             if (distance > 0) {
               knockbackDir.x /= distance;
               knockbackDir.y /= distance;
@@ -171,18 +200,25 @@ export default class Level extends Scene {
       // Check enemy collision with player (using enemy's actual size)
       for (const enemy of this.enemies) {
         if (!enemy.isDead && this.player) {
-          const enemyPos = enemy.getPosition();
-          const playerPos = this.player.getPosition();
-          const enemyRadius = 0.4; // Smaller radius based on enemy size
-          const playerRadius = 0.3;
+          const enemyPos: Vector2 = enemy.getPosition();
+          const playerPos: Vector2 = this.player.getPosition();
+          const enemyRadius: number = 0.4; // Smaller radius based on enemy size
+          const playerRadius: number = 0.3;
 
-          if (CollisionDetection.checkCircleCollision(enemyPos, enemyRadius, playerPos, playerRadius)) {
+          if (CollisionDetection.checkCircleCollision(
+            enemyPos,
+            enemyRadius,
+            playerPos,
+            playerRadius
+          )) {
             // Calculate knockback direction (away from enemy)
-            const knockbackDir = new Vector2(
+            const knockbackDir: Vector2 = new Vector2(
               playerPos.x - enemyPos.x,
               playerPos.y - enemyPos.y
             );
-            const distance = Math.sqrt(knockbackDir.x * knockbackDir.x + knockbackDir.y * knockbackDir.y);
+            const distance: number = Math.sqrt(
+              knockbackDir.x * knockbackDir.x + knockbackDir.y * knockbackDir.y
+            );
             if (distance > 0) {
               knockbackDir.x /= distance;
               knockbackDir.y /= distance;
@@ -196,10 +232,14 @@ export default class Level extends Scene {
         }
       }
 
-      this.arrows = this.arrows.filter(arrow => !arrow.shouldRemove());
+      this.arrows = this.arrows.filter((arrow: Arrow) => !arrow.shouldRemove());
     }
   }
 
+  /**
+   * Renders the level including background, entities, and UI elements
+   * @param canvas - The HTML canvas element
+   */
   public override render(canvas: HTMLCanvasElement): void {
     const ctx: CanvasRenderingContext2D = canvas.getContext('2d') as CanvasRenderingContext2D;
     ctx.imageSmoothingEnabled = false;
@@ -222,7 +262,7 @@ export default class Level extends Scene {
     }
 
     // Draw spawn buttons for playtesting
-    this.drawSpawnButtons(ctx, canvas);
+    this.drawSpawnButtons(ctx);
 
     // Draw hearts
     this.drawHearts(ctx);
@@ -231,19 +271,21 @@ export default class Level extends Scene {
   }
 
   private drawHearts(ctx: CanvasRenderingContext2D): void {
-    if (!this.player) return;
+    if (!this.player) {
+      return;
+    }
 
-    const heartSize = 24; // Size of each heart in pixels
-    const heartSpacing = 4; // Spacing between hearts
-    const startX = 10; // Starting X position from left
-    const startY = 10; // Starting Y position from top
-    const currentHealth = Math.max(0, this.player.getCurrentHealth());
-    const maxHealth = this.player.getMaxHealth();
+    const heartSize: number = 24; // Size of each heart in pixels
+    const heartSpacing: number = 4; // Spacing between hearts
+    const startX: number = 10; // Starting X position from left
+    const startY: number = 10; // Starting Y position from top
+    const currentHealth: number = Math.max(0, this.player.getCurrentHealth());
+    const maxHealth: number = this.player.getMaxHealth();
 
     // Draw hearts based on current health
-    for (let i = 0; i < maxHealth; i++) {
-      const x = startX + (i * (heartSize + heartSpacing));
-      const y = startY;
+    for (let i: number = 0; i < maxHealth; i++) {
+      const x: number = startX + (i * (heartSize + heartSpacing));
+      const y: number = startY;
 
       if (i < currentHealth) {
         // Draw full heart
@@ -257,23 +299,24 @@ export default class Level extends Scene {
     }
   }
 
-  private drawSpawnButtons(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement): void {
-    const buttonWidth = 100;
-    const buttonHeight = 30;
-    const padding = 10;
+  // eslint-disable-next-line class-methods-use-this
+  private drawSpawnButtons(ctx: CanvasRenderingContext2D): void {
+    const buttonWidth: number = 100;
+    const buttonHeight: number = 30;
+    const padding: number = 10;
     // Use the actual canvas width directly
-    const startX = 608 - buttonWidth - padding; // Hardcode canvas width
-    const startY = padding;
+    const startX: number = 608 - buttonWidth - padding; // Hardcode canvas width
+    const startY: number = padding;
 
-    const buttons = [
+    const buttons: Array<{ name: string; color: string }> = [
       { name: 'Skeleton', color: '#8B4513' },
       { name: 'Blob', color: '#32CD32' },
       { name: 'Archer', color: '#4169E1' },
       { name: 'Armored', color: '#696969' }
     ];
 
-    buttons.forEach((button, index) => {
-      const y = startY + (index * (buttonHeight + padding));
+    buttons.forEach((button: { name: string; color: string }, index: number) => {
+      const y: number = startY + (index * (buttonHeight + padding));
 
       // Button background
       ctx.fillStyle = button.color;
@@ -294,10 +337,12 @@ export default class Level extends Scene {
   }
 
   private spawnEnemyAtPlayer(enemyType: string): void {
-    if (!this.player) return;
+    if (!this.player) {
+      return;
+    }
 
     // Spawn near player position
-    const spawnPos = new Vector2(
+    const spawnPos: Vector2 = new Vector2(
       this.player.getPosition().x + (Math.random() * 6 - 3),
       this.player.getPosition().y + (Math.random() * 6 - 3)
     );
@@ -321,25 +366,34 @@ export default class Level extends Scene {
 
     if (enemy) {
       enemy.setGrid(this.grid);
-      const equation = EquationGenerator.generateEquation(1, OPERATORS);
+      const equation: import('../MathLogic/Equation.js').default = EquationGenerator.generateEquation(
+        1,
+        OPERATORS
+      );
       enemy.assignEquation(equation);
       this.enemies.push(enemy);
     }
   }
 
+  /**
+   * Handles canvas click events for spawn buttons
+   * @param x - X coordinate of click
+   * @param y - Y coordinate of click
+   * @param canvasWidth - Width of the canvas
+   */
   public handleCanvasClick(x: number, y: number, canvasWidth: number): void {
-    const buttonWidth = 100;
-    const buttonHeight = 30;
-    const padding = 10;
-    const startX = canvasWidth - buttonWidth - padding;
-    let startY = padding;
+    const buttonWidth: number = 100;
+    const buttonHeight: number = 30;
+    const padding: number = 10;
+    const startX: number = canvasWidth - buttonWidth - padding;
+    const startY: number = padding;
 
-    const buttons = ['Skeleton', 'Blob', 'Archer', 'Armored'];
+    const buttons: string[] = ['Skeleton', 'Blob', 'Archer', 'Armored'];
 
     console.log('Click detected at:', x, y, 'Canvas width:', canvasWidth);
 
-    buttons.forEach((buttonName, index) => {
-      const buttonY = startY + (index * (buttonHeight + padding));
+    buttons.forEach((buttonName: string, index: number) => {
+      const buttonY: number = startY + (index * (buttonHeight + padding));
 
       console.log(`Button ${buttonName}: x[${startX}-${startX + buttonWidth}] y[${buttonY}-${buttonY + buttonHeight}]`);
 
@@ -355,28 +409,30 @@ export default class Level extends Scene {
    * Separates overlapping enemies by pushing them slightly apart
    */
   private separateOverlappingEnemies(): void {
-    const separationDistance = 1.8; // Minimum distance between enemies (increased by 200%)
+    const separationDistance: number = 1.8; // Minimum distance between enemies (increased by 200%)
 
-    for (let i = 0; i < this.enemies.length; i++) {
-      for (let j = i + 1; j < this.enemies.length; j++) {
-        const enemy1 = this.enemies[i];
-        const enemy2 = this.enemies[j];
+    for (let i: number = 0; i < this.enemies.length; i++) {
+      for (let j: number = i + 1; j < this.enemies.length; j++) {
+        const enemy1: Enemy | undefined = this.enemies[i];
+        const enemy2: Enemy | undefined = this.enemies[j];
 
         // Skip if enemies don't exist or are dead
-        if (!enemy1 || !enemy2 || enemy1.isDead || enemy2.isDead) continue;
+        if (!enemy1 || !enemy2 || enemy1.isDead || enemy2.isDead) {
+          continue;
+        }
 
-        const pos1 = enemy1.getPosition();
-        const pos2 = enemy2.getPosition();
+        const pos1: Vector2 = enemy1.getPosition();
+        const pos2: Vector2 = enemy2.getPosition();
 
-        const dx = pos2.x - pos1.x;
-        const dy = pos2.y - pos1.y;
-        const distance = Math.sqrt(dx * dx + dy * dy);
+        const dx: number = pos2.x - pos1.x;
+        const dy: number = pos2.y - pos1.y;
+        const distance: number = Math.sqrt(dx * dx + dy * dy);
 
         // If enemies are too close, push them apart
         if (distance < separationDistance && distance > 0) {
-          const overlap = separationDistance - distance;
-          const pushX = (dx / distance) * overlap * 0.5;
-          const pushY = (dy / distance) * overlap * 0.5;
+          const overlap: number = separationDistance - distance;
+          const pushX: number = (dx / distance) * overlap * 0.5;
+          const pushY: number = (dy / distance) * overlap * 0.5;
 
           // Push both enemies away from each other by modifying position directly
           pos1.x -= pushX;
@@ -388,6 +444,18 @@ export default class Level extends Scene {
     }
   }
 
+  /**
+   * Processes input for the level (currently not implemented)
+   */
+  // eslint-disable-next-line class-methods-use-this
   public override processInput(): void {}
-  public override getNextScene(): Scene | null { return null; }
+
+  /**
+   * Gets the next scene (currently returns null)
+   * @returns The next scene or null
+   */
+  // eslint-disable-next-line class-methods-use-this
+  public override getNextScene(): Scene | null {
+    return null;
+  }
 }

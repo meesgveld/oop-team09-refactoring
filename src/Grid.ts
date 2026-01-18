@@ -1,5 +1,3 @@
-import CanvasRenderer from './CanvasRenderer.js';
-
 export default class Grid {
   private tileSize: number = 16;
 

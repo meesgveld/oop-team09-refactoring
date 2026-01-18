@@ -237,12 +237,12 @@ export default class Player extends LivingEntity {
 
   public applyKnockback(direction: Vector2, force: number = 2.5): void {
     // Apply knockback by moving the player in the opposite direction
-    const knockbackX = this.position.x + direction.x * force;
-    const knockbackY = this.position.y + direction.y * force;
+    const knockbackX: number = this.position.x + direction.x * force;
+    const knockbackY: number = this.position.y + direction.y * force;
 
     // Check if the knockback position is valid (not a wall)
-    const targetTileX = Math.round(knockbackX);
-    const targetTileY = Math.round(knockbackY);
+    const targetTileX: number = Math.round(knockbackX);
+    const targetTileY: number = Math.round(knockbackY);
 
     if (!this.grid.getCollision(targetTileX, targetTileY)) {
       this.position.set(knockbackX, knockbackY);

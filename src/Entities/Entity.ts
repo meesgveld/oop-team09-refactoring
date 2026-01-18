@@ -3,9 +3,13 @@ import { CollisionDetection } from '../CollisionDetection.js';
 
 export default abstract class Entity {
   protected position: Vector2;
+
   protected velocity: Vector2;
+
   protected destinationPosition: Vector2;
+
   protected width: number;
+
   protected height: number;
 
   public constructor(position: Vector2, velocity: Vector2, width: number, height: number) {
@@ -37,13 +41,17 @@ export default abstract class Entity {
 
   public abstract render(ctx: CanvasRenderingContext2D): void;
 
-  // Reusable collision logic
+  /**
+   * Reusable collision logic.
+   * @param other - another entity to check collision against
+   * @returns true if collision is detected between this and another entity
+   */
   public checkCollision(other: Entity): boolean {
-    return CollisionDetection.checkAABBCollision(
-      this.position, new Vector2(this.width, this.height),
-      other.position, new Vector2(other.width, other.height)
-    );
+    return CollisionDetection.checkAABBCollision(this.position,
+      new Vector2(this.width, this.height), other.position, new Vector2(other.width, other.height));
   }
 
-  public getPosition(): Vector2 { return this.position; }
+  public getPosition(): Vector2 {
+    return this.position;
+  }
 }
