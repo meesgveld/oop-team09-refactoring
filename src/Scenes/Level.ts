@@ -13,6 +13,7 @@ import Skeleton from '../Entities/Skeleton.js';
 import Blob from '../Entities/Blob.js';
 import ArmoredSkeleton from '../Entities/ArmoredSkeleton.js';
 import Boss from '../Entities/Boss.js';
+import PriestAttackEffect from '../Entities/PriestAttackEffect.js';
 import Grid from '../Grid.js';
 import Floor1 from '../Scenes/TowerFloor1.js';
 import EquationGenerator, { OPERATORS } from '../MathLogic/EquationGenerator.js';
@@ -29,6 +30,8 @@ export default class Level extends Scene {
   private enemies: Enemy[] = [];
 
   private arrows: Arrow[] = [];
+
+  private attackEffects: PriestAttackEffect[] = [];
 
   private spawner: Spawner;
 
@@ -137,6 +140,10 @@ export default class Level extends Scene {
           }
 
           if (enemy.validateAnswer(playerAnswer)) {
+            // Create attack effect on the enemy
+            const attackEffect: PriestAttackEffect = new PriestAttackEffect(enemy.getPosition());
+            this.attackEffects.push(attackEffect);
+
             enemy.takeDamage(1);
 
             // Check if blob spawned children
@@ -252,6 +259,14 @@ export default class Level extends Scene {
       }
 
       this.arrows = this.arrows.filter((arrow: Arrow) => !arrow.shouldRemove());
+
+      // Update attack effects
+      for (const effect of this.attackEffects) {
+        effect.update(delta);
+      }
+      this.attackEffects = this.attackEffects.filter(
+        (effect: PriestAttackEffect) => !effect.isDone()
+      );
     }
   }
 
@@ -290,6 +305,11 @@ export default class Level extends Scene {
 
     for (const arrow of this.arrows) {
       arrow.render(ctx);
+    }
+
+    // Render attack effects on top of enemies
+    for (const effect of this.attackEffects) {
+      effect.render(ctx);
     }
 
     if (this.player) {
