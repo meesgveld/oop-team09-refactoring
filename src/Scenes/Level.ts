@@ -13,6 +13,7 @@ import Skeleton from '../Entities/Skeleton.js';
 import Blob from '../Entities/Blob.js';
 import ArmoredSkeleton from '../Entities/ArmoredSkeleton.js';
 import Boss from '../Entities/Boss.js';
+import PriestAttackEffect from '../Entities/PriestAttackEffect.js';
 import Grid from '../Grid.js';
 import Floor1 from '../Scenes/TowerFloor1.js';
 import EquationGenerator, { OPERATORS } from '../MathLogic/EquationGenerator.js';
@@ -29,6 +30,8 @@ export default class Level extends Scene {
   private enemies: Enemy[] = [];
 
   private arrows: Arrow[] = [];
+
+  private attackEffects: PriestAttackEffect[] = [];
 
   private spawner: Spawner;
 
@@ -137,6 +140,10 @@ export default class Level extends Scene {
           }
 
           if (enemy.validateAnswer(playerAnswer)) {
+            // Create attack effect on the enemy
+            const attackEffect: PriestAttackEffect = new PriestAttackEffect(enemy.getPosition());
+            this.attackEffects.push(attackEffect);
+
             enemy.takeDamage(1);
 
             // Check if blob spawned children
@@ -172,7 +179,7 @@ export default class Level extends Scene {
           const playerPos: Vector2 = this.player.getPosition();
           const playerRadius: number = 0.3; // ~0.3 tile radius
 
-          if (CollisionDetection.checkCircleCollision(
+          if (!this.player.isImmune() && CollisionDetection.checkCircleCollision(
             tip,
             0.12,
             playerPos,
@@ -194,6 +201,7 @@ export default class Level extends Scene {
             this.player.takeDamage(arrow.getDamage());
             this.player.applyKnockback(knockbackDir, 1.6);
             this.player.playHurtAnimation();
+            this.player.grantImmunity();
             arrow.deactivate('player');
 
             // Freeze the archer that fired this arrow
@@ -207,7 +215,7 @@ export default class Level extends Scene {
 
       // Check enemy collision with player (using enemy's actual size)
       for (const enemy of this.enemies) {
-        if (!enemy.isDead && this.player) {
+        if (!enemy.isDead && this.player && !this.player.isImmune()) {
           const enemyPos: Vector2 = enemy.getPosition();
           const playerPos: Vector2 = this.player.getPosition();
           const enemyRadius: number = 0.4; // Smaller radius based on enemy size
@@ -246,12 +254,21 @@ export default class Level extends Scene {
             this.player.takeDamage(1);
             this.player.applyKnockback(knockbackDir, 2.0);
             this.player.playHurtAnimation();
+            this.player.grantImmunity();
             enemy.freeze(3000);
           }
         }
       }
 
       this.arrows = this.arrows.filter((arrow: Arrow) => !arrow.shouldRemove());
+
+      // Update attack effects
+      for (const effect of this.attackEffects) {
+        effect.update(delta);
+      }
+      this.attackEffects = this.attackEffects.filter(
+        (effect: PriestAttackEffect) => !effect.isDone()
+      );
     }
   }
 
@@ -290,6 +307,11 @@ export default class Level extends Scene {
 
     for (const arrow of this.arrows) {
       arrow.render(ctx);
+    }
+
+    // Render attack effects on top of enemies
+    for (const effect of this.attackEffects) {
+      effect.render(ctx);
     }
 
     if (this.player) {
