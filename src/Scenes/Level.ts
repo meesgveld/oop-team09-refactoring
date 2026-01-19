@@ -15,7 +15,6 @@ import ArmoredSkeleton from '../Entities/ArmoredSkeleton.js';
 import Boss from '../Entities/Boss.js';
 import PriestAttackEffect from '../Entities/PriestAttackEffect.js';
 import Chest from '../Entities/Chest.js';
-import Key from '../Entities/Key.js';
 import Grid from '../Grid.js';
 import Floor1 from '../Scenes/TowerFloor1.js';
 import EquationGenerator, { OPERATORS } from '../MathLogic/EquationGenerator.js';
@@ -46,8 +45,6 @@ export default class Level extends Scene {
   private heartImage: HTMLImageElement;
 
   private chest: Chest;
-
-  private key: Key | null = null;
 
   public constructor(boardSize: Vector2) {
     super(boardSize);
@@ -279,14 +276,8 @@ export default class Level extends Scene {
         (effect: PriestAttackEffect) => !effect.isDone()
       );
 
-      // Update chest and key
-      const spawnedKey: Key | null = this.chest.update(this.player);
-      if (spawnedKey && !this.key) {
-        this.key = spawnedKey;
-      }
-      if (this.key) {
-        this.key.update(delta);
-      }
+      // Update chest
+      this.chest.update(delta, this.player);
     }
   }
 
@@ -321,11 +312,6 @@ export default class Level extends Scene {
 
     // Render chest
     this.chest.render(ctx, 16);
-
-    // Render key if spawned
-    if (this.key) {
-      this.key.renderWorld(ctx, 16);
-    }
 
     for (const enemy of this.enemies) {
       enemy.render(ctx);
