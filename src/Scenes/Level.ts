@@ -55,7 +55,7 @@ export default class Level extends Scene {
       this.floorData.getCollisions()
     );
 
-    const spawnGridPos: Vector2 = new Vector2(7, 8);
+    const spawnGridPos: Vector2 = new Vector2(18.5, 22);
     const worldSize: Vector2 = new Vector2(this.floorData.getColumns(), this.floorData.getRows());
 
     this.player = new Player(
@@ -327,7 +327,7 @@ export default class Level extends Scene {
     // Draw hearts (after restore so they're not affected by shake)
     this.drawHearts(ctx);
 
-    // ctx.drawImage(this.floorData.getForeground(), 0, 0, renderW, renderH);
+    ctx.drawImage(this.floorData.getForeground(), 0, 0, renderW, renderH);
   }
 
   private drawHearts(ctx: CanvasRenderingContext2D): void {

@@ -70,4 +70,3 @@ export default class Floor3 {
     return this.mapForeground;
   }
 }
-
