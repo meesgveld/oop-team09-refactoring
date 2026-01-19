@@ -410,10 +410,6 @@ export default class Level extends Scene {
     // Render chest
     this.chest.render(ctx, 16);
 
-    // Render door
-    const hasKey: boolean = this.player ? this.player.hasCollectedKey() : false;
-    this.door.render(ctx, 16, hasKey);
-
     for (const enemy of this.enemies) {
       enemy.render(ctx);
     }
