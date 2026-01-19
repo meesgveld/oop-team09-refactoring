@@ -13,7 +13,7 @@ import Skeleton from '../Entities/Skeleton.js';
 import Blob from '../Entities/Blob.js';
 import ArmoredSkeleton from '../Entities/ArmoredSkeleton.js';
 import Boss from '../Entities/Boss.js';
-import PriestAttackEffect from '../Entities/PriestAttackEffect.js';
+import AttackEffect from '../Entities/AttackEffect.js';
 import Grid from '../Grid.js';
 import Floor1 from '../Scenes/TowerFloor1.js';
 import EquationGenerator, { OPERATORS } from '../MathLogic/EquationGenerator.js';
@@ -31,7 +31,7 @@ export default class Level extends Scene {
 
   private arrows: Arrow[] = [];
 
-  private attackEffects: PriestAttackEffect[] = [];
+  private attackEffects: AttackEffect[] = [];
 
   private spawner: Spawner;
 
@@ -141,7 +141,7 @@ export default class Level extends Scene {
 
           if (enemy.validateAnswer(playerAnswer)) {
             // Create attack effect on the enemy
-            const attackEffect: PriestAttackEffect = new PriestAttackEffect(enemy.getPosition());
+            const attackEffect: AttackEffect = new AttackEffect(enemy.getPosition());
             this.attackEffects.push(attackEffect);
 
             enemy.takeDamage(1);
@@ -267,7 +267,7 @@ export default class Level extends Scene {
         effect.update(delta);
       }
       this.attackEffects = this.attackEffects.filter(
-        (effect: PriestAttackEffect) => !effect.isDone()
+        (effect: AttackEffect) => !effect.isDone()
       );
     }
   }
@@ -318,14 +318,14 @@ export default class Level extends Scene {
       this.player.render(ctx);
     }
 
-    // Draw spawn buttons for playtesting
-    this.drawSpawnButtons(ctx);
-
-    // Draw hearts
-    this.drawHearts(ctx);
-
     // Restore context (remove shake transform)
     ctx.restore();
+
+    // Draw spawn buttons for playtesting (after restore so they're not affected by shake)
+    this.drawSpawnButtons(ctx);
+
+    // Draw hearts (after restore so they're not affected by shake)
+    this.drawHearts(ctx);
 
     // ctx.drawImage(this.floorData.getForeground(), 0, 0, renderW, renderH);
   }

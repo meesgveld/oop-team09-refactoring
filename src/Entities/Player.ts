@@ -87,7 +87,7 @@ export default class Player extends LivingEntity {
 
     // Animation priority
     if (this.currentAction === 'attack') {
-      if (this.playAnimation(deltaTime, 14, 25, false)) {
+      if (this.playAnimation(deltaTime * 2, 14, 25, false)) {
         this.currentAction = 'idle';
       }
     } else if (this.currentAction === 'hurt') {
