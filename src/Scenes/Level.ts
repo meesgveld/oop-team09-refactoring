@@ -83,7 +83,7 @@ export default class Level extends Scene {
     let doorPos: Vector2;
     if (floorNumber === 3) {
       spawnGridPos = new Vector2(19, 14);
-      chestPos = new Vector2(0, 0);
+      chestPos = new Vector2(-10, 0);
       doorPos = new Vector2(-10, 0);
     } else if (floorNumber === 2) {
       spawnGridPos = new Vector2(19, 14);
