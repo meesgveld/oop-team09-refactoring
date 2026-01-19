@@ -4,7 +4,6 @@ import KeyListener from './KeyListener.js';
 import Scene from './Scenes/Scene.js';
 import SceneStart from './Scenes/SceneStart.js';
 import SceneLose from './Scenes/SceneLose.js';
-import Level from './Scenes/Level.js';
 import Vector2 from './Vector2.js';
 
 export default class SceneGame extends Game {
@@ -52,11 +51,5 @@ export default class SceneGame extends Game {
   public render(): void {
     CanvasRenderer.clearCanvas(this.canvas);
     this.currentScene.render(this.canvas);
-  }
-
-  public handleCanvasClick(x: number, y: number): void {
-    if (this.currentScene instanceof Level) {
-      this.currentScene.handleCanvasClick(x, y, this.canvas.width);
-    }
   }
 }

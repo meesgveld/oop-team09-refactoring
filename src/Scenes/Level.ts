@@ -7,7 +7,6 @@ import SceneLose from './SceneLose.js';
 import Player from '../Entities/Player.js';
 import Enemy from '../Entities/Enemy.js';
 import Arrow from '../Entities/Arrow.js';
-import Spawner from '../Entities/Spawner.js';
 import SkeletonArcher from '../Entities/SkeletonArcher.js';
 import Skeleton from '../Entities/Skeleton.js';
 import Blob from '../Entities/Blob.js';
@@ -15,9 +14,11 @@ import ArmoredSkeleton from '../Entities/ArmoredSkeleton.js';
 import Boss from '../Entities/Boss.js';
 import PriestAttackEffect from '../Entities/PriestAttackEffect.js';
 import Chest from '../Entities/Chest.js';
+import Door from '../Entities/Door.js';
 import Grid from '../Grid.js';
 import Floor1 from '../Scenes/TowerFloor1.js';
 import Floor2 from '../Scenes/TowerFloor2.js';
+import Floor3 from '../Scenes/TowerFloor3.js';
 import EquationGenerator, { OPERATORS } from '../MathLogic/EquationGenerator.js';
 
 interface FloorData {
@@ -44,17 +45,15 @@ export default class Level extends Scene {
 
   private attackEffects: PriestAttackEffect[] = [];
 
-  private spawner: Spawner;
-
-  private spawnTimer: number = 0;
-
-  private spawnInterval: number = 3000;
-
   private currentTime: number = 0;
 
   private heartImage: HTMLImageElement;
 
   private chest: Chest;
+
+  private door: Door;
+
+  private bossArmoredSpawned: boolean = false;
 
   public constructor(boardSize: Vector2, floorNumber: number = 1) {
     super(boardSize);
@@ -62,8 +61,10 @@ export default class Level extends Scene {
     this.keyListener = new KeyListener();
     
     // Load floor data based on floor number
-    if (floorNumber === 2) {
+    if (floorNumber === 3) {
       this.floorData = new Floor2();
+    } else if (floorNumber === 2) {
+      this.floorData = new Floor3();
     } else {
       this.floorData = new Floor1();
     }
@@ -79,16 +80,21 @@ export default class Level extends Scene {
     // Set spawn position based on floor
     let spawnGridPos: Vector2;
     let chestPos: Vector2;
-    if (floorNumber === 2) {
+    let doorPos: Vector2;
+    if (floorNumber === 3) {
+      spawnGridPos = new Vector2(19, 14);
+      chestPos = new Vector2(0, 0);
+      doorPos = new Vector2(-10, 0);
+    } else if (floorNumber === 2) {
       spawnGridPos = new Vector2(19, 14);
       chestPos = new Vector2(28, 10);
+      doorPos = new Vector2(10.5, 5.5);
     } else {
       spawnGridPos = new Vector2(18.5, 22.5);
       chestPos = new Vector2(31.7, 13);
+      doorPos = new Vector2(26.5, 5.5);
     }
     
-    const worldSize: Vector2 = new Vector2(this.floorData.getColumns(), this.floorData.getRows());
-
     this.player = new Player(
       this.grid,
       spawnGridPos,
@@ -99,17 +105,76 @@ export default class Level extends Scene {
       this.keyListener
     );
 
-    this.spawner = new Spawner(
-      this.spawnInterval,
-      10,
-      this.keyListener,
-      spawnGridPos,
-      worldSize,
-      this.grid
-    );
-
     // Place chest on the map
     this.chest = new Chest(chestPos);
+    this.door = new Door(doorPos);
+
+    // Spawn initial enemies based on floor
+    this.spawnInitialEnemies();
+  }
+
+  /**
+   * Spawns initial enemies based on the current floor
+   */
+  private spawnInitialEnemies(): void {
+    if (this.floorNumber === 1) {
+      // Level 1: 2 slimes
+      this.spawnEnemy('Blob', new Vector2(10, 12));
+      this.spawnEnemy('Blob', new Vector2(25, 10));
+    } else if (this.floorNumber === 2) {
+      // Level 2: 2 skeletons, 2 archers, 1 armored
+      this.spawnEnemy('Skeleton', new Vector2(10, 12));
+      this.spawnEnemy('Skeleton', new Vector2(28, 12));
+      this.spawnEnemy('Archer', new Vector2(15, 8));
+      this.spawnEnemy('Archer', new Vector2(22, 18));
+      this.spawnEnemy('Armored', new Vector2(19, 12));
+    } else if (this.floorNumber === 3) {
+      // Level 3: Boss only
+      this.spawnEnemy('Boss', new Vector2(19, 12));
+    }
+  }
+
+  /**
+   * Spawns an enemy at a specific position
+   */
+  private spawnEnemy(enemyType: string, position: Vector2): void {
+    let enemy: Enemy | null = null;
+
+    switch (enemyType) {
+      case 'Skeleton':
+        enemy = new Skeleton(position);
+        break;
+      case 'Blob':
+        enemy = new Blob(position);
+        break;
+      case 'Archer':
+        enemy = new SkeletonArcher(position);
+        break;
+      case 'Armored':
+        enemy = new ArmoredSkeleton(position);
+        break;
+      case 'Boss':
+        enemy = new Boss(position);
+        break;
+    }
+
+    if (enemy) {
+      enemy.setGrid(this.grid);
+      const equation: import('../MathLogic/Equation.js').default = EquationGenerator.generateEquation(
+        1,
+        OPERATORS
+      );
+      enemy.assignEquation(equation);
+      this.enemies.push(enemy);
+    }
+  }
+
+  /**
+   * Checks if all enemies are dead
+   * @returns True if all enemies are dead
+   */
+  private areAllEnemiesDead(): boolean {
+    return this.enemies.every((enemy: Enemy) => enemy.isDead);
   }
 
   /**
@@ -121,19 +186,6 @@ export default class Level extends Scene {
 
     if (this.player) {
       this.player.update(delta);
-
-      // DISABLED FOR PLAYTESTING - Use buttons to spawn manually
-      // this.spawnTimer += delta;
-      // if (this.spawnTimer >= this.spawnInterval) {
-      //   this.spawnTimer = 0;
-      //   const enemy = this.spawner.spawnRandomEnemy(this.player);
-      //   if (enemy) {
-      //     enemy.setGrid(this.grid);
-      //     const equation = EquationGenerator.generateEquation(1, OPERATORS);
-      //     enemy.assignEquation(equation);
-      //     this.enemies.push(enemy);
-      //   }
-      // }
 
       for (const enemy of this.enemies) {
         enemy.update(delta);
@@ -304,8 +356,25 @@ export default class Level extends Scene {
         (effect: PriestAttackEffect) => !effect.isDone()
       );
 
-      // Update chest
-      this.chest.update(delta, this.player);
+      // Check if boss is shaking screen and spawn armored skeletons (level 3 only)
+      if (this.floorNumber === 3 && !this.bossArmoredSpawned) {
+        for (const enemy of this.enemies) {
+          if (enemy instanceof Boss && enemy.isScreenShakeActive()) {
+            this.spawnEnemy('Armored', new Vector2(15, 12));
+            this.spawnEnemy('Armored', new Vector2(23, 12));
+            this.bossArmoredSpawned = true;
+            break;
+          }
+        }
+      }
+
+      // Update chest - can only open if all enemies are dead (levels 1 and 2)
+      // Level 3 has no chest requirement
+      const canOpenChest: boolean = this.floorNumber === 3 || this.areAllEnemiesDead();
+      this.chest.update(delta, this.player, canOpenChest);
+
+      // Update door
+      this.door.update(this.player);
     }
   }
 
@@ -341,6 +410,10 @@ export default class Level extends Scene {
     // Render chest
     this.chest.render(ctx, 16);
 
+    // Render door
+    const hasKey: boolean = this.player ? this.player.hasCollectedKey() : false;
+    this.door.render(ctx, 16, hasKey);
+
     for (const enemy of this.enemies) {
       enemy.render(ctx);
     }
@@ -357,9 +430,6 @@ export default class Level extends Scene {
     if (this.player) {
       this.player.render(ctx);
     }
-
-    // Draw spawn buttons for playtesting
-    this.drawSpawnButtons(ctx);
 
     // Draw hearts
     this.drawHearts(ctx);
@@ -397,116 +467,6 @@ export default class Level extends Scene {
         ctx.globalAlpha = 1.0;
       }
     }
-  }
-
-  // eslint-disable-next-line class-methods-use-this
-  private drawSpawnButtons(ctx: CanvasRenderingContext2D): void {
-    const buttonWidth: number = 100;
-    const buttonHeight: number = 30;
-    const padding: number = 10;
-    // Use the actual canvas width directly
-    const startX: number = 608 - buttonWidth - padding; // Hardcode canvas width
-    const startY: number = padding;
-
-    const buttons: Array<{ name: string; color: string }> = [
-      { name: 'Skeleton', color: '#8B4513' },
-      { name: 'Blob', color: '#32CD32' },
-      { name: 'Archer', color: '#4169E1' },
-      { name: 'Armored', color: '#696969' },
-      { name: 'Boss', color: '#8B008B' }
-    ];
-
-    buttons.forEach((button: { name: string; color: string }, index: number) => {
-      const y: number = startY + (index * (buttonHeight + padding));
-
-      // Button background
-      ctx.fillStyle = button.color;
-      ctx.fillRect(startX, y, buttonWidth, buttonHeight);
-
-      // Button border
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(startX, y, buttonWidth, buttonHeight);
-
-      // Button text
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '14px Arial';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(button.name, startX + buttonWidth / 2, y + buttonHeight / 2);
-    });
-  }
-
-  private spawnEnemyAtPlayer(enemyType: string): void {
-    if (!this.player) {
-      return;
-    }
-
-    // Spawn near player position
-    const spawnPos: Vector2 = new Vector2(
-      this.player.getPosition().x + (Math.random() * 6 - 3),
-      this.player.getPosition().y + (Math.random() * 6 - 3)
-    );
-
-    let enemy: Enemy | null = null;
-
-    switch (enemyType) {
-      case 'Skeleton':
-        enemy = new Skeleton(spawnPos);
-        break;
-      case 'Blob':
-        enemy = new Blob(spawnPos);
-        break;
-      case 'Archer':
-        enemy = new SkeletonArcher(spawnPos);
-        break;
-      case 'Armored':
-        enemy = new ArmoredSkeleton(spawnPos);
-        break;
-      case 'Boss':
-        enemy = new Boss(spawnPos);
-        break;
-    }
-
-    if (enemy) {
-      enemy.setGrid(this.grid);
-      const equation: import('../MathLogic/Equation.js').default = EquationGenerator.generateEquation(
-        1,
-        OPERATORS
-      );
-      enemy.assignEquation(equation);
-      this.enemies.push(enemy);
-    }
-  }
-
-  /**
-   * Handles canvas click events for spawn buttons
-   * @param x - X coordinate of click
-   * @param y - Y coordinate of click
-   * @param canvasWidth - Width of the canvas
-   */
-  public handleCanvasClick(x: number, y: number, canvasWidth: number): void {
-    const buttonWidth: number = 100;
-    const buttonHeight: number = 30;
-    const padding: number = 10;
-    const startX: number = canvasWidth - buttonWidth - padding;
-    const startY: number = padding;
-
-    const buttons: string[] = ['Skeleton', 'Blob', 'Archer', 'Armored', 'Boss'];
-
-    console.log('Click detected at:', x, y, 'Canvas width:', canvasWidth);
-
-    buttons.forEach((buttonName: string, index: number) => {
-      const buttonY: number = startY + (index * (buttonHeight + padding));
-
-      console.log(`Button ${buttonName}: x[${startX}-${startX + buttonWidth}] y[${buttonY}-${buttonY + buttonHeight}]`);
-
-      if (x >= startX && x <= startX + buttonWidth &&
-          y >= buttonY && y <= buttonY + buttonHeight) {
-        console.log('Spawning:', buttonName);
-        this.spawnEnemyAtPlayer(buttonName);
-      }
-    });
   }
 
   /**
@@ -556,15 +516,15 @@ export default class Level extends Scene {
 
   /**
    * Gets the next scene
-   * @returns SceneLose if player is dead, Level 2 if key collected on floor 1, otherwise null
+   * @returns SceneLose if player is dead, next Level if door entered, otherwise null
    */
   public override getNextScene(): Scene | null {
     if (this.player && this.player.getCurrentHealth() <= 0) {
       return new SceneLose(new Vector2(608, 448));
     }
-    // Transition to next floor when key is collected
-    if (this.player && this.player.hasCollectedKey() && this.floorNumber === 1) {
-      return new Level(this.boardSize, 2);
+    // Transition to next floor when player enters door with key
+    if (this.door.hasPlayerEntered()) {
+      return new Level(this.boardSize, this.floorNumber + 1);
     }
     return null;
   }

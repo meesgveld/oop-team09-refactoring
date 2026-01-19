@@ -9,17 +9,6 @@ canvas.height = 448; // 28 tiles * 16px
 
 const game: SceneGame = new SceneGame(canvas);
 
-// Add click handler for spawn buttons
-canvas.addEventListener('click', (event) => {
-  const rect = canvas.getBoundingClientRect();
-  // Scale from display coordinates to canvas coordinates
-  const scaleX = canvas.width / rect.width;
-  const scaleY = canvas.height / rect.height;
-  const x = (event.clientX - rect.left) * scaleX;
-  const y = (event.clientY - rect.top) * scaleY;
-  game.handleCanvasClick(x, y);
-});
-
 window.addEventListener('load', () => {
   game.start();
 });

@@ -32,8 +32,13 @@ export default class Chest {
     return this.opened;
   }
 
-  public update(delta: number, player: Player): void {
+  public update(delta: number, player: Player, canOpen: boolean = true): void {
     if (!this.opened) {
+      // Only allow opening if canOpen is true (all enemies dead)
+      if (!canOpen) {
+        return;
+      }
+
       const dx: number = Math.abs(player.getPosition().x - this.position.x);
       const dy: number = Math.abs(player.getPosition().y - this.position.y);
 
