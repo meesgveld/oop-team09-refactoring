@@ -7,7 +7,7 @@ export default abstract class LivingEntity extends Entity {
   protected currentHealth: number;
 
   public isDead: boolean = false;
-  
+
   public canBeRemoved: boolean = false;
 
   public constructor(position: Vector2, velocity: Vector2, width: number, height: number, maxHealth: number) {

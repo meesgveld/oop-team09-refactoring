@@ -4,6 +4,7 @@ import KeyListener from './KeyListener.js';
 import Scene from './Scenes/Scene.js';
 import SceneStart from './Scenes/SceneStart.js';
 import SceneLose from './Scenes/SceneLose.js';
+import SceneCredits from './Scenes/SceneCredits.js';
 import Level from './Scenes/Level.js';
 import Vector2 from './Vector2.js';
 
@@ -42,10 +43,46 @@ export default class SceneGame extends Game {
   }
 
   private updateCanvasStyle(): void {
-    if (this.currentScene instanceof SceneStart || this.currentScene instanceof SceneLose) {
+    const body: HTMLBodyElement = document.body as HTMLBodyElement;
+    const creditsButton: HTMLButtonElement | null = document.getElementById('credits-button') as HTMLButtonElement | null;
+
+    // For menu/credits screens, use an HTML background image stretched
+    // to fill the entire screen. For gameplay, clear it and rely on the
+    // canvas with letterboxing.
+    if (this.currentScene instanceof SceneStart) {
       this.canvas.style.objectFit = 'fill';
+      body.style.backgroundImage = "url('assets/mainscreen.png')";
+      body.style.backgroundSize = '100% 100%';
+      body.style.backgroundPosition = 'center center';
+      body.style.backgroundRepeat = 'no-repeat';
+      if (creditsButton) creditsButton.style.display = 'block';
+    } else if (this.currentScene instanceof SceneLose) {
+      this.canvas.style.objectFit = 'fill';
+      body.style.backgroundImage = "url('assets/restartscreen.png')";
+      body.style.backgroundSize = '100% 100%';
+      body.style.backgroundPosition = 'center center';
+      body.style.backgroundRepeat = 'no-repeat';
+      if (creditsButton) creditsButton.style.display = 'none';
+    } else if (this.currentScene instanceof SceneCredits) {
+      this.canvas.style.objectFit = 'fill';
+      body.style.backgroundImage = "url('assets/credits.png')";
+      body.style.backgroundSize = '100% 100%';
+      body.style.backgroundPosition = 'center center';
+      body.style.backgroundRepeat = 'no-repeat';
+      if (creditsButton) creditsButton.style.display = 'none';
     } else {
       this.canvas.style.objectFit = 'contain';
+      body.style.backgroundImage = '';
+      body.style.backgroundSize = '';
+      body.style.backgroundPosition = '';
+      body.style.backgroundRepeat = '';
+      if (creditsButton) creditsButton.style.display = 'none';
+    }
+  }
+
+  public handleCreditsButtonClick(): void {
+    if (this.currentScene instanceof SceneStart) {
+      (this.currentScene as SceneStart).openCreditsFromUi();
     }
   }
 
@@ -57,6 +94,15 @@ export default class SceneGame extends Game {
   public handleCanvasClick(x: number, y: number): void {
     if (this.currentScene instanceof Level) {
       this.currentScene.handleCanvasClick(x, y, this.canvas.width);
+    }
+    if (this.currentScene instanceof SceneStart) {
+      this.currentScene.handleMouseClick(x, y);
+    }
+  }
+
+  public handleCanvasMouseMove(x: number, y: number): void {
+    if (this.currentScene instanceof SceneStart) {
+      this.currentScene.handleMouseMove(x, y);
     }
   }
 }
