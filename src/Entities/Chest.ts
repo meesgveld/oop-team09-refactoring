@@ -1,7 +1,7 @@
-import Vector2 from '../Vector2';
-import CanvasRenderer from '../CanvasRenderer';
-import Player from './Player';
-import Key from './Key';
+import Vector2 from '../Vector2.js';
+import CanvasRenderer from '../CanvasRenderer.js';
+import Player from './Player.js';
+import Key from './Key.js';
 
 export default class Chest {
   private position: Vector2;
@@ -16,8 +16,8 @@ export default class Chest {
 
   public constructor(position: Vector2) {
     this.position = position;
-    this.closedImage = CanvasRenderer.loadNewImage('/assets/ChestClosed.png');
-    this.openedImage = CanvasRenderer.loadNewImage('/assets/ChestOpen.png');
+    this.closedImage = CanvasRenderer.loadNewImage('assets/ChestClosed.png');
+    this.openedImage = CanvasRenderer.loadNewImage('assets/ChestOpen.png');
   }
 
   /** Checks if the chest can be opened by the player.

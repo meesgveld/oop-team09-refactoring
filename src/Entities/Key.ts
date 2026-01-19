@@ -1,6 +1,6 @@
-import Vector2 from '../Vector2';
-import CanvasRenderer from '../CanvasRenderer';
-import Player from './Player';
+import Vector2 from '../Vector2.js';
+import CanvasRenderer from '../CanvasRenderer.js';
+import Player from './Player.js';
 
 export default class Key {
   private position: Vector2;
@@ -16,8 +16,8 @@ export default class Key {
   public constructor(position: Vector2) {
     this.position = position;
 
-    this.keyImage = CanvasRenderer.loadNewImage('/assets/Key.png');
-    this.outlineImage = CanvasRenderer.loadNewImage('./assets/KeyOutline.png');
+    this.keyImage = CanvasRenderer.loadNewImage('assets/Key.png');
+    this.outlineImage = CanvasRenderer.loadNewImage('assets/KeyOutline.png');
   }
 
   /** Update the key's position or state.
