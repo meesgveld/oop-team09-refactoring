@@ -7,49 +7,38 @@ export default class Key {
 
   private collected: boolean = false;
 
-  private floatTimer: number = 0;
+  private animationTimer: number = 0;
+
+  private readonly animationDuration: number = 1000; // 1 second animation
 
   private keyImage: HTMLImageElement;
 
-  private outlineImage: HTMLImageElement;
+  private player: Player;
 
-  public constructor(position: Vector2) {
+  public constructor(position: Vector2, player: Player) {
     this.position = position;
-
+    this.player = player;
     this.keyImage = CanvasRenderer.loadNewImage('assets/Key.png');
-    this.outlineImage = CanvasRenderer.loadNewImage('assets/KeyOutline.png');
   }
 
-  /** Update the key's position or state.
+  /** Update the key animation.
    * @param delta The time elapsed since the last update.
    */
-  public update(delta: number, player: Player): void {
+  public update(delta: number): void {
     if (this.collected) {
       return;
     }
 
-    this.floatTimer += delta;
-    this.pickUp(player);
-  }
+    this.animationTimer += delta;
 
-  /** Pick up the key.
-   * @param player The player attempting to pick up the key.
-   */
-  public pickUp(player: Player): void {
-    if (this.collected) {
-      return;
-    }
-
-    const dx: number = Math.abs(player.getPosition().x - this.position.x);
-    const dy: number = Math.abs(player.getPosition().y - this.position.y);
-
-    if (dx <= 0.5 && dy <= 0.5) {
+    // After animation completes, collect the key
+    if (this.animationTimer >= this.animationDuration) {
       this.collected = true;
-      player.collectKey();
+      this.player.collectKey();
     }
   }
 
-  /** Render the key in the game world.
+  /** Render the key in the game world with float-up animation.
    * @param ctx The canvas rendering context.
    * @param tileSize The size of each tile in the game world.
    */
@@ -58,41 +47,22 @@ export default class Key {
       return;
     }
 
-    const bob: number = Math.sin(this.floatTimer * 4) * 3;
+    // Float up animation
+    const progress: number = this.animationTimer / this.animationDuration;
+    const floatUp: number = progress * 30; // Float up 30 pixels
+    const alpha: number = 1 - (progress * 0.3); // Fade slightly
+    const size: number = tileSize * 2; // Make key bigger
 
+    ctx.save();
+    ctx.globalAlpha = alpha;
     ctx.drawImage(
       this.keyImage,
-      this.position.x * tileSize,
-      this.position.y * tileSize + bob,
-      tileSize,
-      tileSize
-    );
-  }
-
-  /**
-   * Render the key's outline in the game world.
-   * @param ctx The canvas rendering context.
-   * @param canvasWidth The width of the canvas.
-   * @param canvasHeight The height of the canvas.
-   * @param hasKey Whether the player has the key.
-   */
-  public renderOutline(ctx: CanvasRenderingContext2D,
-    canvasWidth: number, canvasHeight: number, hasKey: boolean): void {
-    const size: number = 32;
-    const x: number = canvasWidth - size - 16;
-    const y: number = canvasHeight - size - 16;
-
-    if (this.collected) {
-      return;
-    }
-
-    ctx.drawImage(
-      hasKey ? this.outlineImage : this.keyImage,
-      x,
-      y,
+      this.position.x * tileSize - tileSize / 2,
+      this.position.y * tileSize - floatUp - tileSize / 2,
       size,
       size
     );
+    ctx.restore();
   }
 
   /** Check if the key has been collected.

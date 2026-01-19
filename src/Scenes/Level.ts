@@ -285,7 +285,7 @@ export default class Level extends Scene {
         this.key = spawnedKey;
       }
       if (this.key) {
-        this.key.update(delta, this.player);
+        this.key.update(delta);
       }
     }
   }

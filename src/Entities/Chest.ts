@@ -53,9 +53,9 @@ export default class Chest {
     const dx: number = Math.abs(player.getPosition().x - this.position.x);
     const dy: number = Math.abs(player.getPosition().y - this.position.y);
 
-    if (dx <= 0.5 && dy <= 0.5) {
+    if (dx <= 1.0 && dy <= 1.0) {
       this.opened = true;
-      this.spawnedKey = new Key(new Vector2(this.position.x, this.position.y - 1));
+      this.spawnedKey = new Key(new Vector2(this.position.x, this.position.y), player);
     }
     return this.spawnedKey;
   }
