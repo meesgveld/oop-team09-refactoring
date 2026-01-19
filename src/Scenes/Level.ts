@@ -16,7 +16,9 @@ import Boss from '../Entities/Boss.js';
 import AttackEffect from '../Entities/AttackEffect.js';
 import Grid from '../Grid.js';
 import Floor1 from '../Scenes/TowerFloor1.js';
+import Floor3 from './TowerFloor3.js';
 import EquationGenerator, { OPERATORS } from '../MathLogic/EquationGenerator.js';
+import Floor2 from '../Scenes/TowerFloor2.js';
 
 export default class Level extends Scene {
   private player: Player | null;
