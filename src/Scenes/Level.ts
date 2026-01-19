@@ -17,14 +17,24 @@ import PriestAttackEffect from '../Entities/PriestAttackEffect.js';
 import Chest from '../Entities/Chest.js';
 import Grid from '../Grid.js';
 import Floor1 from '../Scenes/TowerFloor1.js';
+import Floor2 from '../Scenes/TowerFloor2.js';
 import EquationGenerator, { OPERATORS } from '../MathLogic/EquationGenerator.js';
+
+interface FloorData {
+  getColumns(): number;
+  getRows(): number;
+  getCollisions(): number[];
+  getBackground(): HTMLImageElement;
+}
 
 export default class Level extends Scene {
   private player: Player | null;
 
   private grid: Grid;
 
-  private floorData: Floor1;
+  private floorData: FloorData;
+
+  private floorNumber: number;
 
   private keyListener: KeyListener;
 
@@ -46,10 +56,18 @@ export default class Level extends Scene {
 
   private chest: Chest;
 
-  public constructor(boardSize: Vector2) {
+  public constructor(boardSize: Vector2, floorNumber: number = 1) {
     super(boardSize);
+    this.floorNumber = floorNumber;
     this.keyListener = new KeyListener();
-    this.floorData = new Floor1();
+    
+    // Load floor data based on floor number
+    if (floorNumber === 2) {
+      this.floorData = new Floor2();
+    } else {
+      this.floorData = new Floor1();
+    }
+    
     this.heartImage = CanvasRenderer.loadNewImage('assets/pixelHeart.png');
 
     this.grid = new Grid(
@@ -58,7 +76,17 @@ export default class Level extends Scene {
       this.floorData.getCollisions()
     );
 
-    const spawnGridPos: Vector2 = new Vector2(18.5, 22.5);
+    // Set spawn position based on floor
+    let spawnGridPos: Vector2;
+    let chestPos: Vector2;
+    if (floorNumber === 2) {
+      spawnGridPos = new Vector2(19, 14);
+      chestPos = new Vector2(28, 10);
+    } else {
+      spawnGridPos = new Vector2(18.5, 22.5);
+      chestPos = new Vector2(31.7, 13);
+    }
+    
     const worldSize: Vector2 = new Vector2(this.floorData.getColumns(), this.floorData.getRows());
 
     this.player = new Player(
@@ -80,8 +108,8 @@ export default class Level extends Scene {
       this.grid
     );
 
-    // Place chest on the right side of the map
-    this.chest = new Chest(new Vector2(31.7, 13));
+    // Place chest on the map
+    this.chest = new Chest(chestPos);
   }
 
   /**
@@ -528,11 +556,15 @@ export default class Level extends Scene {
 
   /**
    * Gets the next scene
-   * @returns SceneLose if player is dead, otherwise null
+   * @returns SceneLose if player is dead, Level 2 if key collected on floor 1, otherwise null
    */
   public override getNextScene(): Scene | null {
     if (this.player && this.player.getCurrentHealth() <= 0) {
       return new SceneLose(new Vector2(608, 448));
+    }
+    // Transition to next floor when key is collected
+    if (this.player && this.player.hasCollectedKey() && this.floorNumber === 1) {
+      return new Level(this.boardSize, 2);
     }
     return null;
   }
