@@ -40,6 +40,8 @@ export default class Boss extends Enemy {
 
   private screenShakeIntensity: number = 5;
 
+  private facingRight: boolean = true;
+
   public constructor(position: Vector2) {
     super(position, new Vector2(0, 0), 24, 24, 10, 1, 0.5, 2); // 10 hit points, slow speed
     this.sprite = new Sprite(0, 0, this.sourceFrameWidth, 100, CanvasRenderer.loadNewImage('assets/Boss.png'));
@@ -158,7 +160,12 @@ export default class Boss extends Enemy {
     if (this.currentAction === 'hurt' || this.currentAction === 'death' || this.currentAction === 'attack02' || this.isFrozen()) {
       return;
     }
-
+    // Update facing direction based on target position
+    if (targetPosition.x < this.position.x) {
+      this.facingRight = false;
+    } else if (targetPosition.x > this.position.x) {
+      this.facingRight = true;
+    }
     // Only recalculate path if we've reached current destination or timer expired
     const distToDest: number = Math.sqrt(
       (this.destinationPosition.x - this.position.x) ** 2 +
@@ -247,14 +254,32 @@ export default class Boss extends Enemy {
     const sourceX: number = Math.floor(this.sprite.x) + padding;
     const sourceY: number = Math.floor(this.sprite.y) + padding;
 
+    ctx.save();
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(
-      this.sprite.image,
-      sourceX, sourceY,
-      this.zoomSize, this.zoomSize,
-      drawX, drawY,
-      drawSize, drawSize
-    );
+
+    if (!this.facingRight) {
+      const centerX: number = drawX + (drawSize / 2);
+      const centerY: number = drawY + (drawSize / 2);
+      ctx.translate(centerX, centerY);
+      ctx.scale(-1, 1);
+      ctx.drawImage(
+        this.sprite.image,
+        sourceX, sourceY,
+        this.zoomSize, this.zoomSize,
+        -drawSize / 2, -drawSize / 2,
+        drawSize, drawSize
+      );
+    } else {
+      ctx.drawImage(
+        this.sprite.image,
+        sourceX, sourceY,
+        this.zoomSize, this.zoomSize,
+        drawX, drawY,
+        drawSize, drawSize
+      );
+    }
+
+    ctx.restore();
 
     this.renderHealthIndicator(ctx);
 

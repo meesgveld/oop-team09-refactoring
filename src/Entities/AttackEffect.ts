@@ -5,7 +5,7 @@ import CanvasRenderer from '../CanvasRenderer.js';
 /**
  * Visual effect that appears on an enemy when the player attacks them.
  */
-export default class PriestAttackEffect {
+export default class AttackEffect {
   private sprite: Sprite;
 
   private position: Vector2;
@@ -25,7 +25,7 @@ export default class PriestAttackEffect {
   private isFinished: boolean = false;
 
   /**
-   * Creates a new priest attack effect at the given position.
+   * Creates a new attack effect at the given position.
    * @param position - The position to render the effect (enemy position)
    */
   public constructor(position: Vector2) {
@@ -33,7 +33,7 @@ export default class PriestAttackEffect {
     this.sprite = new Sprite(
       0, 0,
       this.frameWidth, this.frameHeight,
-      CanvasRenderer.loadNewImage('assets/Magic(projectile)/Priest-Attack_effect.png'),
+      CanvasRenderer.loadNewImage('assets/AttackEffect(projectile)/AttackEffect.png'),
     );
   }
 
