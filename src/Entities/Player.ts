@@ -31,6 +31,14 @@ export default class Player extends LivingEntity {
 
   private facingRight: boolean = true;
 
+  private immunityTimer: number = 0;
+
+  private readonly immunityDuration: number = 1500; // 1.5 seconds of immunity after taking damage
+
+  private static readonly HITBOX_WIDTH: number = 16;
+
+  private static readonly HITBOX_HEIGHT: number = 16;
+
   private currentAction: 'idle' | 'walk' | 'attack' | 'hurt' | 'death' | 'heal' | 'shield' | 'time' = 'idle';
 
   private readonly renderScale: number = 1.0;
@@ -64,6 +72,11 @@ export default class Player extends LivingEntity {
   }
 
   public update(deltaTime: number): void {
+    // Update immunity timer
+    if (this.immunityTimer > 0) {
+      this.immunityTimer -= deltaTime;
+    }
+
     if (this.currentAction === 'death') {
       this.playAnimation(deltaTime, 30, 34, false);
       return;
@@ -238,6 +251,11 @@ export default class Player extends LivingEntity {
   }
 
   public override render(ctx: CanvasRenderingContext2D): void {
+    // Skip rendering every other frame when immune (flicker effect)
+    if (this.immunityTimer > 0 && Math.floor(this.immunityTimer / 100) % 2 === 0) {
+      return;
+    }
+
     const tileSize: number = this.grid.getTileSize();
     const drawSize: number = Math.floor(this.zoomSize * this.renderScale);
 
@@ -307,6 +325,21 @@ export default class Player extends LivingEntity {
   public triggerTime(): void {
     this.currentAction = 'time';
     this.frameTimer = 0;
+  }
+
+  /**
+   * Checks if the player is currently immune to damage
+   * @returns true if player has immunity frames active
+   */
+  public isImmune(): boolean {
+    return this.immunityTimer > 0;
+  }
+
+  /**
+   * Grants immunity frames to the player
+   */
+  public grantImmunity(): void {
+    this.immunityTimer = this.immunityDuration;
   }
 
   public override getPosition(): Vector2 {
