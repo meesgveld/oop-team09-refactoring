@@ -66,7 +66,8 @@ export default class Chest {
    * @param tileSize The size of each tile in the game world.
    */
   public render(ctx: CanvasRenderingContext2D, tileSize: number): void {
-    ctx .drawImage(this.opened ? this.openedImage : this.closedImage,
-      this.position.x * tileSize, this.position.y * tileSize, tileSize, tileSize);
+    const size: number = tileSize * 2; // Make chest bigger
+    ctx.drawImage(this.opened ? this.openedImage : this.closedImage,
+      this.position.x * tileSize - tileSize / 2, this.position.y * tileSize - tileSize / 2, size, size);
   }
 }
