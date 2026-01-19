@@ -35,6 +35,8 @@ export default class Player extends LivingEntity {
 
   private readonly immunityDuration: number = 1500; // 1.5 seconds of immunity after taking damage
 
+  private readonly blinkDuration: number = 1200; // Stop blinking 300ms before immunity ends
+
   private static readonly HITBOX_WIDTH: number = 16;
 
   private static readonly HITBOX_HEIGHT: number = 16;
@@ -252,7 +254,9 @@ export default class Player extends LivingEntity {
 
   public override render(ctx: CanvasRenderingContext2D): void {
     // Skip rendering every other frame when immune (flicker effect)
-    if (this.immunityTimer > 0 && Math.floor(this.immunityTimer / 100) % 2 === 0) {
+    // Stop blinking 300ms before immunity ends so player has a grace period
+    const blinkThreshold: number = this.immunityDuration - this.blinkDuration;
+    if (this.immunityTimer > blinkThreshold && Math.floor(this.immunityTimer / 100) % 2 === 0) {
       return;
     }
 
