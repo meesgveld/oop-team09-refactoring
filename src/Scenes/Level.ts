@@ -123,11 +123,11 @@ export default class Level extends Scene {
       this.spawnEnemy('Blob', new Vector2(25, 10));
     } else if (this.floorNumber === 2) {
       // Level 2: 2 skeletons, 2 archers, 1 armored
-      this.spawnEnemy('Skeleton', new Vector2(10, 12));
-      this.spawnEnemy('Skeleton', new Vector2(28, 12));
-      this.spawnEnemy('Archer', new Vector2(15, 8));
-      this.spawnEnemy('Archer', new Vector2(22, 18));
-      this.spawnEnemy('Armored', new Vector2(19, 12));
+      this.spawnEnemy('Skeleton', new Vector2(7, 9));
+      this.spawnEnemy('Skeleton', new Vector2(30, 9));
+      this.spawnEnemy('Archer', new Vector2(7, 19));
+      this.spawnEnemy('Archer', new Vector2(30, 19));
+      this.spawnEnemy('Armored', new Vector2(19, 8));
     } else if (this.floorNumber === 3) {
       // Level 3: Boss only
       this.spawnEnemy('Boss', new Vector2(19, 12));
