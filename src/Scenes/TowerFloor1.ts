@@ -1,21 +1,24 @@
 import CanvasRenderer from '../CanvasRenderer.js';
+import FloorData from './FloorData.js';
 
-export default class Floor1 {
-  private columns: number;
+/**
+ * Floor 1 of the tower - the starting level with basic layout.
+ */
+export default class Floor1 extends FloorData {
+  protected columns: number = 38;
 
-  private rows: number;
+  protected rows: number = 28;
 
-  private collisionLayer: number[];
+  protected collisionLayer: number[];
 
-  private mapBackground: HTMLImageElement;
+  protected mapBackground: HTMLImageElement;
 
   private mapForeground: HTMLImageElement;
 
   public constructor() {
-    this.columns = 38;
-    this.rows = 28;
-    this.mapBackground = CanvasRenderer.loadNewImage('Assets/TowerFloor1.png');
-    this.mapForeground = CanvasRenderer.loadNewImage('Assets/TowerFloor1-foreground.png');
+    super();
+    this.mapBackground = CanvasRenderer.loadNewImage('assets/TowerFloor1.png');
+    this.mapForeground = CanvasRenderer.loadNewImage('assets/TowerFloor1-foreground.png');
 
     this.collisionLayer =
       [
@@ -50,23 +53,11 @@ export default class Floor1 {
       ];
   }
 
-  public getColumns(): number {
-    return this.columns;
-  }
-
-  public getRows(): number {
-    return this.rows;
-  }
-
-  public getCollisions(): number[] {
-    return this.collisionLayer;
-  }
-
-  public getBackground(): HTMLImageElement {
-    return this.mapBackground;
-  }
-
-  public getForeground(): HTMLImageElement {
+  /**
+   * Gets the foreground image for floor 1.
+   * @returns The foreground HTMLImageElement
+   */
+  public override getForeground(): HTMLImageElement {
     return this.mapForeground;
   }
 }

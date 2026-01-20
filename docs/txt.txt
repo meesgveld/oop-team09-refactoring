@@ -1,0 +1,574 @@
+================================================================================
+                         CLASS DIAGRAM - TOWER MATH GAME
+================================================================================
+
+
+                                    CORE
+--------------------------------------------------------------------------------
+
++---------------------------+
+|      Game (abstract)      |
++---------------------------+
+| +STATE_IDLE: number       |
+| +STATE_STARTING: number   |
+| +STATE_RUNNING: number    |
+| +STATE_STOPPING: number   |
+| #canvas: HTMLCanvasElement|
+| #ctx: CanvasRenderingContext2D|
+| +gameTime: number         |
+| +frameCount: number       |
+| +fps: number              |
++---------------------------+
+| +start(): void            |
+| +stop(): void             |
+| +isInState(state): boolean|
+| +processInput(): void     |  (abstract)
+| +update(delta): boolean   |  (abstract)
+| +render(): void           |  (abstract)
++---------------------------+
+            ^
+            | extends
++---------------------------+
+|        SceneGame          |
++---------------------------+
+| -canvas: HTMLCanvasElement|
+| -keyListener: KeyListener |
+| -currentScene: Scene      |
++---------------------------+
+| +processInput(): void     |
+| +update(delta): boolean   |
+| +render(): void           |
+| +handleCreditsButtonClick()|
+| -updateCanvasStyle(): void|
++---------------------------+
+            |
+            | has
+            v
++---------------------------+
+|     Scene (abstract)      |
++---------------------------+
+| #boardSize: Vector2       |
++---------------------------+
+| +processInput(keyListener)|  (abstract)
+| +update(delta): void      |  (abstract)
+| +getNextScene(): Scene|null| (abstract)
+| +render(canvas): void     |  (abstract)
++---------------------------+
+
+
+                                  SCENES
+--------------------------------------------------------------------------------
+
++---------------------------+       +---------------------------+
+|       SceneStart          |       |       SceneLose           |
++---------------------------+       +---------------------------+
+| -starting: boolean        |       | -restart: boolean         |
+| -openCredits: boolean     |       | -backgroundImage: Image   |
+| -backgroundImage: Image   |       +---------------------------+
+| -creditsButtonImage: Image|       | +processInput(keyListener)|
++---------------------------+       | +update(delta): void      |
+| +processInput(keyListener)|       | +getNextScene(): Scene    |
+| +update(delta): void      |       | +render(canvas): void     |
+| +getNextScene(): Scene    |       +---------------------------+
+| +render(canvas): void     |
+| +openCreditsFromUi(): void|
++---------------------------+
+
++---------------------------+       +---------------------------+
+|       SceneWin            |       |      SceneCredits         |
++---------------------------+       +---------------------------+
+| -restart: boolean         |       | -goBack: boolean          |
++---------------------------+       | -creditsImage: Image      |
+| +processInput(keyListener)|       +---------------------------+
+| +update(delta): void      |       | +processInput(keyListener)|
+| +getNextScene(): Scene    |       | +update(delta): void      |
+| +render(canvas): void     |       | +getNextScene(): Scene    |
++---------------------------+       | +render(canvas): void     |
+                                    | +goBackFromUi(): void     |
+                                    +---------------------------+
+
++---------------------------+
+|    LeaderboardScene       |
++---------------------------+
+| -leaderboard: Leaderboard |
++---------------------------+
+| +processInput(): void     |
+| +update(): void           |
+| +getNextScene(): Scene    |
+| +render(canvas): void     |
++---------------------------+
+
++---------------------------------------+
+|               Level                   |
++---------------------------------------+
+| -player: Player                       |
+| -grid: Grid                           |
+| -floorData: FloorData                 |
+| -floorNumber: number                  |
+| -keyListener: KeyListener             |
+| -enemies: Enemy[]                     |
+| -arrows: Arrow[]                      |
+| -attackEffects: AttackEffect[]        |
+| -currentTime: number                  |
+| -heartImage: HTMLImageElement         |
+| -keyImage: HTMLImageElement           |
+| -keyOutlineImage: HTMLImageElement    |
+| -chest: Chest                         |
+| -door: Door                           |
+| -bossArmoredSpawned: boolean          |
+| -debugSkipLevel: boolean              |
+| -DEBUG_MODE: boolean (static)         |
++---------------------------------------+
+| +processInput(): void                 |
+| +update(delta): void                  |
+| +render(canvas): void                 |
+| +getNextScene(): Scene                |
+| -spawnInitialEnemies(): void          |
+| -spawnEnemy(type, position): void     |
+| -areAllEnemiesDead(): boolean         |
+| -separateOverlappingEnemies(): void   |
+| -drawHearts(ctx): void                |
+| -drawKeyIndicator(ctx): void          |
++---------------------------------------+
+
+
+                                  ENTITIES
+--------------------------------------------------------------------------------
+
++---------------------------+
+|     Entity (abstract)     |
++---------------------------+
+| #position: Vector2        |
+| #velocity: Vector2        |
+| #destinationPosition: Vector2|
+| #width: number            |
+| #height: number           |
++---------------------------+
+| +moveTowards(target, speed): number|
+| +checkCollision(other): boolean|
+| +getPosition(): Vector2   |
+| +render(ctx): void        |  (abstract)
++---------------------------+
+            ^
+            |
++-----------+-----------+-------------------+
+|                       |                   |
+v                       v                   v
++---------------------------+  +---------------------------+  +---------------------------+
+| LivingEntity (abstract)   |  |          Arrow            |  |      AttackEffect         |
++---------------------------+  +---------------------------+  +---------------------------+
+| #maxHealth: number        |  | -sprite: Sprite           |  | -sprite: Sprite           |
+| #currentHealth: number    |  | -direction: Vector2       |  | -position: Vector2        |
+| +isDead: boolean          |  | -startPosition: Vector2   |  | -frameTimer: number       |
+| +canBeRemoved: boolean    |  | -speed: number            |  | -currentFrame: number     |
++---------------------------+  | -damage: number           |  | -totalFrames: number      |
+| +takeDamage(amount): void |  | -distanceTraveled: number |  | -isFinished: boolean      |
+| +getCurrentHealth(): number| | -isActive: boolean        |  +---------------------------+
+| +getMaxHealth(): number   |  | -rotation: number         |  | +update(deltaTime): void  |
++---------------------------+  | -grid: Grid               |  | +render(ctx): void        |
+            ^                  | -wallHitCount: number     |  | +isDone(): boolean        |
+            |                  | -ageMs: number            |  +---------------------------+
++-----------+-----------+      | -despawnReason: string    |
+|                       |      | -sourceEnemy: Enemy       |
+v                       v      +---------------------------+
++---------------------------+  | +setGrid(grid): void      |
+|         Player            |  | +setSourceEnemy(enemy): void|
++---------------------------+  | +getSourceEnemy(): Enemy  |
+| -grid: Grid               |  | +update(deltaTime): void  |
+| -moveSpeed: number        |  | +render(ctx): void        |
+| -hasKey: boolean          |  | +shouldRemove(): boolean  |
+| -keyListener: KeyListener |  | +getDamage(): number      |
+| -currentInput: string     |  | +canCollide(): boolean    |
+| -answerSubmitted: boolean |  | +getTipPosition(): Vector2|
+| -sprite: Sprite           |  | +deactivate(reason): void |
+| -facingRight: boolean     |  +---------------------------+
+| -immunityTimer: number    |
+| -immunityDuration: number |
+| -blinkDuration: number    |
+| -currentAction: string    |
+| -collisionRadius: number  |
+| -isMoving: boolean        |
++---------------------------+
+| +update(deltaTime): void  |
+| +render(ctx): void        |
+| +triggerAttack(): void    |
+| +triggerHurt(): void      |
+| +triggerHeal(): void      |
+| +triggerShield(): void    |
+| +triggerTime(): void      |
+| +isImmune(): boolean      |
+| +grantImmunity(): void    |
+| +collectKey(): void       |
+| +hasCollectedKey(): boolean|
+| +applyKnockback(dir, force)|
+| +playHurtAnimation(): void|
+| +getCurrentInput(): string|
+| +clearInput(): void       |
+| +wasAnswerSubmitted(): boolean|
+| +resetAnswerSubmitted(): void|
+| -handleSmoothMovement(dt) |
+| -checkCollisionAt(x, y)   |
+| -playAnimation(...)       |
+| -handleNumberInput()      |
++---------------------------+
+
+
++---------------------------+
+|     Enemy (abstract)      |
++---------------------------+
+| #attackRange: number      |
+| #activeEquation: Equation |
+| #speed: number            |
+| #damage: number           |
+| #grid: Grid               |
+| #cachedPathTarget: Vector2|
+| #recalculatePathTimer: number|
+| #pathRecalculateInterval: number|
+| #freezeTimer: number      |
++---------------------------+
+| +setGrid(grid): void      |
+| +freeze(durationMs): void |
+| +isFrozen(): boolean      |
+| #updateFreeze(deltaTime)  |
+| #findPathAroundObstacle(target): Vector2|
+| #moveTowardsWithCollision(target, speed)|
+| +update(delta): void      |
+| +validateAnswer(input): boolean|
+| +assignEquation(eq): void |
+| +render(ctx): void        |
+| +pursue(targetPosition): void|  (abstract)
++---------------------------+
+            ^
+            |
++-----------+-----------+-----------+-----------+-----------+
+|           |           |           |           |           |
+v           v           v           v           v           v
++---------------+ +---------------+ +---------------+ +---------------+ +---------------+
+|     Blob      | |   Skeleton    | |SkeletonArcher | |ArmoredSkeleton| |     Boss      |
++---------------+ +---------------+ +---------------+ +---------------+ +---------------+
+| -sprite       | | -sprite       | | -sprite       | | -sprite       | | -sprite       |
+| -frameTimer   | | -frameTimer   | | -frameTimer   | | -frameTimer   | | -frameTimer   |
+| -frameDuration| | -frameDuration| | -frameDuration| | -frameDuration| | -frameDuration|
+| -zoomSize     | | -zoomSize     | | -zoomSize     | | -zoomSize     | | -zoomSize     |
+| -blobSize     | | -currentAction| | -currentAction| | -currentAction| | -currentAction|
+| -childBlobs[] | | -currentFrame | | -attackCooldown| | -currentFrame| | -currentFrame |
+| -currentAction| | -facingRight  | | -lastAttackTime| | -facingRight | | -dashCooldown |
+| -facingRight  | +---------------+ | -currentFrame | +---------------+ | -isDashing    |
++---------------+ | +update       | | -facingRight  | | +update       | | -normalSpeed  |
+| +update       | | +pursue       | +---------------+ | +pursue       | | -dashSpeed    |
+| +pursue       | | +takeDamage   | | +update       | | +takeDamage   | | -hasTriggeredHalfHealth|
+| +takeDamage   | | +render       | | +pursue       | | +render       | | -halfHealthState|
+| +render       | | +triggerHurt  | | +isInRange    | | +triggerHurt  | | -halfHealthTimer|
+| +triggerHurt  | | +triggerDeath | | +canAttack    | | +triggerDeath | | -hideEquation |
+| +triggerDeath | | +triggerAttack| | +fireArrow    | | +triggerAttack| | -screenShakeActive|
+| +triggerAttack01|+---------------+ | +takeDamage   | +---------------+ | -screenShakeIntensity|
+| +triggerAttack02|                  | +render       |                   | -facingRight  |
+| +getChildBlobs|                    | +triggerHurt  |                   +---------------+
++---------------+                    | +triggerDeath |                   | +update       |
+                                     +---------------+                   | +pursue       |
+                                                                         | +takeDamage   |
+                                                                         | +render       |
+                                                                         | +getHitPoints |
+                                                                         | +triggerHurt  |
+                                                                         | +triggerDeath |
+                                                                         | +triggerAttack|
+                                                                         | +isScreenShakeActive|
+                                                                         | +getScreenShakeIntensity|
+                                                                         +---------------+
+
+
+                               GAME OBJECTS
+--------------------------------------------------------------------------------
+
++---------------------------+       +---------------------------+
+|        GameObject         |       |          Chest            |
++---------------------------+       +---------------------------+
+| #position: Vector2        |       | -position: Vector2        |
+| #image: HTMLImageElement  |       | -opened: boolean          |
++---------------------------+       | -keyCollected: boolean    |
+| +render(ctx, tileSize)    |       | -closedImage: Image       |
++---------------------------+       | -openedImage: Image       |
+                                    | -keyImage: Image          |
+                                    | -keyAnimationTimer: number|
+                                    | -keyAnimationDuration: number|
+                                    | -player: Player           |
+                                    +---------------------------+
+                                    | +isOpen(): boolean        |
+                                    | +update(delta, player, canOpen)|
+                                    | +render(ctx, tileSize)    |
+                                    +---------------------------+
+
++---------------------------+
+|          Door             |
++---------------------------+
+| -position: Vector2        |
+| -playerEntered: boolean   |
++---------------------------+
+| +update(player): void     |
+| +hasPlayerEntered(): boolean|
++---------------------------+
+
++---------------------------+
+|         Spawner           |
++---------------------------+
+| -spawnInterval: number    |
+| -remainingEnemySpawns: number|
+| -keyListener: KeyListener |
+| -playerSpawnPosition: Vector2|
+| -grid: Grid               |
+| -minDistance: number      |
+| -maxDistance: number      |
+| -playerSpawned: boolean   |
++---------------------------+
+| +getRemainingSpawns(): number|
+| +spawnPlayer(): Player    |
+| +spawnBlob(player): Blob  |
+| +spawnSkeleton(player): Skeleton|
+| +spawnSkeletonArcher(player)|
+| +spawnArmoredSkeleton(player)|
+| +spawnRandomEnemy(player): Enemy|
+| -getSpawnPosition(player): Vector2|
++---------------------------+
+
+
+                                FLOOR DATA
+--------------------------------------------------------------------------------
+
++---------------------------+  +---------------------------+  +---------------------------+
+|    Floor1 (TowerFloor1)   |  |    Floor2 (TowerFloor2)   |  |    Floor3 (TowerFloor3)   |
++---------------------------+  +---------------------------+  +---------------------------+
+| -mapBackground: Image     |  | -mapBackground: Image     |  | -mapBackground: Image     |
+| -mapForeground: Image     |  | -collisionLayer: number[] |  | -mapForeground: Image     |
+| -collisionLayer: number[] |  | -columns: number          |  | -collisionLayer: number[] |
+| -columns: number          |  | -rows: number             |  | -columns: number          |
+| -rows: number             |  +---------------------------+  | -rows: number             |
++---------------------------+  | +getColumns(): number     |  +---------------------------+
+| +getColumns(): number     |  | +getRows(): number        |  | +getColumns(): number     |
+| +getRows(): number        |  | +getCollisions(): number[]|  | +getRows(): number        |
+| +getCollisions(): number[]|  | +getBackground(): Image   |  | +getCollisions(): number[]|
+| +getBackground(): Image   |  +---------------------------+  | +getBackground(): Image   |
+| +getForeground(): Image   |                                 | +getForeground(): Image   |
++---------------------------+                                 +---------------------------+
+
+
+                                MATH LOGIC
+--------------------------------------------------------------------------------
+
++---------------------------+         +---------------------------+
+|         Equation          |<--------|    EquationGenerator      |
++---------------------------+ creates +---------------------------+
+| -displayString: string    |         | +generateEquation(difficulty, ops)|
+| -numericSolution: number  |         | -randomInt(min, max): number|
+| -complexityScore: number  |         +---------------------------+
++---------------------------+
+| +validateAnswer(input): boolean|
+| +getSolution(): number    |
+| +getDisplayString(): string|
+| +getComplexityScore(): number|
++---------------------------+
+
+
+                                UTILITIES
+--------------------------------------------------------------------------------
+
++---------------------------+       +---------------------------+
+|         Vector2           |       |          Sprite           |
++---------------------------+       +---------------------------+
+| +x: number                |       | +x: number                |
+| +y: number                |       | +y: number                |
++---------------------------+       | +width: number            |
+| +add(other): Vector2      |       | +height: number           |
+| +distanceTo(other): number|       | +image: HTMLImageElement  |
+| +scale(factor): Vector2   |       +---------------------------+
+| +directionTo(other): Vector2|
+| +normalize(): Vector2     |
+| +set(x, y): void          |
+| +normalizeInPlace(): void |
+| +scaleInPlace(factor): void|
+| +addInPlace(other): void  |
+| +setDirectionFromTo(from, to)|
+| +addScaledInPlace(other, factor)|
+| +setFromScaled(other, factor)|
+| +randomDirection(): Vector2 (static)|
++---------------------------+
+
++---------------------------+       +---------------------------+
+|           Grid            |       |       KeyListener         |
++---------------------------+       +---------------------------+
+| -tileSize: number         |       | +KEY_W, KEY_A, KEY_S, KEY_D|
+| -columns: number          |       | +KEY_SPACE, KEY_ENTER     |
+| -rows: number             |       | +KEY_0 - KEY_9            |
+| -width: number            |       | +KEY_BACKSPACE, KEY_N     |
+| -height: number           |       +---------------------------+
+| -collision: number[]      |       | +isKeyDown(key): boolean  |
++---------------------------+       | +keyPressed(key): boolean |
+| +getTileSize(): number    |       +---------------------------+
+| +getCollision(col, row): boolean|
+| +getColumns(): number     |
+| +getRows(): number        |
+| +getWidth(): number       |
+| +getHeight(): number      |
++---------------------------+
+
++---------------------------+       +---------------------------+
+|    CollisionDetection     |       |        Leaderboard        |
++---------------------------+       +---------------------------+
+| +checkAABBCollision(...)  |       | (extends Scene)           |
+| +checkCircleCollision(...)|       +---------------------------+
+| +checkCircleBoxCollision(...)|    | +processInput(): void     |
+| +getMinimumTranslationVector(...)|  | +update(): void         |
++---------------------------+       | +getNextScene(): Scene    |
+                                    | +render(canvas): void     |
++---------------------------+       +---------------------------+
+|       BoundingBox         |
++---------------------------+       +---------------------------+
+| +left: number             |       |      AscensionState       |
+| +right: number            |       +---------------------------+
+| +top: number              |       | -floorsCleared: number    |
+| +bottom: number           |       | -timeElapsed: number      |
++---------------------------+       +---------------------------+
+| +intersects(other): boolean|      | +calculateDifficultyMultiplier(floorIndex)|
+| +getCenter(): Vector2     |       | +floorCleared(): void     |
+| +getWidth(): number       |       | +updateTime(deltaTime): void|
+| +getHeight(): number      |       +---------------------------+
++---------------------------+
+
++---------------------------+
+|          Circle           |
++---------------------------+
+| +center: Vector2          |
+| +radius: number           |
++---------------------------+
+| +intersectsCircle(other): boolean|
+| +intersectsBoundingBox(box): boolean|
++---------------------------+
+
++---------------------------+
+|      CanvasRenderer       |
++---------------------------+
+| +clearCanvas(canvas): void|
+| +loadNewImage(src): Image |
+| +writeText(canvas, text, x, y)|
++---------------------------+
+
+
+                           TOWER MANAGEMENT
+--------------------------------------------------------------------------------
+
++---------------------------+       +---------------------------+
+|       TowerManager        |       |          Floor            |
++---------------------------+       +---------------------------+
+| -instance: TowerManager   |       | -floorNumber: number      |
+|   (static)                |       | -isCleared: boolean       |
+| -currentFloorIndex: number|       | -layoutType: string       |
+| -totalFloorsTarget: number|       | -unlockExit: boolean      |
+| -floors: Floor[]          |       | -entities: Enemy[]        |
+| -ascensionState: AscensionState|  | -spawner: Spawner|null    |
++---------------------------+       | -towerManagerRef: TowerManager|
+| +getInstance(target, state)|      +---------------------------+
+| +generateTower(): void    |       | +initiateLockdown(): void |
+| +advanceToNextFloor(): void|      | +unlockExists(): void     |
+| +getCurrentDifficultyScaler()|    | +addEntity(entity): void  |
++---------------------------+       | -setUnlockExit(unlock): void|
+                                    +---------------------------+
+
+
+                            DRAWING INPUT
+--------------------------------------------------------------------------------
+
++---------------------------------------+
+|           DrawingCanvas               |
++---------------------------------------+
+| -canvas: HTMLCanvasElement            |
+| -ctx: CanvasRenderingContext2D        |
+| -isDrawing: boolean                   |
+| -strokes: Vector2[][]                 |
+| -currentStroke: Vector2[]             |
+| -width: number                        |
+| -height: number                       |
+| -padding: number                      |
+| -recognizedDigit: string|null         |
+| -submitCallback: ((digit) => void)|null|
++---------------------------------------+
+| +clear(): void                        |
+| +render(): void                       |
+| +setSubmitCallback(callback): void    |
+| +isInsideDrawingArea(x, y): boolean   |
+| -setupEventListeners(): void          |
+| -onDrawStart(e): void                 |
+| -onDrawMove(e): void                  |
+| -onDrawEnd(): void                    |
+| -getDrawingPosition(e): Vector2|null  |
+| -redraw(): void                       |
+| -recognizeDigit(): void               |
+| -simpleDigitRecognition(): string|null|
+| -normalizeStroke(stroke): Vector2[]   |
+| -resampleStroke(stroke, num): Vector2[]|
+| -compareStrokes(s1, s2): number       |
+| -getDigitTemplate(digit): Vector2[]   |
+| -createCircleTemplate(): Vector2[]    |
+| -createLineTemplate(...): Vector2[]   |
+| -createTemplate(coords): Vector2[]    |
++---------------------------------------+
+
+
+                              RELATIONSHIPS
+--------------------------------------------------------------------------------
+
+Level ─────────────► Player (1)
+Level ─────────────► Enemy[] (many)
+Level ─────────────► Arrow[] (many)
+Level ─────────────► AttackEffect[] (many)
+Level ─────────────► Chest (1)
+Level ─────────────► Door (1)
+Level ─────────────► Grid (1)
+Level ─────────────► FloorData (1)
+
+Enemy ─────────────► Equation (1)
+Enemy ─────────────► Grid (1)
+
+Player ────────────► Grid (1)
+Player ────────────► KeyListener (1)
+Player ────────────► Sprite (1)
+
+SkeletonArcher ────► Arrow (creates)
+Blob ──────────────► Blob[] (spawns children)
+Boss ──────────────► ArmoredSkeleton[] (spawns on half-health)
+
+SceneGame ─────────► Scene (current)
+SceneGame ─────────► KeyListener (1)
+
+TowerManager ──────► Floor[] (many)
+TowerManager ──────► AscensionState (1)
+Floor ─────────────► TowerManager (ref)
+Floor ─────────────► Enemy[] (many)
+Floor ─────────────► Spawner (optional)
+
+
+                            INHERITANCE SUMMARY
+--------------------------------------------------------------------------------
+
+Game (abstract)
+  └── SceneGame
+
+Scene (abstract)
+  ├── SceneStart
+  ├── SceneLose
+  ├── SceneWin
+  ├── SceneCredits
+  ├── LeaderboardScene
+  └── Level
+
+Entity (abstract)
+  ├── LivingEntity (abstract)
+  │     ├── Player
+  │     └── Enemy (abstract)
+  │           ├── Blob
+  │           ├── Skeleton
+  │           ├── SkeletonArcher
+  │           ├── ArmoredSkeleton
+  │           └── Boss
+  ├── Arrow
+  └── AttackEffect
+
+================================================================================

@@ -16,17 +16,11 @@ import AttackEffect from '../Entities/AttackEffect.js';
 import Chest from '../Entities/Chest.js';
 import Door from '../Entities/Door.js';
 import Grid from '../Grid.js';
+import FloorData from '../Scenes/FloorData.js';
 import Floor1 from '../Scenes/TowerFloor1.js';
 import Floor2 from '../Scenes/TowerFloor2.js';
 import Floor3 from '../Scenes/TowerFloor3.js';
 import EquationGenerator, { OPERATORS } from '../MathLogic/EquationGenerator.js';
-
-interface FloorData {
-  getColumns(): number;
-  getRows(): number;
-  getCollisions(): number[];
-  getBackground(): HTMLImageElement;
-}
 
 export default class Level extends Scene {
   private player: Player | null;

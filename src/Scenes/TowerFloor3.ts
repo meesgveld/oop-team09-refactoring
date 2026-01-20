@@ -1,19 +1,22 @@
 import CanvasRenderer from '../CanvasRenderer.js';
+import FloorData from './FloorData.js';
 
-export default class Floor3 {
-  private columns: number;
+/**
+ * Floor 3 of the tower - the boss level.
+ */
+export default class Floor3 extends FloorData {
+  protected columns: number = 38;
 
-  private rows: number;
+  protected rows: number = 28;
 
-  private collisionLayer: number[];
+  protected collisionLayer: number[];
 
-  private mapBackground: HTMLImageElement;
+  protected mapBackground: HTMLImageElement;
 
   private mapForeground: HTMLImageElement;
 
   public constructor() {
-    this.columns = 38;
-    this.rows = 28;
+    super();
     this.mapBackground = CanvasRenderer.loadNewImage('assets/Floor3.png');
     this.mapForeground = CanvasRenderer.loadNewImage('assets/Floor3-foreground.png');
 
@@ -50,23 +53,11 @@ export default class Floor3 {
       ];
   }
 
-  public getColumns(): number {
-    return this.columns;
-  }
-
-  public getRows(): number {
-    return this.rows;
-  }
-
-  public getCollisions(): number[] {
-    return this.collisionLayer;
-  }
-
-  public getBackground(): HTMLImageElement {
-    return this.mapBackground;
-  }
-
-  public getForeground(): HTMLImageElement {
+  /**
+   * Gets the foreground image for floor 3.
+   * @returns The foreground HTMLImageElement
+   */
+  public override getForeground(): HTMLImageElement {
     return this.mapForeground;
   }
 }
