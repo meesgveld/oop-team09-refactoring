@@ -14,8 +14,8 @@ export default class EquationGenerator {
     ops: typeof OPERATORS): Equation {
     const max : number = floorDifficulty * 10;
 
-    let num1 : number = this.randomInt(1, max);
-    let num2 : number = this.randomInt(1, max);
+    let num1 : number = this.randomInt(1, max) * 100;
+    let num2 : number = this.randomInt(1, max) * 100;
 
     const randomIndex : number = Math.floor(Math.random() * ops.length);
     const operator: typeof OPERATORS[number] =
