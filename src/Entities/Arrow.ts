@@ -99,7 +99,6 @@ export default class Arrow extends Entity {
         if (this.wallHitCount >= 2) {
           this.isActive = false;
           this.despawnReason = 'wall';
-          console.log('Arrow despawned (wall) at tile', Math.floor(nextX), Math.floor(nextY));
           break;
         }
       } else {
@@ -184,7 +183,6 @@ export default class Arrow extends Entity {
   public deactivate(reason?: 'wall' | 'player' | 'other'): void {
     this.isActive = false;
     this.despawnReason = reason ?? 'other';
-    console.log('Arrow despawned with reason:', this.despawnReason, 'at position', this.position);
   }
 
   public getDespawnReason(): 'wall' | 'player' | 'other' | null {

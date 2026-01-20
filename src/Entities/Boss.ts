@@ -16,8 +16,6 @@ export default class Boss extends Enemy {
 
   private currentAction: 'idle' | 'walk' | 'attack' | 'attack02' | 'attack03' | 'hurt' | 'death' = 'idle';
 
-  private hitPoints: number = 10;
-
   private currentFrame: number = 0;
 
   private dashCooldown: number = 5;
@@ -181,7 +179,7 @@ export default class Boss extends Enemy {
   }
 
   public getHitPoints(): number {
-    return this.hitPoints;
+    return this.currentHealth;
   }
 
   /**
@@ -189,10 +187,10 @@ export default class Boss extends Enemy {
    * @param amount - Amount of damage to apply
    */
   public override takeDamage(amount: number): void {
-    this.hitPoints -= amount;
+    super.takeDamage(amount);
 
     // Trigger half-health sequence when reaching 5 HP
-    if (this.hitPoints <= 5 && !this.hasTriggeredHalfHealth) {
+    if (this.currentHealth <= 5 && !this.hasTriggeredHalfHealth) {
       this.hasTriggeredHalfHealth = true;
       this.halfHealthState = 'freeze1';
       this.halfHealthTimer = 3;
@@ -201,9 +199,7 @@ export default class Boss extends Enemy {
       return;
     }
 
-    if (this.hitPoints <= 0) {
-      this.isDead = true;
-      this.currentHealth = 0;
+    if (this.isDead) {
       this.triggerDeath();
     } else {
       this.triggerHurt();
@@ -303,8 +299,8 @@ export default class Boss extends Enemy {
     const y: number = this.position.y * ts - 25;
 
     // Draw 10 hearts for boss
-    for (let i: number = 0; i < 10; i++) {
-      ctx.fillStyle = i < this.hitPoints ? '#ff0000' : '#33333300';
+    for (let i: number = 0; i < this.maxHealth; i++) {
+      ctx.fillStyle = i < this.currentHealth ? '#ff0000' : '#33333300';
       if (i < 5) {
         ctx.fillRect(x + (i * 5), y, 4, 4);
       } else {
