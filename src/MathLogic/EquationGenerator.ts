@@ -14,8 +14,8 @@ export default class EquationGenerator {
     ops: typeof OPERATORS): Equation {
     const max : number = floorDifficulty * 10;
 
-    const num1 : number = this.randomInt(1, max);
-    const num2 : number = this.randomInt(1, max);
+    let num1 : number = this.randomInt(1, max) * 100;
+    let num2 : number = this.randomInt(1, max) * 100;
 
     const randomIndex : number = Math.floor(Math.random() * ops.length);
     const operator: typeof OPERATORS[number] =
@@ -29,6 +29,10 @@ export default class EquationGenerator {
         break;
 
       case '-':
+        // Ensure num1 is always larger than num2 to avoid negative results
+        if (num2 > num1) {
+          [num1, num2] = [num2, num1];
+        }
         solution = num1 - num2;
         break;
 

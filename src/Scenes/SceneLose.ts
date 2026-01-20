@@ -7,9 +7,14 @@ import SceneStart from './SceneStart.js';
 export default class SceneLose extends Scene {
   private restart: boolean;
 
+  private backgroundImage: HTMLImageElement;
+
   public constructor(boardSize: Vector2) {
     super(boardSize);
     this.restart = false;
+
+    this.backgroundImage = new Image();
+    this.backgroundImage.src = 'assets/restartscreen.png';
   }
 
   public processInput(keyListener: KeyListener): void {
@@ -30,7 +35,7 @@ export default class SceneLose extends Scene {
   }
 
   public render(canvas: HTMLCanvasElement): void {
-    CanvasRenderer.writeText(canvas, 'You Lose!', this.boardSize.x / 2, this.boardSize.y / 2 - 50);
-    CanvasRenderer.writeText(canvas, 'Press SPACE to restart', this.boardSize.x / 2, this.boardSize.y / 2);
+    const ctx: CanvasRenderingContext2D = canvas.getContext('2d') as CanvasRenderingContext2D;
+    // Background is provided by the HTML body (full-screen image).
   }
 }

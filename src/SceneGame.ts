@@ -1,54 +1,89 @@
 import CanvasRenderer from './CanvasRenderer.js';
 import Game from './Game.js';
-
 import KeyListener from './KeyListener.js';
 import Scene from './Scenes/Scene.js';
 import SceneStart from './Scenes/SceneStart.js';
+import SceneLose from './Scenes/SceneLose.js';
+import SceneCredits from './Scenes/SceneCredits.js';
 import Vector2 from './Vector2.js';
 
 export default class SceneGame extends Game {
-  private canvas: HTMLCanvasElement;
+  protected override canvas: HTMLCanvasElement;
 
   private keyListener: KeyListener;
-
   private currentScene: Scene;
 
   public constructor(canvas: HTMLCanvasElement) {
-    super();
+    super(canvas);
     this.canvas = canvas;
-    this.canvas.height = window.innerHeight;
-    this.canvas.width = window.innerWidth;
+
+    this.canvas.width = 608;
+    this.canvas.height = 448;
+
     const boardSize: Vector2 = new Vector2(this.canvas.width, this.canvas.height);
     this.keyListener = new KeyListener();
 
     this.currentScene = new SceneStart(boardSize);
+    this.updateCanvasStyle();
   }
 
-  /**
-   * Process all input. Called from the GameLoop.
-   */
   public processInput(): void {
     this.currentScene.processInput(this.keyListener);
   }
 
-  /**
-   * Update game state. Called from the GameLoop
-   *
-   * @param delta time in ms elapsed from the GameLoop
-   * @returns true if the game should continue
-   */
   public update(delta: number): boolean {
     this.currentScene.update(delta);
     const nextScene: Scene | null = this.currentScene.getNextScene();
     if (nextScene != null) {
       this.currentScene = nextScene;
+      this.updateCanvasStyle();
     }
     return true;
   }
 
-  /**
-   * Render all the elements in the screen.
-   */
+  private updateCanvasStyle(): void {
+    const body: HTMLBodyElement = document.body as HTMLBodyElement;
+    const creditsButton: HTMLButtonElement | null = document.getElementById('credits-button') as HTMLButtonElement | null;
+
+    if (this.currentScene instanceof SceneStart) {
+      this.canvas.style.objectFit = 'fill';
+      body.style.backgroundImage = "url('assets/mainscreen.png')";
+      body.style.backgroundSize = '100% 100%';
+      body.style.backgroundPosition = 'center center';
+      body.style.backgroundRepeat = 'no-repeat';
+      if (creditsButton) creditsButton.style.display = 'block';
+    } else if (this.currentScene instanceof SceneLose) {
+      this.canvas.style.objectFit = 'fill';
+      body.style.backgroundImage = "url('assets/restartscreen.png')";
+      body.style.backgroundSize = '100% 100%';
+      body.style.backgroundPosition = 'center center';
+      body.style.backgroundRepeat = 'no-repeat';
+      if (creditsButton) creditsButton.style.display = 'none';
+    } else if (this.currentScene instanceof SceneCredits) {
+      this.canvas.style.objectFit = 'fill';
+      body.style.backgroundImage = "url('assets/creditsscreen.png')";
+      body.style.backgroundSize = '100% 100%';
+      body.style.backgroundPosition = 'center center';
+      body.style.backgroundRepeat = 'no-repeat';
+      if (creditsButton) creditsButton.style.display = 'block';
+    } else {
+      this.canvas.style.objectFit = 'contain';
+      body.style.backgroundImage = '';
+      body.style.backgroundSize = '';
+      body.style.backgroundPosition = '';
+      body.style.backgroundRepeat = '';
+      if (creditsButton) creditsButton.style.display = 'none';
+    }
+  }
+
+  public handleCreditsButtonClick(): void {
+    if (this.currentScene instanceof SceneStart) {
+      (this.currentScene as SceneStart).openCreditsFromUi();
+    } else if (this.currentScene instanceof SceneCredits) {
+      (this.currentScene as SceneCredits).goBackFromUi();
+    }
+  }
+
   public render(): void {
     CanvasRenderer.clearCanvas(this.canvas);
     this.currentScene.render(this.canvas);

@@ -1,19 +1,51 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>TypeScript SceneGame</title>
+        <title>TypeScript Game Template</title>
         <style>
-            html, body {
-                margin: 0;
-            }
-            canvas {
-                display: block;
-                margin: auto;
-            }
-        </style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #1D1C2B;
+        overflow: hidden;
+    }
+    canvas {
+        display: block;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        width: 100vw;
+        height: 100vh;
+        object-fit: contain;
+
+        border: 2px solid #333;
+    }
+    #credits-button {
+        position: absolute;
+        bottom: -0.5vh;
+        right: 3vw;
+        width: 150px;
+        height: 60px;
+        background-image: url('assets/creditsbutton.png');
+        background-size: 100% 100%;
+        background-repeat: no-repeat;
+        background-color: transparent;
+        border: none;
+        cursor: pointer;
+        display: none; /* shown only on start scene */
+    }
+    #credits-button:hover {
+        background-image: url('assets/creditsbuttonhover.png');
+    }
+</style>
     </head>
     <body>
         <canvas id="game"></canvas>
+        <button id="credits-button"></button>
         <script src="build/app.js" type="module"></script>
     </body>
 </html>

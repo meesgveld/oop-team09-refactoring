@@ -2,7 +2,6 @@
  * Tracks the global state of the tower run to calculate difficulty and progress.
  */
 export default class AscensionState {
-
   private floorsCleared: number = 0;
 
   private timeElapsed: number = 0;
@@ -25,7 +24,8 @@ export default class AscensionState {
     const difficultyFromFloors: number = floorIndex * FLOOR_WEIGHT;
     const difficultyFromTime: number = this.timeElapsed * TIME_WEIGHT;
 
-    const difficultyMultiplier: number = BASE_DIFFICULTY + difficultyFromFloors + difficultyFromTime;
+    const difficultyMultiplier: number =
+    BASE_DIFFICULTY + difficultyFromFloors + difficultyFromTime;
 
     return difficultyMultiplier;
   }

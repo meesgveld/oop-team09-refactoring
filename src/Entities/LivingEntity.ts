@@ -6,61 +6,26 @@ export default abstract class LivingEntity extends Entity {
 
   protected currentHealth: number;
 
-  protected isDead: boolean;
+  public isDead: boolean = false;
 
-  public constructor(
-    position: Vector2,
-    velocity: Vector2,
-    width: number,
-    height: number,
-    maxHealth: number
-  ) {
+  public canBeRemoved: boolean = false;
+
+  public constructor(position: Vector2, velocity: Vector2, width: number, height: number, maxHealth: number) {
     super(position, velocity, width, height);
     this.maxHealth = maxHealth;
     this.currentHealth = maxHealth;
-    this.isDead = false;
   }
 
-  /**
-   * Takes damage and reduces health
-   * @param amount - Amount of damage to take
-   */
   public takeDamage(amount: number): void {
-    this.currentHealth -= amount;
-    if (this.currentHealth < 0) {
-      this.currentHealth = 0;
-    }
+    this.currentHealth = Math.max(0, this.currentHealth - amount);
+    if (this.currentHealth <= 0) this.isDead = true;
   }
 
-  /**
-   * Kills the entity by setting health to 0 and isDead to false
-   */
-  public kill(): void {
-    this.currentHealth = 0;
-    this.isDead = true;
-  }
-
-  /**
-   * Gets the current health of the entity
-   * @returns current health value
-   */
   public getCurrentHealth(): number {
     return this.currentHealth;
   }
 
-  /**
-   * Gets the maximum health of the entity
-   * @returns maximum health value
-   */
   public getMaxHealth(): number {
     return this.maxHealth;
-  }
-
-  /**
-   * Gets the health as a percentage (0-100)
-   * @returns health percentage
-   */
-  public getHealthPercentage(): number {
-    return (this.currentHealth / this.maxHealth) * 100;
   }
 }
