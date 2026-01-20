@@ -5,7 +5,6 @@ import Scene from './Scenes/Scene.js';
 import SceneStart from './Scenes/SceneStart.js';
 import SceneLose from './Scenes/SceneLose.js';
 import SceneCredits from './Scenes/SceneCredits.js';
-import Level from './Scenes/Level.js';
 import Vector2 from './Vector2.js';
 
 export default class SceneGame extends Game {
@@ -46,9 +45,6 @@ export default class SceneGame extends Game {
     const body: HTMLBodyElement = document.body as HTMLBodyElement;
     const creditsButton: HTMLButtonElement | null = document.getElementById('credits-button') as HTMLButtonElement | null;
 
-    // For menu/credits screens, use an HTML background image stretched
-    // to fill the entire screen. For gameplay, clear it and rely on the
-    // canvas with letterboxing.
     if (this.currentScene instanceof SceneStart) {
       this.canvas.style.objectFit = 'fill';
       body.style.backgroundImage = "url('assets/mainscreen.png')";
@@ -89,20 +85,5 @@ export default class SceneGame extends Game {
   public render(): void {
     CanvasRenderer.clearCanvas(this.canvas);
     this.currentScene.render(this.canvas);
-  }
-
-  public handleCanvasClick(x: number, y: number): void {
-    if (this.currentScene instanceof Level) {
-      this.currentScene.handleCanvasClick(x, y, this.canvas.width);
-    }
-    if (this.currentScene instanceof SceneStart) {
-      this.currentScene.handleMouseClick(x, y);
-    }
-  }
-
-  public handleCanvasMouseMove(x: number, y: number): void {
-    if (this.currentScene instanceof SceneStart) {
-      this.currentScene.handleMouseMove(x, y);
-    }
   }
 }

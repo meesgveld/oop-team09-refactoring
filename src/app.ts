@@ -17,28 +17,6 @@ if (creditsButtonElement) {
   });
 }
 
-// Add click handler for spawn buttons
-canvas.addEventListener('click', (event) => {
-  const rect = canvas.getBoundingClientRect();
-  // Scale from display coordinates to canvas coordinates
-  const scaleX = canvas.width / rect.width;
-  const scaleY = canvas.height / rect.height;
-  const x = (event.clientX - rect.left) * scaleX;
-  const y = (event.clientY - rect.top) * scaleY;
-  game.handleCanvasClick(x, y);
-});
-
-// Add mousemove handler for hover effects
-canvas.addEventListener('mousemove', (event) => {
-  const rect = canvas.getBoundingClientRect();
-  // Scale from display coordinates to canvas coordinates
-  const scaleX = canvas.width / rect.width;
-  const scaleY = canvas.height / rect.height;
-  const x = (event.clientX - rect.left) * scaleX;
-  const y = (event.clientY - rect.top) * scaleY;
-  game.handleCanvasMouseMove(x, y);
-});
-
 window.addEventListener('load', () => {
   game.start();
 });
