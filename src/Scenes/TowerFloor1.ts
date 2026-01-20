@@ -14,8 +14,8 @@ export default class Floor1 {
   public constructor() {
     this.columns = 38;
     this.rows = 28;
-    this.mapBackground = CanvasRenderer.loadNewImage('Assets/TowerFloor1.png');
-    this.mapForeground = CanvasRenderer.loadNewImage('Assets/TowerFloor1-foreground.png');
+    this.mapBackground = CanvasRenderer.loadNewImage('assets/TowerFloor1.png');
+    this.mapForeground = CanvasRenderer.loadNewImage('assets/TowerFloor1-foreground.png');
 
     this.collisionLayer =
       [
