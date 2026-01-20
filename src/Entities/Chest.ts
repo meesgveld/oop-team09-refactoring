@@ -28,10 +28,20 @@ export default class Chest {
     this.keyImage = CanvasRenderer.loadNewImage('assets/Key.png');
   }
 
+  /**
+   * Returns whether the chest is open.
+   * @returns True if the chest is open, false otherwise.
+   */
   public isOpen(): boolean {
     return this.opened;
   }
 
+  /**
+   * Updates the chest's state based on player interaction and game conditions.
+   * @param delta The time elapsed since the last update (in milliseconds).
+   * @param player The player interacting with the chest.
+   * @param canOpen Whether the chest can be opened (e.g., all enemies defeated).
+   */
   public update(delta: number, player: Player, canOpen: boolean = true): void {
     if (!this.opened) {
       // Only allow opening if canOpen is true (all enemies dead)
@@ -59,6 +69,11 @@ export default class Chest {
     }
   }
 
+  /**
+   * Renders the chest and its key animation (if applicable) on the canvas.
+   * @param ctx The canvas rendering context.
+   * @param tileSize The size of a single tile in pixels.
+   */
   public render(ctx: CanvasRenderingContext2D, tileSize: number): void {
     const size: number = tileSize * 2;
     ctx.drawImage(

@@ -594,7 +594,6 @@ export default class Level extends Scene {
    * Processes input for the level
    * @param keyListener - The key listener (optional, uses internal if not provided)
    */
-  // eslint-disable-next-line class-methods-use-this
   public override processInput(): void {
     // Debug: Press N to skip to next level
     if (Level.DEBUG_MODE && this.keyListener.keyPressed(KeyListener.KEY_N)) {
@@ -604,7 +603,8 @@ export default class Level extends Scene {
 
   /**
    * Gets the next scene
-   * @returns SceneLose if player is dead, SceneWin if boss killed, next Level if door entered or debug skip, otherwise null
+   * @returns SceneLose if player is dead, SceneWin if boss killed, next Level if door entered
+   *   or debug skip, otherwise null
    */
   public override getNextScene(): Scene | null {
     if (this.player && this.player.getCurrentHealth() <= 0) {

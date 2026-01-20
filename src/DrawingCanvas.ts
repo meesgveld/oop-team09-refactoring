@@ -1,4 +1,4 @@
-import Vector2 from "./Vector2.js";
+import Vector2 from './Vector2.js';
 
 /**
  * Handles drawing input for digit recognition
@@ -30,23 +30,23 @@ export default class DrawingCanvas {
 
   public constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
+    this.ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
     this.setupEventListeners();
   }
 
   private setupEventListeners(): void {
     // Mouse events
-    this.canvas.addEventListener("mousedown", (e: MouseEvent) => this.onDrawStart(e));
-    this.canvas.addEventListener("mousemove", (e: MouseEvent) => this.onDrawMove(e));
-    this.canvas.addEventListener("mouseup", () => this.onDrawEnd());
-    this.canvas.addEventListener("mouseleave", () => this.onDrawEnd());
+    this.canvas.addEventListener('mousedown', (e: MouseEvent) => this.onDrawStart(e));
+    this.canvas.addEventListener('mousemove', (e: MouseEvent) => this.onDrawMove(e));
+    this.canvas.addEventListener('mouseup', () => this.onDrawEnd());
+    this.canvas.addEventListener('mouseleave', () => this.onDrawEnd());
 
     // Touch events for mobile support
-    this.canvas.addEventListener("touchstart", (e: TouchEvent) => {
+    this.canvas.addEventListener('touchstart', (e: TouchEvent) => {
       e.preventDefault();
       const touch: Touch | undefined = e.touches[0];
       if (touch) {
-        const mouseEvent: MouseEvent = new MouseEvent("mousedown", {
+        const mouseEvent: MouseEvent = new MouseEvent('mousedown', {
           clientX: touch.clientX,
           clientY: touch.clientY,
         });
@@ -54,11 +54,11 @@ export default class DrawingCanvas {
       }
     });
 
-    this.canvas.addEventListener("touchmove", (e: TouchEvent) => {
+    this.canvas.addEventListener('touchmove', (e: TouchEvent) => {
       e.preventDefault();
       const touch: Touch | undefined = e.touches[0];
       if (touch) {
-        const mouseEvent: MouseEvent = new MouseEvent("mousemove", {
+        const mouseEvent: MouseEvent = new MouseEvent('mousemove', {
           clientX: touch.clientX,
           clientY: touch.clientY,
         });
@@ -66,7 +66,7 @@ export default class DrawingCanvas {
       }
     });
 
-    this.canvas.addEventListener("touchend", (e: TouchEvent) => {
+    this.canvas.addEventListener('touchend', (e: TouchEvent) => {
       e.preventDefault();
       this.onDrawEnd();
     });
@@ -112,6 +112,8 @@ export default class DrawingCanvas {
 
   /**
    * Calculates canvas coordinates accounting for object-fit: contain
+   * @returns The canvas coordinates as an object with x and y properties,
+   * or null if outside the canvas area.
    */
   private getCanvasCoordinates(e: MouseEvent): { x: number; y: number } | null {
     const rect: DOMRect = this.canvas.getBoundingClientRect();
@@ -186,10 +188,10 @@ export default class DrawingCanvas {
     // Redraw all strokes
     this.ctx.save();
     this.ctx.translate(boxX, boxY);
-    this.ctx.strokeStyle = "#FFFFFF";
+    this.ctx.strokeStyle = '#FFFFFF';
     this.ctx.lineWidth = 4;
-    this.ctx.lineCap = "round";
-    this.ctx.lineJoin = "round";
+    this.ctx.lineCap = 'round';
+    this.ctx.lineJoin = 'round';
 
     for (const stroke of this.strokes) {
       if (stroke.length < 2) {
@@ -262,20 +264,20 @@ export default class DrawingCanvas {
     }
 
     // Special case: check if it's a vertical line (should be "1")
-    if (this.isVerticalLine(stroke)) {
-      return "1";
+    if (DrawingCanvas.isVerticalLine(stroke)) {
+      return '1';
     }
 
     // Special case: check if it's a circle (should be "0")
-    if (this.isCircle(stroke)) {
-      return "0";
+    if (DrawingCanvas.isCircle(stroke)) {
+      return '0';
     }
 
     // Normalize the stroke (scale to fixed size and center)
     const normalized: Vector2[] = DrawingCanvas.normalizeStroke(stroke);
 
     // Compare to each digit template and find best match
-    let bestDigit: string = "0";
+    let bestDigit: string = '0';
     let bestScore: number = Infinity;
 
     for (let digit: number = 0; digit <= 9; digit++) {
@@ -296,7 +298,7 @@ export default class DrawingCanvas {
    * @param stroke - The stroke to check
    * @returns true if the stroke is a vertical line
    */
-  private isVerticalLine(stroke: Vector2[]): boolean {
+  private static isVerticalLine(stroke: Vector2[]): boolean {
     if (stroke.length < 5) {
       return false;
     }
@@ -363,7 +365,7 @@ export default class DrawingCanvas {
    * @param stroke - The stroke to check
    * @returns true if the stroke is a circle
    */
-  private isCircle(stroke: Vector2[]): boolean {
+  private static isCircle(stroke: Vector2[]): boolean {
     if (stroke.length < 10) {
       return false;
     }
@@ -391,10 +393,10 @@ export default class DrawingCanvas {
     // Check that all points are roughly equidistant from center
     const centerX: number = minX + width / 2;
     const centerY: number = minY + height / 2;
-    const radii: number[] = stroke.map((p) =>
+    const radii: number[] = stroke.map((p: Vector2) =>
       Math.sqrt((p.x - centerX) ** 2 + (p.y - centerY) ** 2));
-    const avgRadius: number = radii.reduce((a, b) => a + b, 0) / radii.length;
-    const maxDev: number = Math.max(...radii.map((r) => Math.abs(r - avgRadius)));
+    const avgRadius: number = radii.reduce((a: number, b: number) => a + b, 0) / radii.length;
+    const maxDev: number = Math.max(...radii.map((r: number) => Math.abs(r - avgRadius)));
 
     // If all points are within 25% of the average radius, it's a circle
     if (maxDev < avgRadius * 0.25) {
@@ -627,19 +629,19 @@ export default class DrawingCanvas {
     this.ctx.save();
 
     // Draw box background
-    this.ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+    this.ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
     this.ctx.fillRect(boxX, boxY, this.width, this.height);
 
     // Draw box border
-    this.ctx.strokeStyle = "#FFFFFF";
+    this.ctx.strokeStyle = '#FFFFFF';
     this.ctx.lineWidth = 2;
     this.ctx.strokeRect(boxX, boxY, this.width, this.height);
 
     // Draw instruction text
-    this.ctx.fillStyle = "#FFFFFF";
-    this.ctx.font = "12px Arial";
-    this.ctx.textAlign = "center";
-    this.ctx.fillText("Draw digit here", boxX + this.width / 2, boxY - 5);
+    this.ctx.fillStyle = '#FFFFFF';
+    this.ctx.font = '12px Arial';
+    this.ctx.textAlign = 'center';
+    this.ctx.fillText('Draw digit here', boxX + this.width / 2, boxY - 5);
 
     // Draw backspace button to the left of the drawing canvas
     const backspaceX: number = boxX - this.backspaceButtonSize - 10;
@@ -648,10 +650,10 @@ export default class DrawingCanvas {
 
     // Show recognized digit if available
     if (this.recognizedDigit !== null) {
-      this.ctx.fillStyle = "#00FF00";
-      this.ctx.font = "bold 48px Arial";
-      this.ctx.textAlign = "center";
-      this.ctx.textBaseline = "middle";
+      this.ctx.fillStyle = '#00FF00';
+      this.ctx.font = 'bold 48px Arial';
+      this.ctx.textAlign = 'center';
+      this.ctx.textBaseline = 'middle';
       this.ctx.fillText(this.recognizedDigit, boxX + this.width / 2, boxY + this.height / 2);
     }
 
@@ -670,18 +672,18 @@ export default class DrawingCanvas {
     const size: number = this.backspaceButtonSize;
 
     // Button background
-    this.ctx.fillStyle = "rgba(139, 0, 0, 0.8)"; // Dark red
+    this.ctx.fillStyle = 'rgba(139, 0, 0, 0.8)'; // Dark red
     this.ctx.fillRect(x, y, size, size);
 
     // Button border
-    this.ctx.strokeStyle = "#FF6666";
+    this.ctx.strokeStyle = '#FF6666';
     this.ctx.lineWidth = 2;
     this.ctx.strokeRect(x, y, size, size);
 
     // Draw X icon
-    this.ctx.strokeStyle = "#FFFFFF";
+    this.ctx.strokeStyle = '#FFFFFF';
     this.ctx.lineWidth = 4;
-    this.ctx.lineCap = "round";
+    this.ctx.lineCap = 'round';
 
     const centerX: number = x + size / 2;
     const centerY: number = y + size / 2;
@@ -697,6 +699,8 @@ export default class DrawingCanvas {
 
   /**
    * Gets the bounds of the backspace button
+   * @returns The bounds of the backspace button as an object with
+   * x, y, width, and height properties.
    */
   private getBackspaceButtonBounds(): { x: number; y: number; width: number; height: number } {
     const boxX: number = this.canvas.width - this.width - this.padding;
@@ -711,14 +715,30 @@ export default class DrawingCanvas {
 
   /**
    * Checks if coordinates are inside the backspace button
+   * @param x - The x coordinate to check
+   * @param y - The y coordinate to check
+   * @returns True if the coordinates are inside the backspace button, otherwise false
    */
   public isInsideBackspaceButton(x: number, y: number): boolean {
-    const bounds: { x: number; y: number; width: number; height: number } = this.getBackspaceButtonBounds();
-    return x >= bounds.x && x <= bounds.x + bounds.width && y >= bounds.y && y <= bounds.y + bounds.height;
+    const bounds: {
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    } = this.getBackspaceButtonBounds();
+    return (
+      x >= bounds.x &&
+      x <= bounds.x + bounds.width &&
+      y >= bounds.y &&
+      y <= bounds.y + bounds.height
+    );
   }
 
   /**
    * Handles a click and returns true if backspace was clicked
+   * @param x - The x coordinate of the click
+   * @param y - The y coordinate of the click
+   * @returns True if the backspace button was clicked, otherwise false
    */
   public handleClick(x: number, y: number): boolean {
     if (this.isInsideBackspaceButton(x, y)) {

@@ -73,6 +73,10 @@ export default class Player extends LivingEntity {
     );
   }
 
+  /**
+   * Updates the player's state, including movement, animation, and input handling.
+   * @param deltaTime - The time elapsed since the last update in milliseconds.
+   */
   public update(deltaTime: number): void {
     // Update immunity timer
     if (this.immunityTimer > 0) {
@@ -127,17 +131,29 @@ export default class Player extends LivingEntity {
     let dy: number = 0;
 
     // Get input direction (WASD and Arrow Keys)
-    if (this.keyListener.isKeyDown(KeyListener.KEY_W) || this.keyListener.isKeyDown(KeyListener.KEY_UP)) {
+    if (
+      this.keyListener.isKeyDown(KeyListener.KEY_W) ||
+      this.keyListener.isKeyDown(KeyListener.KEY_UP)
+    ) {
       dy = -1;
     }
-    if (this.keyListener.isKeyDown(KeyListener.KEY_S) || this.keyListener.isKeyDown(KeyListener.KEY_DOWN)) {
+    if (
+      this.keyListener.isKeyDown(KeyListener.KEY_S) ||
+      this.keyListener.isKeyDown(KeyListener.KEY_DOWN)
+    ) {
       dy = 1;
     }
-    if (this.keyListener.isKeyDown(KeyListener.KEY_A) || this.keyListener.isKeyDown(KeyListener.KEY_LEFT)) {
+    if (
+      this.keyListener.isKeyDown(KeyListener.KEY_A) ||
+      this.keyListener.isKeyDown(KeyListener.KEY_LEFT)
+    ) {
       dx = -1;
       this.facingRight = false;
     }
-    if (this.keyListener.isKeyDown(KeyListener.KEY_D) || this.keyListener.isKeyDown(KeyListener.KEY_RIGHT)) {
+    if (
+      this.keyListener.isKeyDown(KeyListener.KEY_D) ||
+      this.keyListener.isKeyDown(KeyListener.KEY_RIGHT)
+    ) {
       dx = 1;
       this.facingRight = true;
     }
@@ -178,6 +194,9 @@ export default class Player extends LivingEntity {
   /**
    * Checks if the player would collide with walls at the given position.
    * Uses corner-based collision checking.
+   * @param x - The x position to check for collision.
+   * @param y - The y position to check for collision.
+   * @returns True if a collision would occur, false otherwise.
    */
   private checkCollisionAt(x: number, y: number): boolean {
     const r: number = this.collisionRadius;
@@ -259,6 +278,10 @@ export default class Player extends LivingEntity {
     }
   }
 
+  /**
+   * Renders the player sprite and input text on the canvas.
+   * @param ctx - The canvas rendering context.
+   */
   public override render(ctx: CanvasRenderingContext2D): void {
     // Skip rendering every other frame when immune (flicker effect)
     // Stop blinking 300ms before immunity ends so player has a grace period
@@ -272,8 +295,12 @@ export default class Player extends LivingEntity {
 
     const padding: number = (this.sourceFrameWidth - this.zoomSize) / 2;
 
-    const drawX: number = Math.floor((this.position.x * tileSize) + (tileSize / 2) - (drawSize / 2));
-    const drawY: number = Math.floor((this.position.y * tileSize) + (tileSize / 2) - (drawSize / 2));
+    const drawX: number = Math.floor(
+      (this.position.x * tileSize) + (tileSize / 2) - (drawSize / 2)
+    );
+    const drawY: number = Math.floor(
+      (this.position.y * tileSize) + (tileSize / 2) - (drawSize / 2)
+    );
 
     const sourceX: number = Math.floor(this.sprite.x) + padding;
     const sourceY: number = padding;
@@ -313,26 +340,41 @@ export default class Player extends LivingEntity {
     }
   }
 
+  /**
+   * Triggers the attack animation for the player.
+   */
   public triggerAttack(): void {
     this.currentAction = 'attack';
     this.frameTimer = 0;
   }
 
+  /**
+   * Triggers the hurt animation for the player.
+   */
   public triggerHurt(): void {
     this.currentAction = 'hurt';
     this.frameTimer = 0;
   }
 
+  /**
+   * Triggers the heal animation for the player.
+   */
   public triggerHeal(): void {
     this.currentAction = 'heal';
     this.frameTimer = 0;
   }
 
+  /**
+   * Triggers the shield animation for the player.
+   */
   public triggerShield(): void {
     this.currentAction = 'shield';
     this.frameTimer = 0;
   }
 
+  /**
+   * Triggers the time manipulation animation for the player.
+   */
   public triggerTime(): void {
     this.currentAction = 'time';
     this.frameTimer = 0;
@@ -357,14 +399,26 @@ export default class Player extends LivingEntity {
     return this.position;
   }
 
+  /**
+   * Marks the player as having collected a key.
+   */
   public collectKey(): void {
     this.hasKey = true;
   }
 
+  /**
+   * Checks if the player has collected a key.
+   * @returns True if the player has collected a key, false otherwise.
+   */
   public hasCollectedKey(): boolean {
     return this.hasKey;
   }
 
+  /**
+   * Applies knockback to the player in a given direction with a specified force.
+   * @param direction - The direction vector of the knockback.
+   * @param force - The magnitude of the knockback (default is 2.5).
+   */
   public applyKnockback(direction: Vector2, force: number = 2.5): void {
     const knockbackX: number = this.position.x + direction.x * force;
     const knockbackY: number = this.position.y + direction.y * force;
@@ -376,6 +430,9 @@ export default class Player extends LivingEntity {
     }
   }
 
+  /**
+   * Plays the hurt animation for the player if not currently in the death state.
+   */
   public playHurtAnimation(): void {
     if (this.currentAction !== 'death') {
       this.currentAction = 'hurt';
@@ -388,6 +445,9 @@ export default class Player extends LivingEntity {
     return this.currentInput;
   }
 
+  /**
+   * Clears the current input string.
+   */
   public clearInput(): void {
     this.currentInput = '';
   }
@@ -417,6 +477,10 @@ export default class Player extends LivingEntity {
     }
   }
 
+  /**
+   * Checks if the answer was submitted.
+   * @returns True if the answer was submitted, false otherwise.
+   */
   public wasAnswerSubmitted(): boolean {
     return this.answerSubmitted;
   }

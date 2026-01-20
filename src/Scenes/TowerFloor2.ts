@@ -1,3 +1,4 @@
+/* eslint-disable @stylistic/max-len */
 import CanvasRenderer from '../CanvasRenderer.js';
 import FloorData from './FloorData.js';
 
@@ -49,5 +50,4 @@ export default class Floor2 extends FloorData {
         1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
       ];
   }
-
 }

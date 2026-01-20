@@ -44,10 +44,10 @@ export default abstract class FloorData {
   }
 
   /**
-   * Gets the foreground image for the floor (if any).
-   * Override in subclasses that have foreground layers.
-   * @returns The foreground HTMLImageElement or null
-   */
+     * Gets the foreground image for the floor (if any).
+     * Override in subclasses that have foreground layers.
+     * @returns The foreground HTMLImageElement or null
+     */
   public getForeground(): HTMLImageElement | null {
     return null;
   }

@@ -3,8 +3,8 @@ import SceneGame from './SceneGame.js';
 const canvas: HTMLCanvasElement = document.getElementById('game') as HTMLCanvasElement;
 
 // SET THE RESOLUTION HERE
-// This ensures the internal drawing space matches your map exactly.
-canvas.width = 608;  // 38 tiles * 16px
+// This ensures the internal drawing space matches map exactly
+canvas.width = 608; // 38 tiles * 16px
 canvas.height = 448; // 28 tiles * 16px
 
 const game: SceneGame = new SceneGame(canvas);
@@ -21,8 +21,14 @@ if (creditsButtonElement) {
  * Calculates correct canvas coordinates accounting for object-fit: contain
  * which may center the canvas content with empty space on sides.
  * Also handles object-fit: fill where the canvas stretches to fill the viewport.
+ * @param e Mouse event to get coordinates from.
+ * @param cvs The canvas element.
+ * @returns The canvas-relative coordinates { x, y } or null if outside the canvas area.
  */
-function getCanvasCoordinates(e: MouseEvent, cvs: HTMLCanvasElement): { x: number; y: number } | null {
+function getCanvasCoordinates(
+  e: MouseEvent,
+  cvs: HTMLCanvasElement
+): { x: number; y: number } | null {
   const rect: DOMRect = cvs.getBoundingClientRect();
   const objectFit: string = window.getComputedStyle(cvs).objectFit;
 
