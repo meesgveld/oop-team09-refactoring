@@ -6,6 +6,7 @@ import SceneStart from './Scenes/SceneStart.js';
 import SceneLose from './Scenes/SceneLose.js';
 import SceneCredits from './Scenes/SceneCredits.js';
 import SceneWin from './Scenes/SceneWin.js';
+import Level from './Scenes/Level.js';
 import Vector2 from './Vector2.js';
 
 export default class SceneGame extends Game {
@@ -89,6 +90,14 @@ export default class SceneGame extends Game {
       (this.currentScene as SceneStart).openCreditsFromUi();
     } else if (this.currentScene instanceof SceneCredits) {
       (this.currentScene as SceneCredits).goBackFromUi();
+    }
+  }
+
+  public handleCanvasClick(x: number, y: number): void {
+    if (this.currentScene instanceof SceneStart) {
+      (this.currentScene as SceneStart).handleMouseClick(x, y);
+    } else if (this.currentScene instanceof Level) {
+      (this.currentScene as Level).handleClick(x, y);
     }
   }
 
