@@ -371,8 +371,8 @@ export default class Level extends Scene {
         (effect: AttackEffect) => !effect.isDone()
       );
 
-      // Check if boss is shaking screen and spawn armored skeletons (level 3 only)
-      if (this.floorNumber === 3 && !this.bossArmoredSpawned) {
+      // Check if boss is shaking screen and spawn armored skeletons (level 4 - boss level)
+      if (this.floorNumber === 4 && !this.bossArmoredSpawned) {
         for (const enemy of this.enemies) {
           if (enemy instanceof Boss && enemy.isScreenShakeActive()) {
             this.spawnEnemy('Armored', new Vector2(15, 12));
@@ -560,10 +560,10 @@ export default class Level extends Scene {
    */
   public override getNextScene(): Scene | null {
     if (this.player && this.player.getCurrentHealth() <= 0) {
-      return new SceneLose(new Vector2(608, 448));
+      return new SceneLose(new Vector2(608, 448), this.floorNumber);
     }
-    // Check if boss level is completed (floor 3 and all enemies dead)
-    if (this.floorNumber === 3 && this.areAllEnemiesDead()) {
+    // Check if boss level is completed (floor 4 and all enemies dead)
+    if (this.floorNumber === 4 && this.areAllEnemiesDead()) {
       return new SceneWin(this.boardSize);
     }
     // Debug skip level
