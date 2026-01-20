@@ -4,6 +4,7 @@ import Vector2 from '../Vector2.js';
 import { CollisionDetection } from '../CollisionDetection.js';
 import Scene from './Scene.js';
 import SceneLose from './SceneLose.js';
+import SceneWin from './SceneWin.js';
 import Player from '../Entities/Player.js';
 import Enemy from '../Entities/Enemy.js';
 import Arrow from '../Entities/Arrow.js';
@@ -61,16 +62,18 @@ export default class Level extends Scene {
     super(boardSize);
     this.floorNumber = floorNumber;
     this.keyListener = new KeyListener();
-    
+
     // Load floor data based on floor number
-    if (floorNumber === 3) {
+    if (floorNumber === 4) {
       this.floorData = new Floor2();
+    } else if (floorNumber === 3) {
+      this.floorData = new Floor1();
     } else if (floorNumber === 2) {
       this.floorData = new Floor3();
     } else {
-      this.floorData = new Floor1();
+      this.floorData = new Floor2();
     }
-    
+
     this.heartImage = CanvasRenderer.loadNewImage('assets/pixelHeart.png');
     this.keyImage = CanvasRenderer.loadNewImage('assets/Key.png');
     this.keyOutlineImage = CanvasRenderer.loadNewImage('assets/KeyOutline.png');
@@ -85,20 +88,25 @@ export default class Level extends Scene {
     let spawnGridPos: Vector2;
     let chestPos: Vector2;
     let doorPos: Vector2;
-    if (floorNumber === 3) {
+    if (floorNumber === 4) { // Floor2
       spawnGridPos = new Vector2(19, 14);
       chestPos = new Vector2(-10, -10);
       doorPos = new Vector2(-10, 0);
-    } else if (floorNumber === 2) {
-      spawnGridPos = new Vector2(19, 14);
-      chestPos = new Vector2(28, 10);
-      doorPos = new Vector2(10.5, 5.5);
-    } else {
+    } else if (floorNumber === 3) { // Floor1
       spawnGridPos = new Vector2(18.5, 22.5);
       chestPos = new Vector2(31.7, 13);
       doorPos = new Vector2(26.5, 5.5);
+    } else if (floorNumber === 2) { // Floor3
+      spawnGridPos = new Vector2(19, 14);
+      chestPos = new Vector2(28, 10);
+      doorPos = new Vector2(10.5, 5.5);
+    } else { // Floor2 (again)
+      spawnGridPos = new Vector2(19, 14);
+      chestPos = new Vector2(10, 10);
+      doorPos = new Vector2(18.5, 5);
     }
-    
+
+
     this.player = new Player(
       this.grid,
       spawnGridPos,
@@ -121,17 +129,21 @@ export default class Level extends Scene {
    */
   private spawnInitialEnemies(): void {
     if (this.floorNumber === 1) {
-      // Level 1: 2 slimes
-      this.spawnEnemy('Blob', new Vector2(10, 7));
+      // Level 1: 1 slimes
+      this.spawnEnemy('Blob', new Vector2(10, 12));
+    }
+    if (this.floorNumber === 2) {
+      // Level 2: 2 slimes
+      this.spawnEnemy('Blob', new Vector2(8, 12));
       this.spawnEnemy('Blob', new Vector2(25, 10));
-    } else if (this.floorNumber === 2) {
-      // Level 2: 2 skeletons, 2 archers, 1 armored
-      this.spawnEnemy('Skeleton', new Vector2(7, 15));
-      this.spawnEnemy('Skeleton', new Vector2(30, 9));
-      this.spawnEnemy('Archer', new Vector2(7, 19));
-      this.spawnEnemy('Archer', new Vector2(30, 19));
-      this.spawnEnemy('Armored', new Vector2(19, 8));
     } else if (this.floorNumber === 3) {
+      // Level 3: 2 skeletons, 2 archers, 1 armored
+      this.spawnEnemy('Skeleton', new Vector2(7, 11));
+      this.spawnEnemy('Skeleton', new Vector2(28, 9));
+      this.spawnEnemy('Archer', new Vector2(8, 16));
+      // this.spawnEnemy('Archer', new Vector2(27, 16));
+      this.spawnEnemy('Armored', new Vector2(19, 10));
+    } else if (this.floorNumber === 4) {
       // Level 3: Boss only
       this.spawnEnemy('Boss', new Vector2(19, 12));
     }
@@ -439,7 +451,11 @@ export default class Level extends Scene {
     // Restore context (remove shake transform)
     ctx.restore();
 
-    // ctx.drawImage(this.floorData.getForeground(), 0, 0, renderW, renderH);
+    // Only draw foreground if it exists (e.g., not for Floor2)
+    const fg: HTMLImageElement | null = this.floorData.getForeground();
+    if (fg) {
+      ctx.drawImage(fg, 0, 0, renderW, renderH);
+    }
   }
 
   private drawHearts(ctx: CanvasRenderingContext2D): void {
@@ -540,11 +556,15 @@ export default class Level extends Scene {
 
   /**
    * Gets the next scene
-   * @returns SceneLose if player is dead, next Level if door entered or debug skip, otherwise null
+   * @returns SceneLose if player is dead, SceneWin if boss killed, next Level if door entered or debug skip, otherwise null
    */
   public override getNextScene(): Scene | null {
     if (this.player && this.player.getCurrentHealth() <= 0) {
       return new SceneLose(new Vector2(608, 448));
+    }
+    // Check if boss level is completed (floor 3 and all enemies dead)
+    if (this.floorNumber === 3 && this.areAllEnemiesDead()) {
+      return new SceneWin(this.boardSize);
     }
     // Debug skip level
     if (this.debugSkipLevel) {
