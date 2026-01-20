@@ -59,6 +59,10 @@ export default class Level extends Scene {
 
   private bossArmoredSpawned: boolean = false;
 
+  private debugSkipLevel: boolean = false;
+
+  private static readonly DEBUG_MODE: boolean = true; // Set to false before release
+
   public constructor(boardSize: Vector2, floorNumber: number = 1) {
     super(boardSize);
     this.floorNumber = floorNumber;
@@ -125,11 +129,11 @@ export default class Level extends Scene {
   private spawnInitialEnemies(): void {
     if (this.floorNumber === 1) {
       // Level 1: 2 slimes
-      this.spawnEnemy('Blob', new Vector2(10, 12));
+      this.spawnEnemy('Blob', new Vector2(10, 7));
       this.spawnEnemy('Blob', new Vector2(25, 10));
     } else if (this.floorNumber === 2) {
       // Level 2: 2 skeletons, 2 archers, 1 armored
-      this.spawnEnemy('Skeleton', new Vector2(7, 9));
+      this.spawnEnemy('Skeleton', new Vector2(7, 15));
       this.spawnEnemy('Skeleton', new Vector2(30, 9));
       this.spawnEnemy('Archer', new Vector2(7, 19));
       this.spawnEnemy('Archer', new Vector2(30, 19));
@@ -530,18 +534,28 @@ export default class Level extends Scene {
   }
 
   /**
-   * Processes input for the level (currently not implemented)
+   * Processes input for the level
+   * @param keyListener - The key listener (optional, uses internal if not provided)
    */
   // eslint-disable-next-line class-methods-use-this
-  public override processInput(): void {}
+  public override processInput(): void {
+    // Debug: Press N to skip to next level
+    if (Level.DEBUG_MODE && this.keyListener.keyPressed(KeyListener.KEY_N)) {
+      this.debugSkipLevel = true;
+    }
+  }
 
   /**
    * Gets the next scene
-   * @returns SceneLose if player is dead, next Level if door entered, otherwise null
+   * @returns SceneLose if player is dead, next Level if door entered or debug skip, otherwise null
    */
   public override getNextScene(): Scene | null {
     if (this.player && this.player.getCurrentHealth() <= 0) {
       return new SceneLose(new Vector2(608, 448));
+    }
+    // Debug skip level
+    if (this.debugSkipLevel) {
+      return new Level(this.boardSize, this.floorNumber + 1);
     }
     // Transition to next floor when player enters door with key
     if (this.door.hasPlayerEntered()) {
