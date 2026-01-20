@@ -5,6 +5,7 @@ import Scene from './Scenes/Scene.js';
 import SceneStart from './Scenes/SceneStart.js';
 import SceneLose from './Scenes/SceneLose.js';
 import SceneCredits from './Scenes/SceneCredits.js';
+import SceneWin from './Scenes/SceneWin.js';
 import Vector2 from './Vector2.js';
 
 export default class SceneGame extends Game {
@@ -66,6 +67,13 @@ export default class SceneGame extends Game {
       body.style.backgroundPosition = 'center center';
       body.style.backgroundRepeat = 'no-repeat';
       if (creditsButton) creditsButton.style.display = 'block';
+    } else if (this.currentScene instanceof SceneWin) {
+      this.canvas.style.objectFit = 'fill';
+      body.style.backgroundImage = "url('assets/endscreen.png')";
+      body.style.backgroundSize = '100% 100%';
+      body.style.backgroundPosition = 'center center';
+      body.style.backgroundRepeat = 'no-repeat';
+      if (creditsButton) creditsButton.style.display = 'none';
     } else {
       this.canvas.style.objectFit = 'contain';
       body.style.backgroundImage = '';

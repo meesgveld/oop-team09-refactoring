@@ -4,6 +4,7 @@ import Vector2 from '../Vector2.js';
 import { CollisionDetection } from '../CollisionDetection.js';
 import Scene from './Scene.js';
 import SceneLose from './SceneLose.js';
+import SceneWin from './SceneWin.js';
 import Player from '../Entities/Player.js';
 import Enemy from '../Entities/Enemy.js';
 import Arrow from '../Entities/Arrow.js';
@@ -67,7 +68,7 @@ export default class Level extends Scene {
     super(boardSize);
     this.floorNumber = floorNumber;
     this.keyListener = new KeyListener();
-    
+
     // Load floor data based on floor number
     if (floorNumber === 3) {
       this.floorData = new Floor2();
@@ -76,7 +77,7 @@ export default class Level extends Scene {
     } else {
       this.floorData = new Floor1();
     }
-    
+
     this.heartImage = CanvasRenderer.loadNewImage('assets/pixelHeart.png');
     this.keyImage = CanvasRenderer.loadNewImage('assets/Key.png');
     this.keyOutlineImage = CanvasRenderer.loadNewImage('assets/KeyOutline.png');
@@ -104,7 +105,7 @@ export default class Level extends Scene {
       chestPos = new Vector2(31.7, 13);
       doorPos = new Vector2(26.5, 5.5);
     }
-    
+
     this.player = new Player(
       this.grid,
       spawnGridPos,
@@ -546,11 +547,15 @@ export default class Level extends Scene {
 
   /**
    * Gets the next scene
-   * @returns SceneLose if player is dead, next Level if door entered or debug skip, otherwise null
+   * @returns SceneLose if player is dead, SceneWin if boss killed, next Level if door entered or debug skip, otherwise null
    */
   public override getNextScene(): Scene | null {
     if (this.player && this.player.getCurrentHealth() <= 0) {
       return new SceneLose(new Vector2(608, 448));
+    }
+    // Check if boss level is completed (floor 3 and all enemies dead)
+    if (this.floorNumber === 3 && this.areAllEnemiesDead()) {
+      return new SceneWin(this.boardSize);
     }
     // Debug skip level
     if (this.debugSkipLevel) {
