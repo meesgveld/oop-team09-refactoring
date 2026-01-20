@@ -1,24 +1,36 @@
 export default abstract class Game {
   public static readonly STATE_IDLE: number = 0;
+
   public static readonly STATE_STARTING: number = 1;
+
   public static readonly STATE_RUNNING: number = 2;
+
   public static readonly STATE_STOPPING: number = 3;
 
   public static readonly NORMAL_MODE: number = 0;
+
   public static readonly PLAY_CATCH_UP: number = 1;
 
   protected canvas: HTMLCanvasElement;
+
   protected ctx: CanvasRenderingContext2D;
 
   private mode: number;
+
   private state: number;
+
   private previousElapsed: number = 0;
+
   private gameStart: number = 0;
+
   private frameEnd: number = 0;
 
   public gameTime: number = 0;
+
   public frameCount: number = 0;
+
   public fps: number = 0;
+
   public load: number = 0;
 
   public constructor(canvas: HTMLCanvasElement, mode: number = Game.NORMAL_MODE) {
@@ -44,6 +56,9 @@ export default abstract class Game {
   public abstract update(delta: number): boolean;
   public abstract render(): void;
 
+  /**
+   * Starts the game loop if the game is currently idle.
+   */
   public start(): void {
     if (this.state === Game.STATE_IDLE) {
       this.state = Game.STATE_STARTING;
@@ -56,10 +71,18 @@ export default abstract class Game {
     }
   }
 
+  /**
+   * Stops the game by setting its state to stopping.
+   */
   public stop(): void {
     this.state = Game.STATE_STOPPING;
   }
 
+  /**
+   * Checks if the game is currently in the specified state.
+   * @param state - The state to check against the current game state.
+   * @returns True if the game is in the specified state, otherwise false.
+   */
   public isInState(state: number): boolean {
     return this.state === state;
   }

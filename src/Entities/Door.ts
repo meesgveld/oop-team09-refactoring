@@ -10,6 +10,10 @@ export default class Door {
     this.position = position;
   }
 
+  /**
+   * Updates the door state based on the player's position and key status.
+   * @param player The player to check for entry and key possession.
+   */
   public update(player: Player): void {
     if (this.playerEntered) {
       return;
@@ -28,6 +32,10 @@ export default class Door {
     }
   }
 
+  /**
+   * Returns whether the player has entered the door.
+   * @returns True if the player has entered the door, otherwise false.
+   */
   public hasPlayerEntered(): boolean {
     return this.playerEntered;
   }

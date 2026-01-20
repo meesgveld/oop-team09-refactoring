@@ -121,17 +121,17 @@ export class CollisionDetection {
     pos2: Vector2,
     size2: Vector2
   ): boolean {
-  const left1: number = pos1.x - size1.x / 2;
-  const right1: number = pos1.x + size1.x / 2;
-  const top1: number = pos1.y - size1.y / 2;
-  const bottom1: number = pos1.y + size1.y / 2;
+    const left1: number = pos1.x - size1.x / 2;
+    const right1: number = pos1.x + size1.x / 2;
+    const top1: number = pos1.y - size1.y / 2;
+    const bottom1: number = pos1.y + size1.y / 2;
 
-  const left2: number = pos2.x - size2.x / 2;
-  const right2: number = pos2.x + size2.x / 2;
-  const top2: number = pos2.y - size2.y / 2;
-  const bottom2: number = pos2.y + size2.y / 2;
+    const left2: number = pos2.x - size2.x / 2;
+    const right2: number = pos2.x + size2.x / 2;
+    const top2: number = pos2.y - size2.y / 2;
+    const bottom2: number = pos2.y + size2.y / 2;
 
-  return !(left1 > right2 || right1 < left2 || top1 > bottom2 || bottom1 < top2);
+    return !(left1 > right2 || right1 < left2 || top1 > bottom2 || bottom1 < top2);
   }
 
   /**
