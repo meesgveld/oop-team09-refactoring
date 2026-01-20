@@ -21,6 +21,8 @@ export default class Blob extends Enemy {
   // restored Animation State Control
   private currentAction: 'idle' | 'walk' | 'attack01' | 'attack02' | 'hurt' | 'death' | 'finished' = 'idle';
 
+  private facingRight: boolean = false;
+
   public constructor(position: Vector2, size: 'large' | 'small' = 'large') {
     super(position, new Vector2(0, 0), 16, 16, 1, 1, 1, 1);
     this.blobSize = size;
@@ -96,6 +98,13 @@ export default class Blob extends Enemy {
    * @param targetPosition - The position to move towards
    */
   public override pursue(targetPosition: Vector2): void {
+    // Update facing direction based on target position
+    if (targetPosition.x < this.position.x) {
+      this.facingRight = false;
+    } else if (targetPosition.x > this.position.x) {
+      this.facingRight = true;
+    }
+
     // Only pursue if not locked in an animation
     if (this.currentAction === 'hurt' || this.currentAction === 'death' || this.isFrozen()) {
       return;
@@ -192,14 +201,32 @@ export default class Blob extends Enemy {
     const sourceX: number = Math.floor(this.sprite.x) + padding;
     const sourceY: number = padding;
 
+    ctx.save();
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(
-      this.sprite.image,
-      sourceX, sourceY,
-      sourceSize, sourceSize, // Use larger size for attack animations
-      drawX, drawY,
-      drawSize, drawSize, // Scale up during attacks
-    );
+
+    if (!this.facingRight) {
+      const centerX: number = drawX + (drawSize / 2);
+      const centerY: number = drawY + (drawSize / 2);
+      ctx.translate(centerX, centerY);
+      ctx.scale(-1, 1);
+      ctx.drawImage(
+        this.sprite.image,
+        sourceX, sourceY,
+        sourceSize, sourceSize,
+        -drawSize / 2, -drawSize / 2,
+        drawSize, drawSize
+      );
+    } else {
+      ctx.drawImage(
+        this.sprite.image,
+        sourceX, sourceY,
+        sourceSize, sourceSize,
+        drawX, drawY,
+        drawSize, drawSize
+      );
+    }
+
+    ctx.restore();
     super.render(ctx);
   }
 

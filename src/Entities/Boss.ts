@@ -40,7 +40,7 @@ export default class Boss extends Enemy {
 
   private screenShakeIntensity: number = 5;
 
-  private facingRight: boolean = true;
+  private facingRight: boolean = false;
 
   public constructor(position: Vector2) {
     super(position, new Vector2(0, 0), 24, 24, 10, 1, 0.5, 2); // 10 hit points, slow speed

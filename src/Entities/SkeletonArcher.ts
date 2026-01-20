@@ -23,7 +23,7 @@ export default class SkeletonArcher extends Enemy {
 
   private currentFrame: number = 0;
 
-  private facingRight: boolean = true;
+  private facingRight: boolean = false;
 
   public constructor(position: Vector2) {
     super(position, new Vector2(0, 0), 16, 16, 1, 6, 0.75, 1); // attackRange = 6
