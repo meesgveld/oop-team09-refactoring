@@ -61,11 +61,11 @@ export default class SceneGame extends Game {
       if (creditsButton) creditsButton.style.display = 'none';
     } else if (this.currentScene instanceof SceneCredits) {
       this.canvas.style.objectFit = 'fill';
-      body.style.backgroundImage = "url('assets/credits.png')";
+      body.style.backgroundImage = "url('assets/creditsscreen.png')";
       body.style.backgroundSize = '100% 100%';
       body.style.backgroundPosition = 'center center';
       body.style.backgroundRepeat = 'no-repeat';
-      if (creditsButton) creditsButton.style.display = 'none';
+      if (creditsButton) creditsButton.style.display = 'block';
     } else {
       this.canvas.style.objectFit = 'contain';
       body.style.backgroundImage = '';
@@ -79,6 +79,8 @@ export default class SceneGame extends Game {
   public handleCreditsButtonClick(): void {
     if (this.currentScene instanceof SceneStart) {
       (this.currentScene as SceneStart).openCreditsFromUi();
+    } else if (this.currentScene instanceof SceneCredits) {
+      (this.currentScene as SceneCredits).goBackFromUi();
     }
   }
 

@@ -14,13 +14,11 @@ export default class SceneCredits extends Scene {
     this.goBack = false;
 
     this.creditsImage = new Image();
-    this.creditsImage.src = 'assets/credits.png';
+    this.creditsImage.src = 'assets/creditsscreen.png';
   }
 
   public processInput(keyListener: KeyListener): void {
-    if (keyListener.keyPressed(KeyListener.KEY_SPACE)) {
-      this.goBack = true;
-    }
+    // Navigation handled via HTML credits button only
   }
 
   public update(delta: number): void {
@@ -37,5 +35,9 @@ export default class SceneCredits extends Scene {
   public render(canvas: HTMLCanvasElement): void {
     const ctx: CanvasRenderingContext2D = canvas.getContext('2d') as CanvasRenderingContext2D;
     // Background is provided by the HTML body (full-screen image).
+  }
+
+  public goBackFromUi(): void {
+    this.goBack = true;
   }
 }
