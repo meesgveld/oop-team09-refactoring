@@ -3,7 +3,7 @@ import Vector2 from '../Vector2.js';
 import type Equation from '../MathLogic/Equation.js';
 import type Grid from '../Grid.js';
 
-export default class Enemy extends LivingEntity {
+export default abstract class Enemy extends LivingEntity {
   protected attackRange: number;
 
   protected activeEquation: Equation | null = null;
@@ -342,8 +342,5 @@ export default class Enemy extends LivingEntity {
    * Makes the enemy pursue a target position
    * @param targetPosition - The position to pursue
    */
-  public pursue(targetPosition: Vector2): void {
-    this.velocity.setDirectionFromTo(this.position, targetPosition);
-    this.velocity.scaleInPlace(this.speed);
-  }
+  public abstract pursue(targetPosition: Vector2): void;
 }

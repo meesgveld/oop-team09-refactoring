@@ -12,8 +12,6 @@ export default class ArmoredSkeleton extends Enemy {
 
   private currentAction: 'idle' | 'walk' | 'attack' | 'hurt' | 'death' = 'idle';
 
-  private hitPoints: number = 3;
-
   private readonly sourceFrameWidth: number = 100;
 
   private readonly zoomSize: number = 64;
@@ -112,19 +110,13 @@ export default class ArmoredSkeleton extends Enemy {
     }
   }
 
-  public getHitPoints(): number {
-    return this.hitPoints;
-  }
-
   /**
    * Applies damage to the armored skeleton
    * @param amount - Amount of damage to apply
    */
   public override takeDamage(amount: number): void {
-    this.hitPoints -= amount;
-    if (this.hitPoints <= 0) {
-      this.isDead = true;
-      this.currentHealth = 0;
+    super.takeDamage(amount);
+    if (this.isDead) {
       this.triggerDeath();
     } else {
       this.triggerHurt();
@@ -152,8 +144,6 @@ export default class ArmoredSkeleton extends Enemy {
     } else if (this.currentAction === 'death') {
       row = 5; // 6th row (0-indexed)
     }
-
-    this.sprite.y = row * 100;
 
     this.sprite.y = row * 100;
 
@@ -225,8 +215,8 @@ export default class ArmoredSkeleton extends Enemy {
     const x: number = this.position.x * ts;
     const y: number = this.position.y * ts - 20;
 
-    for (let i: number = 0; i < 3; i++) {
-      ctx.fillStyle = i < this.hitPoints ? '#ff0000' : '#33333300';
+    for (let i: number = 0; i < this.maxHealth; i++) {
+      ctx.fillStyle = i < this.currentHealth ? '#ff0000' : '#33333300';
       ctx.fillRect(x + 2 + (i * 5), y, 4, 4);
     }
   }

@@ -4,6 +4,7 @@ import Vector2 from '../Vector2.js';
 import { CollisionDetection } from '../CollisionDetection.js';
 import Scene from './Scene.js';
 import SceneLose from './SceneLose.js';
+import SceneWin from './SceneWin.js';
 import Player from '../Entities/Player.js';
 import Enemy from '../Entities/Enemy.js';
 import Arrow from '../Entities/Arrow.js';
@@ -60,6 +61,10 @@ export default class Level extends Scene {
 
   private bossArmoredSpawned: boolean = false;
 
+  private debugSkipLevel: boolean = false;
+
+  private static readonly DEBUG_MODE: boolean = true; // Set to false before release
+
   public constructor(boardSize: Vector2, floorNumber: number = 1) {
     super(boardSize);
     this.floorNumber = floorNumber;
@@ -113,7 +118,6 @@ export default class Level extends Scene {
       this.grid,
       spawnGridPos,
       new Vector2(0, 0),
-      boardSize,
       3,
       4,
       this.keyListener
@@ -546,18 +550,32 @@ export default class Level extends Scene {
   }
 
   /**
-   * Processes input for the level (currently not implemented)
+   * Processes input for the level
+   * @param keyListener - The key listener (optional, uses internal if not provided)
    */
   // eslint-disable-next-line class-methods-use-this
-  public override processInput(): void { }
+  public override processInput(): void {
+    // Debug: Press N to skip to next level
+    if (Level.DEBUG_MODE && this.keyListener.keyPressed(KeyListener.KEY_N)) {
+      this.debugSkipLevel = true;
+    }
+  }
 
   /**
    * Gets the next scene
-   * @returns SceneLose if player is dead, next Level if door entered, otherwise null
+   * @returns SceneLose if player is dead, SceneWin if boss killed, next Level if door entered or debug skip, otherwise null
    */
   public override getNextScene(): Scene | null {
     if (this.player && this.player.getCurrentHealth() <= 0) {
       return new SceneLose(new Vector2(608, 448));
+    }
+    // Check if boss level is completed (floor 3 and all enemies dead)
+    if (this.floorNumber === 3 && this.areAllEnemiesDead()) {
+      return new SceneWin(this.boardSize);
+    }
+    // Debug skip level
+    if (this.debugSkipLevel) {
+      return new Level(this.boardSize, this.floorNumber + 1);
     }
     // Transition to next floor when player enters door with key
     if (this.door.hasPlayerEntered()) {

@@ -55,7 +55,6 @@ export default class Player extends LivingEntity {
     grid: Grid,
     position: Vector2,
     velocity: Vector2,
-    worldSize: Vector2,
     maxHealth: number,
     moveSpeed: number,
     keyListener: KeyListener,
@@ -126,18 +125,18 @@ export default class Player extends LivingEntity {
     let dx: number = 0;
     let dy: number = 0;
 
-    // Get input direction
-    if (this.keyListener.isKeyDown(KeyListener.KEY_W)) {
+    // Get input direction (WASD and Arrow Keys)
+    if (this.keyListener.isKeyDown(KeyListener.KEY_W) || this.keyListener.isKeyDown(KeyListener.KEY_UP)) {
       dy = -1;
     }
-    if (this.keyListener.isKeyDown(KeyListener.KEY_S)) {
+    if (this.keyListener.isKeyDown(KeyListener.KEY_S) || this.keyListener.isKeyDown(KeyListener.KEY_DOWN)) {
       dy = 1;
     }
-    if (this.keyListener.isKeyDown(KeyListener.KEY_A)) {
+    if (this.keyListener.isKeyDown(KeyListener.KEY_A) || this.keyListener.isKeyDown(KeyListener.KEY_LEFT)) {
       dx = -1;
       this.facingRight = false;
     }
-    if (this.keyListener.isKeyDown(KeyListener.KEY_D)) {
+    if (this.keyListener.isKeyDown(KeyListener.KEY_D) || this.keyListener.isKeyDown(KeyListener.KEY_RIGHT)) {
       dx = 1;
       this.facingRight = true;
     }
