@@ -49,6 +49,10 @@ export default class Level extends Scene {
 
   private heartImage: HTMLImageElement;
 
+  private keyImage: HTMLImageElement;
+
+  private keyOutlineImage: HTMLImageElement;
+
   private chest: Chest;
 
   private door: Door;
@@ -70,6 +74,8 @@ export default class Level extends Scene {
     }
     
     this.heartImage = CanvasRenderer.loadNewImage('assets/pixelHeart.png');
+    this.keyImage = CanvasRenderer.loadNewImage('assets/Key.png');
+    this.keyOutlineImage = CanvasRenderer.loadNewImage('assets/KeyOutline.png');
 
     this.grid = new Grid(
       this.floorData.getColumns(),
@@ -83,7 +89,7 @@ export default class Level extends Scene {
     let doorPos: Vector2;
     if (floorNumber === 3) {
       spawnGridPos = new Vector2(19, 14);
-      chestPos = new Vector2(-10, 0);
+      chestPos = new Vector2(-10, -10);
       doorPos = new Vector2(-10, 0);
     } else if (floorNumber === 2) {
       spawnGridPos = new Vector2(19, 14);
@@ -430,6 +436,9 @@ export default class Level extends Scene {
     // Draw hearts
     this.drawHearts(ctx);
 
+    // Draw key indicator
+    this.drawKeyIndicator(ctx);
+
     // Restore context (remove shake transform)
     ctx.restore();
 
@@ -465,11 +474,27 @@ export default class Level extends Scene {
     }
   }
 
+  private drawKeyIndicator(ctx: CanvasRenderingContext2D): void {
+    if (!this.player) {
+      return;
+    }
+
+    const keySize: number = 54;
+    const x: number = 1;
+    const y: number = 38;
+
+    if (this.player.hasCollectedKey()) {
+      ctx.drawImage(this.keyImage, x, y, keySize, keySize);
+    } else {
+      ctx.drawImage(this.keyOutlineImage, x, y, keySize, keySize);
+    }
+  }
+
   /**
    * Separates overlapping enemies by pushing them slightly apart
    */
   private separateOverlappingEnemies(): void {
-    const separationDistance: number = 1.8; // Minimum distance between enemies (increased by 200%)
+    const separationDistance: number = 1.8;
 
     for (let i: number = 0; i < this.enemies.length; i++) {
       for (let j: number = i + 1; j < this.enemies.length; j++) {
