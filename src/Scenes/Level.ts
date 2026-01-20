@@ -16,7 +16,9 @@ import Boss from '../Entities/Boss.js';
 import AttackEffect from '../Entities/AttackEffect.js';
 import Grid from '../Grid.js';
 import Floor1 from '../Scenes/TowerFloor1.js';
+import Floor3 from './TowerFloor3.js';
 import EquationGenerator, { OPERATORS } from '../MathLogic/EquationGenerator.js';
+import Floor2 from '../Scenes/TowerFloor2.js';
 
 export default class Level extends Scene {
   private player: Player | null;
@@ -55,7 +57,7 @@ export default class Level extends Scene {
       this.floorData.getCollisions()
     );
 
-    const spawnGridPos: Vector2 = new Vector2(7, 8);
+    const spawnGridPos: Vector2 = new Vector2(18.5, 22);
     const worldSize: Vector2 = new Vector2(this.floorData.getColumns(), this.floorData.getRows());
 
     this.player = new Player(
@@ -327,7 +329,7 @@ export default class Level extends Scene {
     // Draw hearts (after restore so they're not affected by shake)
     this.drawHearts(ctx);
 
-    // ctx.drawImage(this.floorData.getForeground(), 0, 0, renderW, renderH);
+    ctx.drawImage(this.floorData.getForeground(), 0, 0, renderW, renderH);
   }
 
   private drawHearts(ctx: CanvasRenderingContext2D): void {
