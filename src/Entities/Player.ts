@@ -4,6 +4,7 @@ import KeyListener from '../KeyListener.js';
 import Sprite from '../Sprite.js';
 import Grid from '../Grid.js';
 import CanvasRenderer from '../CanvasRenderer.js';
+import InputMode from '../InputMode.js';
 
 export default class Player extends LivingEntity {
   private grid: Grid;
@@ -230,6 +231,13 @@ export default class Player extends LivingEntity {
   }
 
   private handleNumberInput(): void {
+    // In drawing mode, skip all keyboard input for digits/enter/backspace
+    // Digits come from DrawingCanvas, auto-submit checks in Level, backspace via UI button
+    if (InputMode.isDrawing()) {
+      return;
+    }
+
+    // Keyboard mode: handle digit keys
     const digitKeys: string[] = [
       KeyListener.KEY_0, KeyListener.KEY_1, KeyListener.KEY_2,
       KeyListener.KEY_3, KeyListener.KEY_4, KeyListener.KEY_5,
@@ -382,6 +390,31 @@ export default class Player extends LivingEntity {
 
   public clearInput(): void {
     this.currentInput = '';
+  }
+
+  /**
+   * Appends a digit to the current input (used by DrawingCanvas)
+   * @param digit - The digit to append
+   */
+  public appendDigit(digit: string): void {
+    this.currentInput += digit;
+  }
+
+  /**
+   * Deletes the last digit from the current input (used by backspace button)
+   */
+  public deleteLastDigit(): void {
+    this.currentInput = this.currentInput.slice(0, -1);
+  }
+
+  /**
+   * Submits the current answer (used when in drawing mode)
+   */
+  public submitAnswer(): void {
+    if (this.currentInput.length > 0) {
+      this.answerSubmitted = true;
+      this.triggerAttack();
+    }
   }
 
   public wasAnswerSubmitted(): boolean {

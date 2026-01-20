@@ -22,6 +22,8 @@ import Floor1 from '../Scenes/TowerFloor1.js';
 import Floor2 from '../Scenes/TowerFloor2.js';
 import Floor3 from '../Scenes/TowerFloor3.js';
 import EquationGenerator, { OPERATORS } from '../MathLogic/EquationGenerator.js';
+import DrawingCanvas from '../DrawingCanvas.js';
+import InputMode from '../InputMode.js';
 
 export default class Level extends Scene {
   private player: Player | null;
@@ -55,6 +57,8 @@ export default class Level extends Scene {
   private bossArmoredSpawned: boolean = false;
 
   private debugSkipLevel: boolean = false;
+
+  private drawingCanvas: DrawingCanvas | null = null;
 
   private static readonly DEBUG_MODE: boolean = true; // Set to false before release
 
@@ -229,6 +233,16 @@ export default class Level extends Scene {
 
       // Separate enemies that are overlapping
       this.separateOverlappingEnemies();
+
+      // In drawing mode, auto-submit if current input matches any enemy's answer
+      if (InputMode.isDrawing() && this.player.getCurrentInput().length > 0) {
+        for (const enemy of this.enemies) {
+          if (!enemy.isDead && enemy.validateAnswer(this.player.getCurrentInput())) {
+            this.player.submitAnswer();
+            break;
+          }
+        }
+      }
 
       // Check if player submitted an answer
       if (this.player.wasAnswerSubmitted()) {
@@ -456,6 +470,40 @@ export default class Level extends Scene {
     if (fg) {
       ctx.drawImage(fg, 0, 0, renderW, renderH);
     }
+
+    // Initialize and render drawing canvas if in drawing mode
+    if (InputMode.isDrawing()) {
+      if (!this.drawingCanvas) {
+        this.drawingCanvas = new DrawingCanvas(canvas);
+        this.drawingCanvas.setSubmitCallback((digit: string) => {
+          if (this.player) {
+            this.player.appendDigit(digit);
+          }
+        });
+        this.drawingCanvas.setBackspaceCallback(() => {
+          if (this.player) {
+            this.player.deleteLastDigit();
+          }
+        });
+      }
+      this.drawingCanvas.render();
+    }
+  }
+
+  /**
+   * Handles mouse click events for the level
+   * @param x - X coordinate in canvas space
+   * @param y - Y coordinate in canvas space
+   * @returns true if the click was handled
+   */
+  public handleClick(x: number, y: number): boolean {
+    // Check if drawing canvas should handle the click (backspace button)
+    if (InputMode.isDrawing() && this.drawingCanvas) {
+      if (this.drawingCanvas.handleClick(x, y)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private drawHearts(ctx: CanvasRenderingContext2D): void {
