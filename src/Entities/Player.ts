@@ -55,7 +55,6 @@ export default class Player extends LivingEntity {
     grid: Grid,
     position: Vector2,
     velocity: Vector2,
-    worldSize: Vector2,
     maxHealth: number,
     moveSpeed: number,
     keyListener: KeyListener,

@@ -109,7 +109,6 @@ export default class Level extends Scene {
       this.grid,
       spawnGridPos,
       new Vector2(0, 0),
-      boardSize,
       3,
       4,
       this.keyListener

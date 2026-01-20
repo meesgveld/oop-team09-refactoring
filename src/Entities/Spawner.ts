@@ -16,7 +16,6 @@ export default class Spawner {
     private remainingEnemySpawns: number,
     private keyListener: KeyListener,
     private playerSpawnPosition: Vector2,
-    private worldSize: Vector2,
     private grid: Grid,
     private minDistance: number = 4,
     private maxDistance: number = 8,
@@ -36,7 +35,6 @@ export default class Spawner {
       this.grid,
       new Vector2(this.playerSpawnPosition.x, this.playerSpawnPosition.y),
       new Vector2(0, 0),
-      this.worldSize,
       3,
       4,
       this.keyListener
