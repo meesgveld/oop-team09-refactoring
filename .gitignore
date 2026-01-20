@@ -1,4 +1,3 @@
-build/
 node_modules/
 dist/
 *.log
@@ -158,8 +157,6 @@ $RECYCLE.BIN/
 
 # End of https://www.gitignore.io/api/osx,node,linux,macos,windows,vagrant,intellij,visualstudiocode
 
-# Don't commit build artifacts either
-build/
 
 # drawio temp files
 *.drawio.bkp
