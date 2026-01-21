@@ -8,6 +8,7 @@ import SceneCredits from './Scenes/SceneCredits.js';
 import SceneWin from './Scenes/SceneWin.js';
 import Level from './Scenes/Level.js';
 import Vector2 from './Vector2.js';
+import InputMode from './InputMode.js';
 
 export default class SceneGame extends Game {
   protected override canvas: HTMLCanvasElement;
@@ -55,6 +56,11 @@ export default class SceneGame extends Game {
   private updateCanvasStyle(): void {
     const body: HTMLBodyElement = document.body as HTMLBodyElement;
     const creditsButton: HTMLButtonElement | null = document.getElementById('credits-button') as HTMLButtonElement | null;
+    const keyboardBtn: HTMLButtonElement | null = document.getElementById('keyboard-mode-btn') as HTMLButtonElement | null;
+    const pencilBtn: HTMLButtonElement | null = document.getElementById('pencil-mode-btn') as HTMLButtonElement | null;
+
+    // Update mode button visibility based on current mode
+    this.updateModeButtons();
 
     if (this.currentScene instanceof SceneStart) {
       this.canvas.style.objectFit = 'fill';
@@ -65,6 +71,16 @@ export default class SceneGame extends Game {
       if (creditsButton) {
         creditsButton.style.display = 'block';
       }
+      // Show mode button on start screen
+      if (keyboardBtn && pencilBtn) {
+        if (InputMode.isKeyboard()) {
+          keyboardBtn.style.display = 'block';
+          pencilBtn.style.display = 'none';
+        } else {
+          keyboardBtn.style.display = 'none';
+          pencilBtn.style.display = 'block';
+        }
+      }
     } else if (this.currentScene instanceof SceneLose) {
       this.canvas.style.objectFit = 'fill';
       body.style.backgroundImage = 'url(\'assets/restartscreen.png\')';
@@ -74,6 +90,9 @@ export default class SceneGame extends Game {
       if (creditsButton) {
         creditsButton.style.display = 'none';
       }
+      // Hide mode buttons
+      if (keyboardBtn) keyboardBtn.style.display = 'none';
+      if (pencilBtn) pencilBtn.style.display = 'none';
     } else if (this.currentScene instanceof SceneCredits) {
       this.canvas.style.objectFit = 'fill';
       body.style.backgroundImage = 'url(\'assets/creditsscreen.png\')';
@@ -83,6 +102,9 @@ export default class SceneGame extends Game {
       if (creditsButton) {
         creditsButton.style.display = 'block';
       }
+      // Hide mode buttons
+      if (keyboardBtn) keyboardBtn.style.display = 'none';
+      if (pencilBtn) pencilBtn.style.display = 'none';
     } else if (this.currentScene instanceof SceneWin) {
       this.canvas.style.objectFit = 'fill';
       body.style.backgroundImage = 'url(\'assets/endscreen.png\')';
@@ -92,6 +114,9 @@ export default class SceneGame extends Game {
       if (creditsButton) {
         creditsButton.style.display = 'none';
       }
+      // Hide mode buttons
+      if (keyboardBtn) keyboardBtn.style.display = 'none';
+      if (pencilBtn) pencilBtn.style.display = 'none';
     } else {
       this.canvas.style.objectFit = 'contain';
       body.style.backgroundImage = '';
@@ -100,6 +125,29 @@ export default class SceneGame extends Game {
       body.style.backgroundRepeat = '';
       if (creditsButton) {
         creditsButton.style.display = 'none';
+      }
+      // Hide mode buttons during gameplay
+      if (keyboardBtn) keyboardBtn.style.display = 'none';
+      if (pencilBtn) pencilBtn.style.display = 'none';
+    }
+  }
+
+  /**
+   * Updates the mode button visibility based on current input mode.
+   */
+  public updateModeButtons(): void {
+    const keyboardBtn: HTMLButtonElement | null = document.getElementById('keyboard-mode-btn') as HTMLButtonElement | null;
+    const pencilBtn: HTMLButtonElement | null = document.getElementById('pencil-mode-btn') as HTMLButtonElement | null;
+
+    if (this.currentScene instanceof SceneStart) {
+      if (keyboardBtn && pencilBtn) {
+        if (InputMode.isKeyboard()) {
+          keyboardBtn.style.display = 'block';
+          pencilBtn.style.display = 'none';
+        } else {
+          keyboardBtn.style.display = 'none';
+          pencilBtn.style.display = 'block';
+        }
       }
     }
   }
@@ -113,6 +161,14 @@ export default class SceneGame extends Game {
     } else if (this.currentScene instanceof SceneCredits) {
       (this.currentScene as SceneCredits).goBackFromUi();
     }
+  }
+
+  /**
+   * Handles the input mode toggle button click.
+   */
+  public handleModeButtonClick(): void {
+    InputMode.toggle();
+    this.updateModeButtons();
   }
 
   /**

@@ -17,6 +17,22 @@ if (creditsButtonElement) {
   });
 }
 
+// Wire HTML mode buttons to toggle input mode
+const keyboardModeBtn: HTMLButtonElement | null = document.getElementById('keyboard-mode-btn') as HTMLButtonElement | null;
+const pencilModeBtn: HTMLButtonElement | null = document.getElementById('pencil-mode-btn') as HTMLButtonElement | null;
+
+if (keyboardModeBtn) {
+  keyboardModeBtn.addEventListener('click', () => {
+    game.handleModeButtonClick();
+  });
+}
+
+if (pencilModeBtn) {
+  pencilModeBtn.addEventListener('click', () => {
+    game.handleModeButtonClick();
+  });
+}
+
 /**
  * Calculates correct canvas coordinates accounting for object-fit: contain
  * which may center the canvas content with empty space on sides.

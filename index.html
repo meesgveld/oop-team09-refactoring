@@ -21,7 +21,6 @@
         width: 100vw;
         height: 100vh;
         object-fit: contain;
-
         border: 2px solid #333;
     }
     #credits-button {
@@ -36,16 +35,42 @@
         background-color: transparent;
         border: none;
         cursor: pointer;
-        display: none; /* shown only on start scene */
+        display: none;
     }
     #credits-button:hover {
         background-image: url('assets/creditsbuttonhover.png');
+    }
+    .input-mode-btn {
+        position: absolute;
+        bottom: 2vh;
+        left: 2vw;
+        width: 200px;
+        height: 100px;
+        background-color: transparent;
+        background-size: 100% 100%;
+        background-position: center;
+        background-repeat: no-repeat;
+        border: none;
+        cursor: pointer;
+        display: none;
+        image-rendering: pixelated;
+    }
+    .input-mode-btn:hover {
+        opacity: 0.8;
+    }
+    #keyboard-mode-btn {
+        background-image: url('assets/keyboardicon.png');
+    }
+    #pencil-mode-btn {
+        background-image: url('assets/pencilicon.png');
     }
 </style>
     </head>
     <body>
         <canvas id="game"></canvas>
         <button id="credits-button"></button>
+        <button id="keyboard-mode-btn" class="input-mode-btn"></button>
+        <button id="pencil-mode-btn" class="input-mode-btn"></button>
         <script src="build/app.js" type="module"></script>
     </body>
 </html>
