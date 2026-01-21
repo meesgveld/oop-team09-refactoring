@@ -69,7 +69,7 @@ export default class Player extends LivingEntity {
     this.sprite = new Sprite(
       0, 0,
       this.sourceFrameWidth, 100,
-      CanvasRenderer.loadNewImage('assets/Mage-Sheet.png'),
+      CanvasRenderer.loadNewImage('assets/player/Mage-Sheet.png'),
     );
   }
 

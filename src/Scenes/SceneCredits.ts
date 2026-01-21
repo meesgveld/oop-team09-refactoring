@@ -12,7 +12,7 @@ export default class SceneCredits extends Scene {
     this.goBack = false;
 
     this.creditsImage = new Image();
-    this.creditsImage.src = 'assets/creditsscreen.png';
+    this.creditsImage.src = 'assets/ui/creditsscreen.png';
   }
 
   /**

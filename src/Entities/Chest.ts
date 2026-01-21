@@ -23,9 +23,9 @@ export default class Chest {
 
   public constructor(position: Vector2) {
     this.position = position;
-    this.closedImage = CanvasRenderer.loadNewImage('assets/ChestClosed.png');
-    this.openedImage = CanvasRenderer.loadNewImage('assets/ChestOpen.png');
-    this.keyImage = CanvasRenderer.loadNewImage('assets/Key.png');
+    this.closedImage = CanvasRenderer.loadNewImage('assets/objects/ChestClosed.png');
+    this.openedImage = CanvasRenderer.loadNewImage('assets/objects/ChestOpen.png');
+    this.keyImage = CanvasRenderer.loadNewImage('assets/ui/Key.png');
   }
 
   /**

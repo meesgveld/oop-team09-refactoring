@@ -64,7 +64,7 @@ export default class SceneGame extends Game {
 
     if (this.currentScene instanceof SceneStart) {
       this.canvas.style.objectFit = 'fill';
-      body.style.backgroundImage = 'url(\'assets/mainscreen.png\')';
+      body.style.backgroundImage = 'url(\'assets/ui/mainscreen.png\')';
       body.style.backgroundSize = '100% 100%';
       body.style.backgroundPosition = 'center center';
       body.style.backgroundRepeat = 'no-repeat';
@@ -83,7 +83,7 @@ export default class SceneGame extends Game {
       }
     } else if (this.currentScene instanceof SceneLose) {
       this.canvas.style.objectFit = 'fill';
-      body.style.backgroundImage = 'url(\'assets/restartscreen.png\')';
+      body.style.backgroundImage = 'url(\'assets/ui/restartscreen.png\')';
       body.style.backgroundSize = '100% 100%';
       body.style.backgroundPosition = 'center center';
       body.style.backgroundRepeat = 'no-repeat';
@@ -95,7 +95,7 @@ export default class SceneGame extends Game {
       if (pencilBtn) pencilBtn.style.display = 'none';
     } else if (this.currentScene instanceof SceneCredits) {
       this.canvas.style.objectFit = 'fill';
-      body.style.backgroundImage = 'url(\'assets/creditsscreen.png\')';
+      body.style.backgroundImage = 'url(\'assets/ui/creditsscreen.png\')';
       body.style.backgroundSize = '100% 100%';
       body.style.backgroundPosition = 'center center';
       body.style.backgroundRepeat = 'no-repeat';
@@ -107,7 +107,7 @@ export default class SceneGame extends Game {
       if (pencilBtn) pencilBtn.style.display = 'none';
     } else if (this.currentScene instanceof SceneWin) {
       this.canvas.style.objectFit = 'fill';
-      body.style.backgroundImage = 'url(\'assets/endscreen.png\')';
+      body.style.backgroundImage = 'url(\'assets/ui/endscreen.png\')';
       body.style.backgroundSize = '100% 100%';
       body.style.backgroundPosition = 'center center';
       body.style.backgroundRepeat = 'no-repeat';

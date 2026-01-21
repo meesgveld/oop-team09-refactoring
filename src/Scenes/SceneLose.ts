@@ -20,7 +20,7 @@ export default class SceneLose extends Scene {
     this.floorNumber = floorNumber;
 
     this.backgroundImage = new Image();
-    this.backgroundImage.src = 'assets/restartscreen.png';
+    this.backgroundImage.src = 'assets/ui/restartscreen.png';
   }
 
   /**

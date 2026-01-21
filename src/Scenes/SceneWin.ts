@@ -13,7 +13,7 @@ export default class SceneWin extends Scene {
     this.goToStart = false;
 
     this.endscreenImage = new Image();
-    this.endscreenImage.src = 'assets/endscreen.png';
+    this.endscreenImage.src = 'assets/ui/endscreen.png';
   }
 
   /**

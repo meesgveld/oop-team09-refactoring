@@ -27,7 +27,7 @@ export default class Blob extends Enemy {
     super(position, new Vector2(0, 0), 16, 16, 1, 1, 1, 1);
     this.blobSize = size;
     this.zoomSize = size === 'large' ? 32 : 28; // Small blobs are 28x28 for better detail
-    this.sprite = new Sprite(0, 0, this.sourceFrameWidth, 100, CanvasRenderer.loadNewImage('assets/slime.png'));
+    this.sprite = new Sprite(0, 0, this.sourceFrameWidth, 100, CanvasRenderer.loadNewImage('assets/enemies/slime.png'));
   }
 
   /**

@@ -18,8 +18,8 @@ export default class Floor1 extends FloorData {
 
   public constructor() {
     super();
-    this.mapBackground = CanvasRenderer.loadNewImage('assets/TowerFloor1.png');
-    this.mapForeground = CanvasRenderer.loadNewImage('assets/TowerFloor1-foreground.png');
+    this.mapBackground = CanvasRenderer.loadNewImage('assets/levels/TowerFloor1.png');
+    this.mapForeground = CanvasRenderer.loadNewImage('assets/levels/TowerFloor1-foreground.png');
 
     this.collisionLayer =
       [

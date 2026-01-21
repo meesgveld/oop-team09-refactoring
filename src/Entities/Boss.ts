@@ -46,7 +46,7 @@ export default class Boss extends Enemy {
 
   public constructor(position: Vector2) {
     super(position, new Vector2(0, 0), 24, 24, 10, 1, 0.5, 2); // 10 hit points, slow speed
-    this.sprite = new Sprite(0, 0, this.sourceFrameWidth, 100, CanvasRenderer.loadNewImage('assets/Boss.png'));
+    this.sprite = new Sprite(0, 0, this.sourceFrameWidth, 100, CanvasRenderer.loadNewImage('assets/enemies/Boss.png'));
     this.currentFrame = 0;
     this.sprite.x = 0;
     this.sprite.y = 0;

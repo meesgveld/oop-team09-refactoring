@@ -78,9 +78,9 @@ export default class Level extends Scene {
       this.floorData = new Floor2();
     }
 
-    this.heartImage = CanvasRenderer.loadNewImage('assets/pixelHeart.png');
-    this.keyImage = CanvasRenderer.loadNewImage('assets/Key.png');
-    this.keyOutlineImage = CanvasRenderer.loadNewImage('assets/KeyOutline.png');
+    this.heartImage = CanvasRenderer.loadNewImage('assets/ui/pixelHeart.png');
+    this.keyImage = CanvasRenderer.loadNewImage('assets/ui/Key.png');
+    this.keyOutlineImage = CanvasRenderer.loadNewImage('assets/ui/KeyOutline.png');
 
     this.grid = new Grid(
       this.floorData.getColumns(),

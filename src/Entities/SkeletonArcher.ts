@@ -27,7 +27,7 @@ export default class SkeletonArcher extends Enemy {
 
   public constructor(position: Vector2) {
     super(position, new Vector2(0, 0), 16, 16, 1, 6, 0.75, 1); // attackRange = 6
-    this.sprite = new Sprite(0, 0, this.sourceFrameWidth, 100, CanvasRenderer.loadNewImage('assets/Skeleton Archer.png'));
+    this.sprite = new Sprite(0, 0, this.sourceFrameWidth, 100, CanvasRenderer.loadNewImage('assets/enemies/Skeleton Archer.png'));
   }
 
   /**

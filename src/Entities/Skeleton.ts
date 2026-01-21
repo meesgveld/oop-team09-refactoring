@@ -22,7 +22,7 @@ export default class Skeleton extends Enemy {
 
   public constructor(position: Vector2) {
     super(position, new Vector2(0, 0), 16, 16, 2, 1, 1, 1); // 2 hit points
-    this.sprite = new Sprite(0, 0, this.sourceFrameWidth, 100, CanvasRenderer.loadNewImage('assets/Skeleton.png'));
+    this.sprite = new Sprite(0, 0, this.sourceFrameWidth, 100, CanvasRenderer.loadNewImage('assets/enemies/Skeleton.png'));
   }
 
   /**
