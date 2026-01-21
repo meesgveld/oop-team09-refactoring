@@ -1,30 +1,33 @@
-import CanvasRenderer from '../CanvasRenderer.js';
 import KeyListener from '../KeyListener.js';
 import Scene from './Scene.js';
 import SceneStart from './SceneStart.js';
 export default class SceneWin extends Scene {
-    restart;
+    goToStart;
+    endscreenImage;
     constructor(boardSize) {
         super(boardSize);
-        this.restart = false;
+        this.goToStart = false;
+        this.endscreenImage = new Image();
+        this.endscreenImage.src = 'assets/ui/endscreen.png';
     }
     processInput(keyListener) {
         if (keyListener.keyPressed(KeyListener.KEY_SPACE)) {
-            this.restart = true;
+            this.goToStart = true;
         }
     }
     update(delta) {
-        return;
+        void this;
+        void delta;
     }
     getNextScene() {
-        if (this.restart) {
+        if (this.goToStart) {
             return new SceneStart(this.boardSize);
         }
         return null;
     }
     render(canvas) {
-        CanvasRenderer.writeText(canvas, 'You Win!', this.boardSize.x / 2, this.boardSize.y / 2 - 50);
-        CanvasRenderer.writeText(canvas, 'Press SPACE to restart', this.boardSize.x / 2, this.boardSize.y / 2);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(this.endscreenImage, 0, 0, canvas.width, canvas.height);
     }
 }
 //# sourceMappingURL=SceneWin.js.map

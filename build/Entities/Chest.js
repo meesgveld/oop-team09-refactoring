@@ -11,9 +11,9 @@ export default class Chest {
     player = null;
     constructor(position) {
         this.position = position;
-        this.closedImage = CanvasRenderer.loadNewImage('assets/ChestClosed.png');
-        this.openedImage = CanvasRenderer.loadNewImage('assets/ChestOpen.png');
-        this.keyImage = CanvasRenderer.loadNewImage('assets/Key.png');
+        this.closedImage = CanvasRenderer.loadNewImage('assets/objects/ChestClosed.png');
+        this.openedImage = CanvasRenderer.loadNewImage('assets/objects/ChestOpen.png');
+        this.keyImage = CanvasRenderer.loadNewImage('assets/ui/Key.png');
     }
     isOpen() {
         return this.opened;

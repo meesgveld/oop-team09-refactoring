@@ -4,6 +4,7 @@ import Vector2 from '../Vector2.js';
 import { CollisionDetection } from '../CollisionDetection.js';
 import Scene from './Scene.js';
 import SceneLose from './SceneLose.js';
+import SceneWin from './SceneWin.js';
 import Player from '../Entities/Player.js';
 import SkeletonArcher from '../Entities/SkeletonArcher.js';
 import Skeleton from '../Entities/Skeleton.js';
@@ -18,6 +19,8 @@ import Floor1 from '../Scenes/TowerFloor1.js';
 import Floor2 from '../Scenes/TowerFloor2.js';
 import Floor3 from '../Scenes/TowerFloor3.js';
 import EquationGenerator, { OPERATORS } from '../MathLogic/EquationGenerator.js';
+import DrawingCanvas from '../DrawingCanvas.js';
+import InputMode from '../InputMode.js';
 export default class Level extends Scene {
     player;
     grid;
@@ -35,31 +38,40 @@ export default class Level extends Scene {
     door;
     bossArmoredSpawned = false;
     debugSkipLevel = false;
+    drawingCanvas = null;
     static DEBUG_MODE = true;
     constructor(boardSize, floorNumber = 1) {
         super(boardSize);
         this.floorNumber = floorNumber;
         this.keyListener = new KeyListener();
-        if (floorNumber === 3) {
+        if (floorNumber === 4) {
             this.floorData = new Floor2();
+        }
+        else if (floorNumber === 3) {
+            this.floorData = new Floor1();
         }
         else if (floorNumber === 2) {
             this.floorData = new Floor3();
         }
         else {
-            this.floorData = new Floor1();
+            this.floorData = new Floor2();
         }
-        this.heartImage = CanvasRenderer.loadNewImage('assets/pixelHeart.png');
-        this.keyImage = CanvasRenderer.loadNewImage('assets/Key.png');
-        this.keyOutlineImage = CanvasRenderer.loadNewImage('assets/KeyOutline.png');
+        this.heartImage = CanvasRenderer.loadNewImage('assets/ui/pixelHeart.png');
+        this.keyImage = CanvasRenderer.loadNewImage('assets/ui/Key.png');
+        this.keyOutlineImage = CanvasRenderer.loadNewImage('assets/ui/KeyOutline.png');
         this.grid = new Grid(this.floorData.getColumns(), this.floorData.getRows(), this.floorData.getCollisions());
         let spawnGridPos;
         let chestPos;
         let doorPos;
-        if (floorNumber === 3) {
+        if (floorNumber === 4) {
             spawnGridPos = new Vector2(19, 14);
             chestPos = new Vector2(-10, -10);
             doorPos = new Vector2(-10, 0);
+        }
+        else if (floorNumber === 3) {
+            spawnGridPos = new Vector2(18.5, 22.5);
+            chestPos = new Vector2(31.7, 13);
+            doorPos = new Vector2(26.5, 5.5);
         }
         else if (floorNumber === 2) {
             spawnGridPos = new Vector2(19, 14);
@@ -67,28 +79,31 @@ export default class Level extends Scene {
             doorPos = new Vector2(10.5, 5.5);
         }
         else {
-            spawnGridPos = new Vector2(18.5, 22.5);
-            chestPos = new Vector2(31.7, 13);
-            doorPos = new Vector2(26.5, 5.5);
+            spawnGridPos = new Vector2(19, 14);
+            chestPos = new Vector2(10, 10);
+            doorPos = new Vector2(18.5, 5);
         }
-        this.player = new Player(this.grid, spawnGridPos, new Vector2(0, 0), boardSize, 3, 4, this.keyListener);
+        this.player = new Player(this.grid, spawnGridPos, new Vector2(0, 0), 3, 4, this.keyListener);
         this.chest = new Chest(chestPos);
         this.door = new Door(doorPos);
         this.spawnInitialEnemies();
     }
     spawnInitialEnemies() {
         if (this.floorNumber === 1) {
-            this.spawnEnemy('Blob', new Vector2(10, 7));
+            this.spawnEnemy('Blob', new Vector2(10, 12));
+        }
+        if (this.floorNumber === 3) {
+            this.spawnEnemy('Blob', new Vector2(10, 12));
             this.spawnEnemy('Blob', new Vector2(25, 10));
         }
         else if (this.floorNumber === 2) {
-            this.spawnEnemy('Skeleton', new Vector2(7, 15));
+            this.spawnEnemy('Skeleton', new Vector2(7, 9));
             this.spawnEnemy('Skeleton', new Vector2(30, 9));
             this.spawnEnemy('Archer', new Vector2(7, 19));
             this.spawnEnemy('Archer', new Vector2(30, 19));
             this.spawnEnemy('Armored', new Vector2(19, 8));
         }
-        else if (this.floorNumber === 3) {
+        else if (this.floorNumber === 4) {
             this.spawnEnemy('Boss', new Vector2(19, 12));
         }
     }
@@ -142,6 +157,14 @@ export default class Level extends Scene {
                 }
             }
             this.separateOverlappingEnemies();
+            if (InputMode.isDrawing() && this.player.getCurrentInput().length > 0) {
+                for (const enemy of this.enemies) {
+                    if (!enemy.isDead && enemy.validateAnswer(this.player.getCurrentInput())) {
+                        this.player.submitAnswer();
+                        break;
+                    }
+                }
+            }
             if (this.player.wasAnswerSubmitted()) {
                 const playerAnswer = this.player.getCurrentInput();
                 for (const enemy of this.enemies) {
@@ -230,7 +253,7 @@ export default class Level extends Scene {
                 effect.update(delta);
             }
             this.attackEffects = this.attackEffects.filter((effect) => !effect.isDone());
-            if (this.floorNumber === 3 && !this.bossArmoredSpawned) {
+            if (this.floorNumber === 4 && !this.bossArmoredSpawned) {
                 for (const enemy of this.enemies) {
                     if (enemy instanceof Boss && enemy.isScreenShakeActive()) {
                         this.spawnEnemy('Armored', new Vector2(15, 12));
@@ -279,6 +302,34 @@ export default class Level extends Scene {
         this.drawHearts(ctx);
         this.drawKeyIndicator(ctx);
         ctx.restore();
+        const fg = this.floorData.getForeground();
+        if (fg) {
+            ctx.drawImage(fg, 0, 0, renderW, renderH);
+        }
+        if (InputMode.isDrawing()) {
+            if (!this.drawingCanvas) {
+                this.drawingCanvas = new DrawingCanvas(canvas);
+                this.drawingCanvas.setSubmitCallback((digit) => {
+                    if (this.player) {
+                        this.player.appendDigit(digit);
+                    }
+                });
+                this.drawingCanvas.setBackspaceCallback(() => {
+                    if (this.player) {
+                        this.player.deleteLastDigit();
+                    }
+                });
+            }
+            this.drawingCanvas.render();
+        }
+    }
+    handleClick(x, y) {
+        if (InputMode.isDrawing() && this.drawingCanvas) {
+            if (this.drawingCanvas.handleClick(x, y)) {
+                return true;
+            }
+        }
+        return false;
     }
     drawHearts(ctx) {
         if (!this.player) {
@@ -350,7 +401,10 @@ export default class Level extends Scene {
     }
     getNextScene() {
         if (this.player && this.player.getCurrentHealth() <= 0) {
-            return new SceneLose(new Vector2(608, 448));
+            return new SceneLose(new Vector2(608, 448), this.floorNumber);
+        }
+        if (this.floorNumber === 4 && this.areAllEnemiesDead()) {
+            return new SceneWin(this.boardSize);
         }
         if (this.debugSkipLevel) {
             return new Level(this.boardSize, this.floorNumber + 1);

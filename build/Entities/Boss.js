@@ -19,11 +19,13 @@ export default class Boss extends Enemy {
     halfHealthTimer = 0;
     hideEquation = false;
     screenShakeActive = false;
+    screenShakeTimer = 0;
+    screenShakeMaxDuration = 1.5;
     screenShakeIntensity = 5;
     facingRight = false;
     constructor(position) {
         super(position, new Vector2(0, 0), 24, 24, 10, 1, 0.5, 2);
-        this.sprite = new Sprite(0, 0, this.sourceFrameWidth, 100, CanvasRenderer.loadNewImage('assets/Boss.png'));
+        this.sprite = new Sprite(0, 0, this.sourceFrameWidth, 100, CanvasRenderer.loadNewImage('assets/enemies/Boss.png'));
         this.currentFrame = 0;
         this.sprite.x = 0;
         this.sprite.y = 0;
@@ -32,6 +34,12 @@ export default class Boss extends Enemy {
     update(deltaTime) {
         this.updateFreeze(deltaTime);
         this.recalculatePathTimer -= deltaTime / 1000;
+        if (this.screenShakeActive) {
+            this.screenShakeTimer -= deltaTime / 1000;
+            if (this.screenShakeTimer <= 0) {
+                this.screenShakeActive = false;
+            }
+        }
         if (this.currentAction === 'death') {
             this.playAnimation(deltaTime, 50, 53, false);
             return;
@@ -61,8 +69,9 @@ export default class Boss extends Enemy {
             return;
         }
         if (this.currentAction === 'attack03') {
-            if (this.currentFrame >= 41) {
+            if (this.currentFrame >= 41 && !this.screenShakeActive) {
                 this.screenShakeActive = true;
+                this.screenShakeTimer = this.screenShakeMaxDuration;
             }
             if (this.playAnimation(deltaTime, 37, 45, false)) {
                 this.halfHealthState = 'done';
@@ -138,6 +147,7 @@ export default class Boss extends Enemy {
             return;
         }
         if (this.isDead) {
+            this.screenShakeActive = false;
             this.triggerDeath();
         }
         else {
@@ -212,6 +222,11 @@ export default class Boss extends Enemy {
         }
     }
     triggerHurt() {
+        if (this.currentAction === 'attack03') {
+            this.screenShakeActive = false;
+            this.halfHealthState = 'done';
+            this.hideEquation = false;
+        }
         this.currentAction = 'hurt';
         this.frameTimer = 0;
     }
