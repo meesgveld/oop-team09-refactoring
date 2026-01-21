@@ -4,6 +4,7 @@ import Vector2 from '../Vector2.js';
 import { CollisionDetection } from '../CollisionDetection.js';
 import Scene from './Scene.js';
 import SceneLose from './SceneLose.js';
+import SceneWin from './SceneWin.js';
 import Player from '../Entities/Player.js';
 import Enemy from '../Entities/Enemy.js';
 import Arrow from '../Entities/Arrow.js';
@@ -16,17 +17,13 @@ import AttackEffect from '../Entities/AttackEffect.js';
 import Chest from '../Entities/Chest.js';
 import Door from '../Entities/Door.js';
 import Grid from '../Grid.js';
+import FloorData from '../Scenes/FloorData.js';
 import Floor1 from '../Scenes/TowerFloor1.js';
 import Floor2 from '../Scenes/TowerFloor2.js';
 import Floor3 from '../Scenes/TowerFloor3.js';
 import EquationGenerator, { OPERATORS } from '../MathLogic/EquationGenerator.js';
-
-interface FloorData {
-  getColumns(): number;
-  getRows(): number;
-  getCollisions(): number[];
-  getBackground(): HTMLImageElement;
-}
+import DrawingCanvas from '../DrawingCanvas.js';
+import InputMode from '../InputMode.js';
 
 export default class Level extends Scene {
   private player: Player | null;
@@ -61,25 +58,29 @@ export default class Level extends Scene {
 
   private debugSkipLevel: boolean = false;
 
+  private drawingCanvas: DrawingCanvas | null = null;
+
   private static readonly DEBUG_MODE: boolean = true; // Set to false before release
 
   public constructor(boardSize: Vector2, floorNumber: number = 1) {
     super(boardSize);
     this.floorNumber = floorNumber;
     this.keyListener = new KeyListener();
-    
+
     // Load floor data based on floor number
-    if (floorNumber === 3) {
+    if (floorNumber === 4) {
       this.floorData = new Floor2();
+    } else if (floorNumber === 3) {
+      this.floorData = new Floor1();
     } else if (floorNumber === 2) {
       this.floorData = new Floor3();
     } else {
-      this.floorData = new Floor1();
+      this.floorData = new Floor2();
     }
-    
-    this.heartImage = CanvasRenderer.loadNewImage('assets/pixelHeart.png');
-    this.keyImage = CanvasRenderer.loadNewImage('assets/Key.png');
-    this.keyOutlineImage = CanvasRenderer.loadNewImage('assets/KeyOutline.png');
+
+    this.heartImage = CanvasRenderer.loadNewImage('assets/ui/pixelHeart.png');
+    this.keyImage = CanvasRenderer.loadNewImage('assets/ui/Key.png');
+    this.keyOutlineImage = CanvasRenderer.loadNewImage('assets/ui/KeyOutline.png');
 
     this.grid = new Grid(
       this.floorData.getColumns(),
@@ -91,25 +92,29 @@ export default class Level extends Scene {
     let spawnGridPos: Vector2;
     let chestPos: Vector2;
     let doorPos: Vector2;
-    if (floorNumber === 3) {
+    if (floorNumber === 4) { // Floor2
       spawnGridPos = new Vector2(19, 14);
       chestPos = new Vector2(-10, -10);
       doorPos = new Vector2(-10, 0);
-    } else if (floorNumber === 2) {
-      spawnGridPos = new Vector2(19, 14);
-      chestPos = new Vector2(28, 10);
-      doorPos = new Vector2(10.5, 5.5);
-    } else {
+    } else if (floorNumber === 3) { // Floor1
       spawnGridPos = new Vector2(18.5, 22.5);
       chestPos = new Vector2(31.7, 13);
       doorPos = new Vector2(26.5, 5.5);
+    } else if (floorNumber === 2) { // Floor3
+      spawnGridPos = new Vector2(19, 14);
+      chestPos = new Vector2(28, 10);
+      doorPos = new Vector2(10.5, 5.5);
+    } else { // Floor2 (again)
+      spawnGridPos = new Vector2(19, 14);
+      chestPos = new Vector2(10, 10);
+      doorPos = new Vector2(18.5, 5);
     }
-    
+
+
     this.player = new Player(
       this.grid,
       spawnGridPos,
       new Vector2(0, 0),
-      boardSize,
       3,
       4,
       this.keyListener
@@ -128,17 +133,21 @@ export default class Level extends Scene {
    */
   private spawnInitialEnemies(): void {
     if (this.floorNumber === 1) {
-      // Level 1: 2 slimes
-      this.spawnEnemy('Blob', new Vector2(10, 7));
+      // Level 1: 1 slimes
+      this.spawnEnemy('Blob', new Vector2(10, 12));
+    }
+    if (this.floorNumber === 3) {
+      // Level 2: 2 slimes
+      this.spawnEnemy('Blob', new Vector2(10, 12));
       this.spawnEnemy('Blob', new Vector2(25, 10));
     } else if (this.floorNumber === 2) {
-      // Level 2: 2 skeletons, 2 archers, 1 armored
-      this.spawnEnemy('Skeleton', new Vector2(7, 15));
+      // Level 3: 2 skeletons, 2 archers, 1 armored
+      this.spawnEnemy('Skeleton', new Vector2(7, 9));
       this.spawnEnemy('Skeleton', new Vector2(30, 9));
       this.spawnEnemy('Archer', new Vector2(7, 19));
       this.spawnEnemy('Archer', new Vector2(30, 19));
       this.spawnEnemy('Armored', new Vector2(19, 8));
-    } else if (this.floorNumber === 3) {
+    } else if (this.floorNumber === 4) {
       // Level 3: Boss only
       this.spawnEnemy('Boss', new Vector2(19, 12));
     }
@@ -224,6 +233,16 @@ export default class Level extends Scene {
 
       // Separate enemies that are overlapping
       this.separateOverlappingEnemies();
+
+      // In drawing mode, auto-submit if current input matches any enemy's answer
+      if (InputMode.isDrawing() && this.player.getCurrentInput().length > 0) {
+        for (const enemy of this.enemies) {
+          if (!enemy.isDead && enemy.validateAnswer(this.player.getCurrentInput())) {
+            this.player.submitAnswer();
+            break;
+          }
+        }
+      }
 
       // Check if player submitted an answer
       if (this.player.wasAnswerSubmitted()) {
@@ -366,8 +385,8 @@ export default class Level extends Scene {
         (effect: AttackEffect) => !effect.isDone()
       );
 
-      // Check if boss is shaking screen and spawn armored skeletons (level 3 only)
-      if (this.floorNumber === 3 && !this.bossArmoredSpawned) {
+      // Check if boss is shaking screen and spawn armored skeletons (level 4 - boss level)
+      if (this.floorNumber === 4 && !this.bossArmoredSpawned) {
         for (const enemy of this.enemies) {
           if (enemy instanceof Boss && enemy.isScreenShakeActive()) {
             this.spawnEnemy('Armored', new Vector2(15, 12));
@@ -446,7 +465,45 @@ export default class Level extends Scene {
     // Restore context (remove shake transform)
     ctx.restore();
 
-    // ctx.drawImage(this.floorData.getForeground(), 0, 0, renderW, renderH);
+    // Only draw foreground if it exists (e.g., not for Floor2)
+    const fg: HTMLImageElement | null = this.floorData.getForeground();
+    if (fg) {
+      ctx.drawImage(fg, 0, 0, renderW, renderH);
+    }
+
+    // Initialize and render drawing canvas if in drawing mode
+    if (InputMode.isDrawing()) {
+      if (!this.drawingCanvas) {
+        this.drawingCanvas = new DrawingCanvas(canvas);
+        this.drawingCanvas.setSubmitCallback((digit: string) => {
+          if (this.player) {
+            this.player.appendDigit(digit);
+          }
+        });
+        this.drawingCanvas.setBackspaceCallback(() => {
+          if (this.player) {
+            this.player.deleteLastDigit();
+          }
+        });
+      }
+      this.drawingCanvas.render();
+    }
+  }
+
+  /**
+   * Handles mouse click events for the level
+   * @param x - X coordinate in canvas space
+   * @param y - Y coordinate in canvas space
+   * @returns true if the click was handled
+   */
+  public handleClick(x: number, y: number): boolean {
+    // Check if drawing canvas should handle the click (backspace button)
+    if (InputMode.isDrawing() && this.drawingCanvas) {
+      if (this.drawingCanvas.handleClick(x, y)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private drawHearts(ctx: CanvasRenderingContext2D): void {
@@ -537,7 +594,6 @@ export default class Level extends Scene {
    * Processes input for the level
    * @param keyListener - The key listener (optional, uses internal if not provided)
    */
-  // eslint-disable-next-line class-methods-use-this
   public override processInput(): void {
     // Debug: Press N to skip to next level
     if (Level.DEBUG_MODE && this.keyListener.keyPressed(KeyListener.KEY_N)) {
@@ -547,11 +603,16 @@ export default class Level extends Scene {
 
   /**
    * Gets the next scene
-   * @returns SceneLose if player is dead, next Level if door entered or debug skip, otherwise null
+   * @returns SceneLose if player is dead, SceneWin if boss killed, next Level if door entered
+   *   or debug skip, otherwise null
    */
   public override getNextScene(): Scene | null {
     if (this.player && this.player.getCurrentHealth() <= 0) {
-      return new SceneLose(new Vector2(608, 448));
+      return new SceneLose(new Vector2(608, 448), this.floorNumber);
+    }
+    // Check if boss level is completed (floor 4 and all enemies dead)
+    if (this.floorNumber === 4 && this.areAllEnemiesDead()) {
+      return new SceneWin(this.boardSize);
     }
     // Debug skip level
     if (this.debugSkipLevel) {

@@ -36,13 +36,17 @@ export default class Boss extends Enemy {
 
   private screenShakeActive: boolean = false;
 
+  private screenShakeTimer: number = 0;
+
+  private readonly screenShakeMaxDuration: number = 1.5;
+
   private screenShakeIntensity: number = 5;
 
   private facingRight: boolean = false;
 
   public constructor(position: Vector2) {
     super(position, new Vector2(0, 0), 24, 24, 10, 1, 0.5, 2); // 10 hit points, slow speed
-    this.sprite = new Sprite(0, 0, this.sourceFrameWidth, 100, CanvasRenderer.loadNewImage('assets/Boss.png'));
+    this.sprite = new Sprite(0, 0, this.sourceFrameWidth, 100, CanvasRenderer.loadNewImage('assets/enemies/Boss.png'));
     this.currentFrame = 0;
     this.sprite.x = 0;
     this.sprite.y = 0;
@@ -56,6 +60,14 @@ export default class Boss extends Enemy {
   public override update(deltaTime: number): void {
     this.updateFreeze(deltaTime);
     this.recalculatePathTimer -= deltaTime / 1000;
+
+    // Update screen shake timer - auto stop after max duration
+    if (this.screenShakeActive) {
+      this.screenShakeTimer -= deltaTime / 1000;
+      if (this.screenShakeTimer <= 0) {
+        this.screenShakeActive = false;
+      }
+    }
 
     if (this.currentAction === 'death') {
       this.playAnimation(deltaTime, 50, 53, false);
@@ -98,8 +110,9 @@ export default class Boss extends Enemy {
     // Handle attack03 animation (half-health special)
     if (this.currentAction === 'attack03') {
       // Delay screen shake until frame 41 (mid-animation)
-      if (this.currentFrame >= 41) {
+      if (this.currentFrame >= 41 && !this.screenShakeActive) {
         this.screenShakeActive = true;
+        this.screenShakeTimer = this.screenShakeMaxDuration;
       }
       if (this.playAnimation(deltaTime, 37, 45, false)) {
         this.halfHealthState = 'done';
@@ -200,6 +213,8 @@ export default class Boss extends Enemy {
     }
 
     if (this.isDead) {
+      // Ensure screen shake is stopped when boss dies
+      this.screenShakeActive = false;
       this.triggerDeath();
     } else {
       this.triggerHurt();
@@ -313,6 +328,12 @@ export default class Boss extends Enemy {
    * Triggers the hurt animation
    */
   public triggerHurt(): void {
+    // Stop screen shake if interrupted during attack03
+    if (this.currentAction === 'attack03') {
+      this.screenShakeActive = false;
+      this.halfHealthState = 'done';
+      this.hideEquation = false;
+    }
     this.currentAction = 'hurt';
     this.frameTimer = 0;
   }

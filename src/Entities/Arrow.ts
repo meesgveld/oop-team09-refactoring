@@ -39,7 +39,7 @@ export default class Arrow extends Entity {
     super(new Vector2(position.x, position.y), new Vector2(0, 0), 0.5, 0.5);
     this.startPosition = new Vector2(position.x, position.y);
     this.damage = damage;
-    this.sprite = new Sprite(0, 0, 100, 100, CanvasRenderer.loadNewImage('assets/Arrow(projectile)/Arrow03(100x100).png'));
+    this.sprite = new Sprite(0, 0, 100, 100, CanvasRenderer.loadNewImage('assets/projectiles/Arrow/Arrow03(100x100).png'));
 
     const dx: number = targetPosition.x - position.x;
     const dy: number = targetPosition.y - position.y;

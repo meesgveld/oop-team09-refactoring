@@ -1,18 +1,22 @@
+/* eslint-disable @stylistic/max-len */
 import CanvasRenderer from '../CanvasRenderer.js';
+import FloorData from './FloorData.js';
 
-export default class Floor2 {
-  private columns: number;
+/**
+ * Floor 2 of the tower - intermediate difficulty level.
+ */
+export default class Floor2 extends FloorData {
+  protected columns: number = 38;
 
-  private rows: number;
+  protected rows: number = 28;
 
-  private collisionLayer: number[];
+  protected collisionLayer: number[];
 
-  private mapBackground: HTMLImageElement;
+  protected mapBackground: HTMLImageElement;
 
   public constructor() {
-    this.columns = 38;
-    this.rows = 28;
-    this.mapBackground = CanvasRenderer.loadNewImage('assets/Floor2.png');
+    super();
+    this.mapBackground = CanvasRenderer.loadNewImage('assets/levels/Floor2.png');
 
     this.collisionLayer =
       [
@@ -46,21 +50,4 @@ export default class Floor2 {
         1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
       ];
   }
-
-  public getColumns(): number {
-    return this.columns;
-  }
-
-  public getRows(): number {
-    return this.rows;
-  }
-
-  public getCollisions(): number[] {
-    return this.collisionLayer;
-  }
-
-  public getBackground(): HTMLImageElement {
-    return this.mapBackground;
-  }
 }
-

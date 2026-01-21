@@ -33,7 +33,7 @@ export default class AttackEffect {
     this.sprite = new Sprite(
       0, 0,
       this.frameWidth, this.frameHeight,
-      CanvasRenderer.loadNewImage('assets/AttackEffect(projectile)/AttackEffect.png'),
+      CanvasRenderer.loadNewImage('assets/projectiles/AttackEffect/AttackEffect.png'),
     );
   }
 
