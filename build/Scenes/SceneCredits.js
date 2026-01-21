@@ -7,11 +7,13 @@ export default class SceneCredits extends Scene {
         super(boardSize);
         this.goBack = false;
         this.creditsImage = new Image();
-        this.creditsImage.src = 'assets/creditsscreen.png';
+        this.creditsImage.src = 'assets/ui/creditsscreen.png';
     }
-    processInput(keyListener) {
+    processInput() {
+        void this;
     }
-    update(delta) {
+    update() {
+        void this;
         return;
     }
     getNextScene() {
@@ -22,6 +24,9 @@ export default class SceneCredits extends Scene {
     }
     render(canvas) {
         const ctx = canvas.getContext('2d');
+        if (this.creditsImage.complete && this.creditsImage.naturalWidth !== 0) {
+            ctx.drawImage(this.creditsImage, 0, 0, canvas.width, canvas.height);
+        }
     }
     goBackFromUi() {
         this.goBack = true;

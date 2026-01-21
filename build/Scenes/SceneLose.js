@@ -1,31 +1,43 @@
 import KeyListener from '../KeyListener.js';
 import Scene from './Scene.js';
 import SceneStart from './SceneStart.js';
+import Level from './Level.js';
 export default class SceneLose extends Scene {
-    restart;
+    retryLevel;
+    returnToStart;
+    floorNumber;
     backgroundImage;
-    constructor(boardSize) {
+    constructor(boardSize, floorNumber = 1) {
         super(boardSize);
-        this.restart = false;
+        this.retryLevel = false;
+        this.returnToStart = false;
+        this.floorNumber = floorNumber;
         this.backgroundImage = new Image();
-        this.backgroundImage.src = 'assets/restartscreen.png';
+        this.backgroundImage.src = 'assets/ui/restartscreen.png';
     }
     processInput(keyListener) {
         if (keyListener.keyPressed(KeyListener.KEY_SPACE)) {
-            this.restart = true;
+            this.retryLevel = true;
+        }
+        if (keyListener.keyPressed(KeyListener.KEY_ESC)) {
+            this.returnToStart = true;
         }
     }
-    update(delta) {
-        return;
+    update() {
+        void this;
     }
     getNextScene() {
-        if (this.restart) {
+        if (this.retryLevel) {
+            return new Level(this.boardSize, this.floorNumber);
+        }
+        if (this.returnToStart) {
             return new SceneStart(this.boardSize);
         }
         return null;
     }
     render(canvas) {
-        const ctx = canvas.getContext('2d');
+        void this;
+        void canvas;
     }
 }
 //# sourceMappingURL=SceneLose.js.map

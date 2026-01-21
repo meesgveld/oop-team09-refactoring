@@ -12,21 +12,22 @@ export default class SceneStart extends Scene {
         this.starting = false;
         this.openCredits = false;
         this.backgroundImage = new Image();
-        this.backgroundImage.src = 'assets/mainscreen.png';
+        this.backgroundImage.src = 'assets/ui/mainscreen.png';
         this.creditsButtonImage = new Image();
-        this.creditsButtonImage.src = 'assets/creditsbutton.png';
+        this.creditsButtonImage.src = 'assets/ui/creditsbutton.png';
     }
     processInput(keyListener) {
         if (keyListener.keyPressed(KeyListener.KEY_SPACE)) {
             this.starting = true;
         }
     }
-    handleMouseClick(x, y) {
-    }
-    handleMouseMove(x, y) {
+    handleMouseClick(_x, _y) {
         return;
     }
-    update(delta) {
+    handleMouseMove(_x, _y) {
+        return;
+    }
+    update(_delta) {
         return;
     }
     getNextScene() {

@@ -9,17 +9,15 @@ export default class Spawner {
     remainingEnemySpawns;
     keyListener;
     playerSpawnPosition;
-    worldSize;
     grid;
     minDistance;
     maxDistance;
     playerSpawned = false;
-    constructor(spawnInterval, remainingEnemySpawns, keyListener, playerSpawnPosition, worldSize, grid, minDistance = 4, maxDistance = 8) {
+    constructor(spawnInterval, remainingEnemySpawns, keyListener, playerSpawnPosition, grid, minDistance = 4, maxDistance = 8) {
         this.spawnInterval = spawnInterval;
         this.remainingEnemySpawns = remainingEnemySpawns;
         this.keyListener = keyListener;
         this.playerSpawnPosition = playerSpawnPosition;
-        this.worldSize = worldSize;
         this.grid = grid;
         this.minDistance = minDistance;
         this.maxDistance = maxDistance;
@@ -29,7 +27,7 @@ export default class Spawner {
     }
     spawnPlayer() {
         this.playerSpawned = true;
-        return new Player(this.grid, new Vector2(this.playerSpawnPosition.x, this.playerSpawnPosition.y), new Vector2(0, 0), this.worldSize, 3, 4, this.keyListener);
+        return new Player(this.grid, new Vector2(this.playerSpawnPosition.x, this.playerSpawnPosition.y), new Vector2(0, 0), 3, 4, this.keyListener);
     }
     spawnBlob(player) {
         if (this.remainingEnemySpawns <= 0) {

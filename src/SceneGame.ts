@@ -91,8 +91,12 @@ export default class SceneGame extends Game {
         creditsButton.style.display = 'none';
       }
       // Hide mode buttons
-      if (keyboardBtn) keyboardBtn.style.display = 'none';
-      if (pencilBtn) pencilBtn.style.display = 'none';
+      if (keyboardBtn) {
+        keyboardBtn.style.display = 'none';
+      }
+      if (pencilBtn) {
+        pencilBtn.style.display = 'none';
+      }
     } else if (this.currentScene instanceof SceneCredits) {
       this.canvas.style.objectFit = 'fill';
       body.style.backgroundImage = 'url(\'assets/ui/creditsscreen.png\')';
@@ -103,8 +107,12 @@ export default class SceneGame extends Game {
         creditsButton.style.display = 'block';
       }
       // Hide mode buttons
-      if (keyboardBtn) keyboardBtn.style.display = 'none';
-      if (pencilBtn) pencilBtn.style.display = 'none';
+      if (keyboardBtn) {
+        keyboardBtn.style.display = 'none';
+      }
+      if (pencilBtn) {
+        pencilBtn.style.display = 'none';
+      }
     } else if (this.currentScene instanceof SceneWin) {
       this.canvas.style.objectFit = 'fill';
       body.style.backgroundImage = 'url(\'assets/ui/endscreen.png\')';
@@ -115,8 +123,12 @@ export default class SceneGame extends Game {
         creditsButton.style.display = 'none';
       }
       // Hide mode buttons
-      if (keyboardBtn) keyboardBtn.style.display = 'none';
-      if (pencilBtn) pencilBtn.style.display = 'none';
+      if (keyboardBtn) {
+        keyboardBtn.style.display = 'none';
+      }
+      if (pencilBtn) {
+        pencilBtn.style.display = 'none';
+      }
     } else {
       this.canvas.style.objectFit = 'contain';
       body.style.backgroundImage = '';
@@ -127,8 +139,12 @@ export default class SceneGame extends Game {
         creditsButton.style.display = 'none';
       }
       // Hide mode buttons during gameplay
-      if (keyboardBtn) keyboardBtn.style.display = 'none';
-      if (pencilBtn) pencilBtn.style.display = 'none';
+      if (keyboardBtn) {
+        keyboardBtn.style.display = 'none';
+      }
+      if (pencilBtn) {
+        pencilBtn.style.display = 'none';
+      }
     }
   }
 

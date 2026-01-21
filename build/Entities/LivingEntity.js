@@ -11,8 +11,9 @@ export default class LivingEntity extends Entity {
     }
     takeDamage(amount) {
         this.currentHealth = Math.max(0, this.currentHealth - amount);
-        if (this.currentHealth <= 0)
+        if (this.currentHealth <= 0) {
             this.isDead = true;
+        }
     }
     getCurrentHealth() {
         return this.currentHealth;
