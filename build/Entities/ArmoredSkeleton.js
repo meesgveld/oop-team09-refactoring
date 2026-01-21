@@ -13,7 +13,7 @@ export default class ArmoredSkeleton extends Enemy {
     facingRight = false;
     constructor(position) {
         super(position, new Vector2(0, 0), 16, 16, 3, 1, 0.75, 1);
-        this.sprite = new Sprite(0, 0, this.sourceFrameWidth, 100, CanvasRenderer.loadNewImage('assets/Armored Skeleton.png'));
+        this.sprite = new Sprite(0, 0, this.sourceFrameWidth, 100, CanvasRenderer.loadNewImage('assets/enemies/Armored Skeleton.png'));
     }
     update(deltaTime) {
         this.updateFreeze(deltaTime);

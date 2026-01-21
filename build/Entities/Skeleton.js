@@ -13,7 +13,7 @@ export default class Skeleton extends Enemy {
     facingRight = false;
     constructor(position) {
         super(position, new Vector2(0, 0), 16, 16, 2, 1, 1, 1);
-        this.sprite = new Sprite(0, 0, this.sourceFrameWidth, 100, CanvasRenderer.loadNewImage('assets/Skeleton.png'));
+        this.sprite = new Sprite(0, 0, this.sourceFrameWidth, 100, CanvasRenderer.loadNewImage('assets/enemies/Skeleton.png'));
     }
     update(deltaTime) {
         this.updateFreeze(deltaTime);

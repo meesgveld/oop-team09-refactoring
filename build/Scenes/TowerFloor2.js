@@ -1,13 +1,13 @@
 import CanvasRenderer from '../CanvasRenderer.js';
-export default class Floor2 {
-    columns;
-    rows;
+import FloorData from './FloorData.js';
+export default class Floor2 extends FloorData {
+    columns = 38;
+    rows = 28;
     collisionLayer;
     mapBackground;
     constructor() {
-        this.columns = 38;
-        this.rows = 28;
-        this.mapBackground = CanvasRenderer.loadNewImage('assets/Floor2.png');
+        super();
+        this.mapBackground = CanvasRenderer.loadNewImage('assets/levels/Floor2.png');
         this.collisionLayer =
             [
                 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
@@ -39,18 +39,6 @@ export default class Floor2 {
                 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
                 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
             ];
-    }
-    getColumns() {
-        return this.columns;
-    }
-    getRows() {
-        return this.rows;
-    }
-    getCollisions() {
-        return this.collisionLayer;
-    }
-    getBackground() {
-        return this.mapBackground;
     }
 }
 //# sourceMappingURL=TowerFloor2.js.map

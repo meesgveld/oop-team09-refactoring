@@ -13,7 +13,7 @@ export default class AttackEffect {
     isFinished = false;
     constructor(position) {
         this.position = new Vector2(position.x, position.y);
-        this.sprite = new Sprite(0, 0, this.frameWidth, this.frameHeight, CanvasRenderer.loadNewImage('assets/AttackEffect(projectile)/AttackEffect.png'));
+        this.sprite = new Sprite(0, 0, this.frameWidth, this.frameHeight, CanvasRenderer.loadNewImage('assets/projectiles/AttackEffect/AttackEffect.png'));
     }
     update(deltaTime) {
         if (this.isFinished) {

@@ -2,6 +2,7 @@ import LivingEntity from './LivingEntity.js';
 import KeyListener from '../KeyListener.js';
 import Sprite from '../Sprite.js';
 import CanvasRenderer from '../CanvasRenderer.js';
+import InputMode from '../InputMode.js';
 export default class Player extends LivingEntity {
     grid;
     moveSpeed;
@@ -24,12 +25,12 @@ export default class Player extends LivingEntity {
     renderScale = 1.0;
     collisionRadius = 0.3;
     isMoving = false;
-    constructor(grid, position, velocity, worldSize, maxHealth, moveSpeed, keyListener) {
+    constructor(grid, position, velocity, maxHealth, moveSpeed, keyListener) {
         super(position, velocity, 16, 16, maxHealth);
         this.grid = grid;
         this.moveSpeed = moveSpeed;
         this.keyListener = keyListener;
-        this.sprite = new Sprite(0, 0, this.sourceFrameWidth, 100, CanvasRenderer.loadNewImage('assets/Mage-Sheet.png'));
+        this.sprite = new Sprite(0, 0, this.sourceFrameWidth, 100, CanvasRenderer.loadNewImage('assets/player/Mage-Sheet.png'));
     }
     update(deltaTime) {
         if (this.immunityTimer > 0) {
@@ -78,17 +79,21 @@ export default class Player extends LivingEntity {
     handleSmoothMovement(deltaTime) {
         let dx = 0;
         let dy = 0;
-        if (this.keyListener.isKeyDown(KeyListener.KEY_W) || this.keyListener.isKeyDown(KeyListener.KEY_UP)) {
+        if (this.keyListener.isKeyDown(KeyListener.KEY_W) ||
+            this.keyListener.isKeyDown(KeyListener.KEY_UP)) {
             dy = -1;
         }
-        if (this.keyListener.isKeyDown(KeyListener.KEY_S) || this.keyListener.isKeyDown(KeyListener.KEY_DOWN)) {
+        if (this.keyListener.isKeyDown(KeyListener.KEY_S) ||
+            this.keyListener.isKeyDown(KeyListener.KEY_DOWN)) {
             dy = 1;
         }
-        if (this.keyListener.isKeyDown(KeyListener.KEY_A) || this.keyListener.isKeyDown(KeyListener.KEY_LEFT)) {
+        if (this.keyListener.isKeyDown(KeyListener.KEY_A) ||
+            this.keyListener.isKeyDown(KeyListener.KEY_LEFT)) {
             dx = -1;
             this.facingRight = false;
         }
-        if (this.keyListener.isKeyDown(KeyListener.KEY_D) || this.keyListener.isKeyDown(KeyListener.KEY_RIGHT)) {
+        if (this.keyListener.isKeyDown(KeyListener.KEY_D) ||
+            this.keyListener.isKeyDown(KeyListener.KEY_RIGHT)) {
             dx = 1;
             this.facingRight = true;
         }
@@ -155,6 +160,9 @@ export default class Player extends LivingEntity {
         return false;
     }
     handleNumberInput() {
+        if (InputMode.isDrawing()) {
+            return;
+        }
         const digitKeys = [
             KeyListener.KEY_0, KeyListener.KEY_1, KeyListener.KEY_2,
             KeyListener.KEY_3, KeyListener.KEY_4, KeyListener.KEY_5,
@@ -260,6 +268,18 @@ export default class Player extends LivingEntity {
     }
     clearInput() {
         this.currentInput = '';
+    }
+    appendDigit(digit) {
+        this.currentInput += digit;
+    }
+    deleteLastDigit() {
+        this.currentInput = this.currentInput.slice(0, -1);
+    }
+    submitAnswer() {
+        if (this.currentInput.length > 0) {
+            this.answerSubmitted = true;
+            this.triggerAttack();
+        }
     }
     wasAnswerSubmitted() {
         return this.answerSubmitted;

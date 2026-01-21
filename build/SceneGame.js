@@ -4,7 +4,10 @@ import KeyListener from './KeyListener.js';
 import SceneStart from './Scenes/SceneStart.js';
 import SceneLose from './Scenes/SceneLose.js';
 import SceneCredits from './Scenes/SceneCredits.js';
+import SceneWin from './Scenes/SceneWin.js';
+import Level from './Scenes/Level.js';
 import Vector2 from './Vector2.js';
+import InputMode from './InputMode.js';
 export default class SceneGame extends Game {
     canvas;
     keyListener;
@@ -34,32 +37,70 @@ export default class SceneGame extends Game {
     updateCanvasStyle() {
         const body = document.body;
         const creditsButton = document.getElementById('credits-button');
+        const keyboardBtn = document.getElementById('keyboard-mode-btn');
+        const pencilBtn = document.getElementById('pencil-mode-btn');
+        this.updateModeButtons();
         if (this.currentScene instanceof SceneStart) {
             this.canvas.style.objectFit = 'fill';
-            body.style.backgroundImage = "url('assets/mainscreen.png')";
+            body.style.backgroundImage = 'url(\'assets/ui/mainscreen.png\')';
             body.style.backgroundSize = '100% 100%';
             body.style.backgroundPosition = 'center center';
             body.style.backgroundRepeat = 'no-repeat';
-            if (creditsButton)
+            if (creditsButton) {
                 creditsButton.style.display = 'block';
+            }
+            if (keyboardBtn && pencilBtn) {
+                if (InputMode.isKeyboard()) {
+                    keyboardBtn.style.display = 'block';
+                    pencilBtn.style.display = 'none';
+                }
+                else {
+                    keyboardBtn.style.display = 'none';
+                    pencilBtn.style.display = 'block';
+                }
+            }
         }
         else if (this.currentScene instanceof SceneLose) {
             this.canvas.style.objectFit = 'fill';
-            body.style.backgroundImage = "url('assets/restartscreen.png')";
+            body.style.backgroundImage = 'url(\'assets/ui/restartscreen.png\')';
             body.style.backgroundSize = '100% 100%';
             body.style.backgroundPosition = 'center center';
             body.style.backgroundRepeat = 'no-repeat';
-            if (creditsButton)
+            if (creditsButton) {
                 creditsButton.style.display = 'none';
+            }
+            if (keyboardBtn)
+                keyboardBtn.style.display = 'none';
+            if (pencilBtn)
+                pencilBtn.style.display = 'none';
         }
         else if (this.currentScene instanceof SceneCredits) {
             this.canvas.style.objectFit = 'fill';
-            body.style.backgroundImage = "url('assets/creditsscreen.png')";
+            body.style.backgroundImage = 'url(\'assets/ui/creditsscreen.png\')';
             body.style.backgroundSize = '100% 100%';
             body.style.backgroundPosition = 'center center';
             body.style.backgroundRepeat = 'no-repeat';
-            if (creditsButton)
+            if (creditsButton) {
                 creditsButton.style.display = 'block';
+            }
+            if (keyboardBtn)
+                keyboardBtn.style.display = 'none';
+            if (pencilBtn)
+                pencilBtn.style.display = 'none';
+        }
+        else if (this.currentScene instanceof SceneWin) {
+            this.canvas.style.objectFit = 'fill';
+            body.style.backgroundImage = 'url(\'assets/ui/endscreen.png\')';
+            body.style.backgroundSize = '100% 100%';
+            body.style.backgroundPosition = 'center center';
+            body.style.backgroundRepeat = 'no-repeat';
+            if (creditsButton) {
+                creditsButton.style.display = 'none';
+            }
+            if (keyboardBtn)
+                keyboardBtn.style.display = 'none';
+            if (pencilBtn)
+                pencilBtn.style.display = 'none';
         }
         else {
             this.canvas.style.objectFit = 'contain';
@@ -67,8 +108,29 @@ export default class SceneGame extends Game {
             body.style.backgroundSize = '';
             body.style.backgroundPosition = '';
             body.style.backgroundRepeat = '';
-            if (creditsButton)
+            if (creditsButton) {
                 creditsButton.style.display = 'none';
+            }
+            if (keyboardBtn)
+                keyboardBtn.style.display = 'none';
+            if (pencilBtn)
+                pencilBtn.style.display = 'none';
+        }
+    }
+    updateModeButtons() {
+        const keyboardBtn = document.getElementById('keyboard-mode-btn');
+        const pencilBtn = document.getElementById('pencil-mode-btn');
+        if (this.currentScene instanceof SceneStart) {
+            if (keyboardBtn && pencilBtn) {
+                if (InputMode.isKeyboard()) {
+                    keyboardBtn.style.display = 'block';
+                    pencilBtn.style.display = 'none';
+                }
+                else {
+                    keyboardBtn.style.display = 'none';
+                    pencilBtn.style.display = 'block';
+                }
+            }
         }
     }
     handleCreditsButtonClick() {
@@ -77,6 +139,18 @@ export default class SceneGame extends Game {
         }
         else if (this.currentScene instanceof SceneCredits) {
             this.currentScene.goBackFromUi();
+        }
+    }
+    handleModeButtonClick() {
+        InputMode.toggle();
+        this.updateModeButtons();
+    }
+    handleCanvasClick(x, y) {
+        if (this.currentScene instanceof SceneStart) {
+            this.currentScene.handleMouseClick(x, y);
+        }
+        else if (this.currentScene instanceof Level) {
+            this.currentScene.handleClick(x, y);
         }
     }
     render() {
