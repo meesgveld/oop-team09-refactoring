@@ -48,6 +48,7 @@ export default abstract class FloorData {
      * Override in subclasses that have foreground layers.
      * @returns The foreground HTMLImageElement or null
      */
+  // eslint-disable-next-line class-methods-use-this
   public getForeground(): HTMLImageElement | null {
     return null;
   }
