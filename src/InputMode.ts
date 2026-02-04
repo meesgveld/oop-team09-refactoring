@@ -6,7 +6,7 @@ export default class InputMode {
 
   public static readonly DRAWING: string = 'drawing';
 
-  private static currentMode: string = InputMode.KEYBOARD;
+  private static currentMode: string = InputMode.DRAWING;
 
   /**
    * Gets the current input mode

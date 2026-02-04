@@ -5,14 +5,9 @@ import SceneStart from './SceneStart.js';
 export default class SceneCredits extends Scene {
   private goBack: boolean;
 
-  private creditsImage: HTMLImageElement;
-
   public constructor(boardSize: Vector2) {
     super(boardSize);
     this.goBack = false;
-
-    this.creditsImage = new Image();
-    this.creditsImage.src = 'assets/ui/creditsscreen.png';
   }
 
   /**
@@ -44,16 +39,13 @@ export default class SceneCredits extends Scene {
 
   /**
    * Renders the credits scene onto the canvas.
-   * Draws the credits image if available.
+   * Background is provided by the HTML body (full-screen image set in SceneGame).
    * @param canvas The HTML canvas element to render on.
    */
-  public render(canvas: HTMLCanvasElement): void {
-    const ctx: CanvasRenderingContext2D = canvas.getContext('2d') as CanvasRenderingContext2D;
-    // Draw the credits image if it's loaded
-    if (this.creditsImage.complete && this.creditsImage.naturalWidth !== 0) {
-      ctx.drawImage(this.creditsImage, 0, 0, canvas.width, canvas.height);
-    }
+  // eslint-disable-next-line class-methods-use-this, @typescript-eslint/no-unused-vars
+  public render(_canvas: HTMLCanvasElement): void {
     // Background is provided by the HTML body (full-screen image).
+    // No canvas rendering needed - keeps images crisp without scaling issues.
   }
 
   /**

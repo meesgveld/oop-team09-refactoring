@@ -58,9 +58,22 @@ export default class SceneGame extends Game {
     const creditsButton: HTMLButtonElement | null = document.getElementById('credits-button') as HTMLButtonElement | null;
     const keyboardBtn: HTMLButtonElement | null = document.getElementById('keyboard-mode-btn') as HTMLButtonElement | null;
     const pencilBtn: HTMLButtonElement | null = document.getElementById('pencil-mode-btn') as HTMLButtonElement | null;
+    const drawingCanvas: HTMLElement | null = document.getElementById('drawing-canvas');
+    const backspaceBtn: HTMLElement | null = document.getElementById('backspace-btn');
 
     // Update mode button visibility based on current mode
     this.updateModeButtons();
+
+    // Hide drawing canvas on non-Level scenes
+    const isLevelScene: boolean = this.currentScene instanceof Level;
+    if (!isLevelScene) {
+      if (drawingCanvas) {
+        drawingCanvas.style.display = 'none';
+      }
+      if (backspaceBtn) {
+        backspaceBtn.style.display = 'none';
+      }
+    }
 
     if (this.currentScene instanceof SceneStart) {
       this.canvas.style.objectFit = 'fill';

@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digit Template Recorder</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #1e1e1e;
+            color: #fff;
+        }
+        h1 {
+            text-align: center;
+            color: #4ec9b0;
+        }
+        .instructions {
+            background: #2d2d30;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-left: 4px solid #4ec9b0;
+        }
+        .canvas-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        canvas {
+            border: 3px solid #4ec9b0;
+            background: #000;
+            cursor: crosshair;
+            display: block;
+            margin: 0 auto;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            background: #0e639c;
+            color: white;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #1177bb;
+        }
+        button.clear {
+            background: #d13438;
+        }
+        button.clear:hover {
+            background: #e13438;
+        }
+        button.save {
+            background: #16825d;
+        }
+        button.save:hover {
+            background: #26925d;
+        }
+        select {
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 5px;
+            background: #3c3c3c;
+            color: white;
+            border: 1px solid #4ec9b0;
+        }
+        .output {
+            background: #2d2d30;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .status {
+            text-align: center;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .status.success {
+            background: rgba(22, 130, 93, 0.3);
+            color: #4ec9b0;
+        }
+        .saved-templates {
+            background: #2d2d30;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        .template-item {
+            background: #3c3c3c;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 3px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .template-item button {
+            padding: 5px 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎨 Digit Template Recorder</h1>
+    
+    <div class="instructions">
+        <h3>How to Use:</h3>
+        <ol>
+            <li>Select which digit you want to create a template for (0-9)</li>
+            <li>Draw the digit on the canvas below with your mouse/touch</li>
+            <li>Try to draw it naturally, the way you would write it</li>
+            <li>Click "Save Template" to record it</li>
+            <li>Click "Clear" to try again</li>
+            <li>Repeat for all 10 digits</li>
+            <li>Copy the generated code at the bottom and paste it into your DrawingCanvas.ts file</li>
+        </ol>
+        <p><strong>Tip:</strong> Draw each digit 2-3 times to capture different variations. Having multiple templates per digit improves recognition!</p>
+    </div>
+
+    <div class="controls">
+        <label>
+            Select Digit: 
+            <select id="digitSelect">
+                <option value="0">0 - Zero</option>
+                <option value="1">1 - One</option>
+                <option value="2">2 - Two</option>
+                <option value="3">3 - Three</option>
+                <option value="4">4 - Four</option>
+                <option value="5">5 - Five</option>
+                <option value="6">6 - Six</option>
+                <option value="7">7 - Seven</option>
+                <option value="8">8 - Eight</option>
+                <option value="9">9 - Nine</option>
+            </select>
+        </label>
+        <label>
+            Max per digit:
+            <select id="maxTemplates">
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+                <option value="10">10</option>
+            </select>
+        </label>
+        <button class="clear" onclick="clearCanvas()">Clear Canvas</button>
+        <button class="save" onclick="saveTemplate()">Save Template</button>
+        <button onclick="exportAllTemplates()">Export All Templates</button>
+        <button onclick="clearAllTemplates()">Clear All Saved</button>
+    </div>
+
+    <div class="canvas-container">
+        <canvas id="drawingCanvas" width="400" height="400"></canvas>
+        <p>Draw here ↑</p>
+    </div>
+
+    <div id="status"></div>
+
+    <div class="saved-templates">
+        <h3>Saved Templates (<span id="templateCount">0</span> total):</h3>
+        <div id="savedList"></div>
+    </div>
+
+    <div class="output">
+        <h3>Generated Code (copy this):</h3>
+        <div id="output">// Draw and save templates for all 10 digits first...</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('drawingCanvas');
+        const ctx = canvas.getContext('2d');
+        const digitSelect = document.getElementById('digitSelect');
+        const maxTemplatesSelect = document.getElementById('maxTemplates');
+        const statusDiv = document.getElementById('status');
+        const outputDiv = document.getElementById('output');
+        const savedListDiv = document.getElementById('savedList');
+        const templateCountSpan = document.getElementById('templateCount');
+
+        let isDrawing = false;
+        let currentStroke = [];
+        let savedTemplates = {}; // Now stores arrays of templates per digit
+
+        // Load saved templates from localStorage
+        function loadSavedTemplates() {
+            const saved = localStorage.getItem('digitTemplates');
+            if (saved) {
+                savedTemplates = JSON.parse(saved);
+                updateSavedList();
+                updateOutput();
+            }
+        }
+
+        // Save templates to localStorage
+        function saveToStorage() {
+            localStorage.setItem('digitTemplates', JSON.stringify(savedTemplates));
+        }
+
+        // Initialize canvas
+        ctx.strokeStyle = '#4ec9b0';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        clearCanvas();
+
+        // Mouse events
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseleave', stopDrawing);
+
+        // Touch events
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent('mousedown', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent('mousemove', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        });
+
+        canvas.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            canvas.dispatchEvent(new MouseEvent('mouseup'));
+        });
+
+        function getMousePos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const pos = getMousePos(e);
+            currentStroke = [pos];
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            
+            const pos = getMousePos(e);
+            currentStroke.push(pos);
+            
+            ctx.beginPath();
+            const lastPos = currentStroke[currentStroke.length - 2];
+            ctx.moveTo(lastPos.x, lastPos.y);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        function clearCanvas() {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            currentStroke = [];
+            showStatus('Canvas cleared', false);
+        }
+
+        function normalizeStroke(stroke) {
+            if (stroke.length === 0) return [];
+
+            // Get bounding box
+            let minX = Infinity, minY = Infinity;
+            let maxX = -Infinity, maxY = -Infinity;
+            
+            for (const point of stroke) {
+                minX = Math.min(minX, point.x);
+                minY = Math.min(minY, point.y);
+                maxX = Math.max(maxX, point.x);
+                maxY = Math.max(maxY, point.y);
+            }
+
+            const width = maxX - minX;
+            const height = maxY - minY;
+            const scale = 100;
+
+            // Normalize to 100x100
+            const normalized = [];
+            for (const point of stroke) {
+                const x = Math.round(((point.x - minX) / Math.max(width, 1)) * scale);
+                const y = Math.round(((point.y - minY) / Math.max(height, 1)) * scale);
+                normalized.push([x, y]);
+            }
+
+            // Reduce points (take every nth point to simplify)
+            const simplified = [];
+            const step = Math.max(1, Math.floor(normalized.length / 15));
+            for (let i = 0; i < normalized.length; i += step) {
+                simplified.push(normalized[i]);
+            }
+            
+            // Always include the last point
+            if (normalized.length > 0 && simplified[simplified.length - 1] !== normalized[normalized.length - 1]) {
+                simplified.push(normalized[normalized.length - 1]);
+            }
+
+            return simplified;
+        }
+
+        function saveTemplate() {
+            if (currentStroke.length < 5) {
+                showStatus('Please draw something first!', false);
+                return;
+            }
+
+            const digit = digitSelect.value;
+            const maxTemplates = parseInt(maxTemplatesSelect.value);
+            const normalized = normalizeStroke(currentStroke);
+            
+            // Initialize array if it doesn't exist
+            if (!savedTemplates[digit]) {
+                savedTemplates[digit] = [];
+            }
+            
+            // Check if we've reached the maximum
+            if (savedTemplates[digit].length >= maxTemplates) {
+                showStatus(`Maximum ${maxTemplates} template(s) for digit "${digit}" already saved. Delete one first or increase the limit.`, false);
+                return;
+            }
+            
+            savedTemplates[digit].push(normalized);
+            saveToStorage();
+            updateSavedList();
+            updateOutput();
+            
+            const remaining = maxTemplates - savedTemplates[digit].length;
+            if (remaining > 0) {
+                showStatus(`Template ${savedTemplates[digit].length}/${maxTemplates} for digit "${digit}" saved! Draw ${remaining} more variation(s).`, true);
+            } else {
+                showStatus(`All ${maxTemplates} template(s) for digit "${digit}" saved! ✓`, true);
+            }
+            clearCanvas();
+        }
+
+        function updateSavedList() {
+            savedListDiv.innerHTML = '';
+            let totalCount = 0;
+
+            for (let i = 0; i <= 9; i++) {
+                const digit = i.toString();
+                const item = document.createElement('div');
+                item.className = 'template-item';
+                
+                if (savedTemplates[digit] && savedTemplates[digit].length > 0) {
+                    totalCount += savedTemplates[digit].length;
+                    const templates = savedTemplates[digit];
+                    item.innerHTML = `
+                        <div style="flex: 1;">
+                            <strong>✅ Digit ${digit}</strong> - ${templates.length} variation(s)<br>
+                            <small style="opacity: 0.7;">${templates.map((t, idx) => `#${idx + 1}: ${t.length} pts`).join(', ')}</small>
+                        </div>
+                        <div style="display: flex; gap: 5px;">
+                            <button onclick="deleteLastTemplate('${digit}')">Delete Last</button>
+                            <button onclick="deleteAllTemplatesForDigit('${digit}')">Clear All</button>
+                        </div>
+                    `;
+                } else {
+                    item.innerHTML = `<span>❌ Digit ${digit} - No templates yet</span>`;
+                    item.style.opacity = '0.5';
+                }
+                
+                savedListDiv.appendChild(item);
+            }
+            
+            templateCountSpan.textContent = totalCount;
+        }
+
+        function deleteLastTemplate(digit) {
+            if (savedTemplates[digit] && savedTemplates[digit].length > 0) {
+                savedTemplates[digit].pop();
+                if (savedTemplates[digit].length === 0) {
+                    delete savedTemplates[digit];
+                }
+                saveToStorage();
+                updateSavedList();
+                updateOutput();
+                showStatus(`Last template for digit "${digit}" deleted`, false);
+            }
+        }
+
+        function deleteAllTemplatesForDigit(digit) {
+            if (savedTemplates[digit]) {
+                delete savedTemplates[digit];
+                saveToStorage();
+                updateSavedList();
+                updateOutput();
+                showStatus(`All templates for digit "${digit}" deleted`, false);
+            }
+        }
+
+        function deleteTemplate(digit) {
+            deleteAllTemplatesForDigit(digit);
+        }
+
+        function clearAllTemplates() {
+            if (confirm('Are you sure you want to clear all saved templates?')) {
+                savedTemplates = {};
+                saveToStorage();
+                updateSavedList();
+                updateOutput();
+                showStatus('All templates cleared', false);
+            }
+        }
+
+        function updateOutput() {
+            if (Object.keys(savedTemplates).length === 0) {
+                outputDiv.textContent = '// Draw and save templates for all 10 digits first...';
+                return;
+            }
+
+            let code = `// Generated templates - Replace in DrawingCanvas.ts getDigitTemplate() method\n\n`;
+            code += `private static getDigitTemplate(digit: string): Vector2[] {\n`;
+            code += `  // Templates array - can have multiple variations per digit\n`;
+            code += `  const templates: Vector2[][][] = [\n`;
+
+            for (let i = 0; i <= 9; i++) {
+                const digit = i.toString();
+                if (savedTemplates[digit] && savedTemplates[digit].length > 0) {
+                    code += `    [ // ${digit} - ${savedTemplates[digit].length} variation(s)\n`;
+                    for (let v = 0; v < savedTemplates[digit].length; v++) {
+                        code += `      DrawingCanvas.createTemplate([\n`;
+                        const points = savedTemplates[digit][v];
+                        for (let j = 0; j < points.length; j++) {
+                            code += `        [${points[j][0]}, ${points[j][1]}]`;
+                            if (j < points.length - 1) code += ',';
+                            code += '\n';
+                        }
+                        code += `      ])`;
+                        if (v < savedTemplates[digit].length - 1) code += ',';
+                        code += '\n';
+                    }
+                    code += `    ],\n`;
+                } else {
+                    code += `    [], // ${digit} - NOT RECORDED YET\n`;
+                }
+            }
+
+            code += `  ];\n\n`;
+            code += `  const digitIndex: number = parseInt(digit, 10);\n`;
+            code += `  const digitTemplates: Vector2[][] | undefined = templates[digitIndex];\n`;
+            code += `  if (!digitTemplates || digitTemplates.length === 0) {\n`;
+            code += `    return [];\n`;
+            code += `  }\n\n`;
+            code += `  // If multiple templates exist, use the first one (or implement selection logic)\n`;
+            code += `  // You could also compare against all and pick best match\n`;
+            code += `  const template: Vector2[] = digitTemplates[0]!;\n`;
+            code += `  return DrawingCanvas.resampleStroke(template, 30);\n`;
+            code += `}\n\n`;
+            
+            code += `// BONUS: Method to compare against all variations (paste this in DrawingCanvas class)\n`;
+            code += `// Replace simpleDigitRecognition() to use this for better accuracy:\n\n`;
+            code += `/*\n`;
+            code += `private simpleDigitRecognition(): string | null {\n`;
+            code += `  if (this.strokes.length === 0) return null;\n\n`;
+            code += `  const stroke: Vector2[] | undefined = this.strokes[this.strokes.length - 1];\n`;
+            code += `  if (!stroke || stroke.length < 5) return null;\n\n`;
+            code += `  if (DrawingCanvas.isVerticalLine(stroke)) return '1';\n`;
+            code += `  if (DrawingCanvas.isCircle(stroke)) return '0';\n\n`;
+            code += `  const normalized: Vector2[] = DrawingCanvas.normalizeStroke(stroke);\n`;
+            code += `  let bestDigit: string = '0';\n`;
+            code += `  let bestScore: number = Infinity;\n\n`;
+            code += `  for (let digit: number = 0; digit <= 9; digit++) {\n`;
+            code += `    const allTemplates: Vector2[][] = DrawingCanvas.getAllDigitTemplates(digit.toString());\n`;
+            code += `    for (const template of allTemplates) {\n`;
+            code += `      const score: number = DrawingCanvas.compareStrokes(normalized, template);\n`;
+            code += `      if (score < bestScore) {\n`;
+            code += `        bestScore = score;\n`;
+            code += `        bestDigit = digit.toString();\n`;
+            code += `      }\n`;
+            code += `    }\n`;
+            code += `  }\n`;
+            code += `  return bestDigit;\n`;
+            code += `}\n\n`;
+            code += `private static getAllDigitTemplates(digit: string): Vector2[][] {\n`;
+            code += `  const templates: Vector2[][][] = [ /* paste templates array from getDigitTemplate */ ];\n`;
+            code += `  const digitIndex: number = parseInt(digit, 10);\n`;
+            code += `  const digitTemplates: Vector2[][] | undefined = templates[digitIndex];\n`;
+            code += `  if (!digitTemplates || digitTemplates.length === 0) return [];\n`;
+            code += `  return digitTemplates.map(t => DrawingCanvas.resampleStroke(t, 30));\n`;
+            code += `}\n`;
+            code += `*/\n`;
+
+            outputDiv.textContent = code;
+        }
+
+        function exportAllTemplates() {
+            if (Object.keys(savedTemplates).length === 0) {
+                showStatus('No templates to export!', false);
+                return;
+            }
+
+            // Copy to clipboard
+            const code = outputDiv.textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                showStatus('Code copied to clipboard! Paste it into DrawingCanvas.ts', true);
+            }).catch(() => {
+                showStatus('Code generated - please copy it manually', true);
+            });
+        }
+
+        function showStatus(message, isSuccess) {
+            statusDiv.textContent = message;
+            statusDiv.className = 'status ' + (isSuccess ? 'success' : '');
+            setTimeout(() => {
+                statusDiv.textContent = '';
+                statusDiv.className = 'status';
+            }, 3000);
+        }
+
+        // Load saved templates on page load
+        loadSavedTemplates();
+    </script>
+</body>
+</html>

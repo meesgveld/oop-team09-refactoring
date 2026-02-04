@@ -42,6 +42,7 @@ export default class SceneStart extends Scene {
     render(canvas) {
         const ctx = canvas.getContext('2d');
         ctx.imageSmoothingEnabled = false;
+        void this;
     }
     openCreditsFromUi() {
         this.openCredits = true;

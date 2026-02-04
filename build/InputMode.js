@@ -1,7 +1,7 @@
 export default class InputMode {
     static KEYBOARD = 'keyboard';
     static DRAWING = 'drawing';
-    static currentMode = InputMode.KEYBOARD;
+    static currentMode = InputMode.DRAWING;
     static getMode() {
         return InputMode.currentMode;
     }
