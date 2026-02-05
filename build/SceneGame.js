@@ -39,7 +39,18 @@ export default class SceneGame extends Game {
         const creditsButton = document.getElementById('credits-button');
         const keyboardBtn = document.getElementById('keyboard-mode-btn');
         const pencilBtn = document.getElementById('pencil-mode-btn');
+        const drawingCanvas = document.getElementById('drawing-canvas');
+        const backspaceBtn = document.getElementById('backspace-btn');
         this.updateModeButtons();
+        const isLevelScene = this.currentScene instanceof Level;
+        if (!isLevelScene) {
+            if (drawingCanvas) {
+                drawingCanvas.style.display = 'none';
+            }
+            if (backspaceBtn) {
+                backspaceBtn.style.display = 'none';
+            }
+        }
         if (this.currentScene instanceof SceneStart) {
             this.canvas.style.objectFit = 'fill';
             body.style.backgroundImage = 'url(\'assets/ui/mainscreen.png\')';
@@ -69,10 +80,12 @@ export default class SceneGame extends Game {
             if (creditsButton) {
                 creditsButton.style.display = 'none';
             }
-            if (keyboardBtn)
+            if (keyboardBtn) {
                 keyboardBtn.style.display = 'none';
-            if (pencilBtn)
+            }
+            if (pencilBtn) {
                 pencilBtn.style.display = 'none';
+            }
         }
         else if (this.currentScene instanceof SceneCredits) {
             this.canvas.style.objectFit = 'fill';
@@ -83,10 +96,12 @@ export default class SceneGame extends Game {
             if (creditsButton) {
                 creditsButton.style.display = 'block';
             }
-            if (keyboardBtn)
+            if (keyboardBtn) {
                 keyboardBtn.style.display = 'none';
-            if (pencilBtn)
+            }
+            if (pencilBtn) {
                 pencilBtn.style.display = 'none';
+            }
         }
         else if (this.currentScene instanceof SceneWin) {
             this.canvas.style.objectFit = 'fill';
@@ -97,10 +112,12 @@ export default class SceneGame extends Game {
             if (creditsButton) {
                 creditsButton.style.display = 'none';
             }
-            if (keyboardBtn)
+            if (keyboardBtn) {
                 keyboardBtn.style.display = 'none';
-            if (pencilBtn)
+            }
+            if (pencilBtn) {
                 pencilBtn.style.display = 'none';
+            }
         }
         else {
             this.canvas.style.objectFit = 'contain';
@@ -111,10 +128,12 @@ export default class SceneGame extends Game {
             if (creditsButton) {
                 creditsButton.style.display = 'none';
             }
-            if (keyboardBtn)
+            if (keyboardBtn) {
                 keyboardBtn.style.display = 'none';
-            if (pencilBtn)
+            }
+            if (pencilBtn) {
                 pencilBtn.style.display = 'none';
+            }
         }
     }
     updateModeButtons() {

@@ -85,6 +85,7 @@ export default class SceneStart extends Scene {
     const ctx: CanvasRenderingContext2D = canvas.getContext('2d') as CanvasRenderingContext2D;
     ctx.imageSmoothingEnabled = false;
     // All visual start UI is handled via the HTML background and HTML buttons.
+    void this;
   }
 
   /**

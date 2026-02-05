@@ -22,7 +22,7 @@ import Floor1 from '../Scenes/TowerFloor1.js';
 import Floor2 from '../Scenes/TowerFloor2.js';
 import Floor3 from '../Scenes/TowerFloor3.js';
 import EquationGenerator, { OPERATORS } from '../MathLogic/EquationGenerator.js';
-import DrawingCanvas from '../DrawingCanvas.js';
+import DrawingCanvas from '../DrawingCanvas/DrawingCanvas.js';
 import InputMode from '../InputMode.js';
 
 export default class Level extends Scene {
@@ -487,6 +487,9 @@ export default class Level extends Scene {
         });
       }
       this.drawingCanvas.render();
+    } else if (this.drawingCanvas) {
+      // Hide the drawing canvas when not in drawing mode
+      this.drawingCanvas.hide();
     }
   }
 
